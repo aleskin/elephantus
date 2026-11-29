@@ -11,6 +11,7 @@
 #include "core/settings/config.hpp"
 #include "core/settings/user_files.hpp"
 #include "core/time/fixed_step.hpp"
+#include "core/time/frame_stats.hpp"
 #include "input/gamepad.hpp"
 #include "input/keyboard.hpp"
 #include "input/menu.hpp"
@@ -22,6 +23,7 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <iomanip>
 #include <iostream>
 #include <memory>
 #include <optional>
@@ -38,8 +40,8 @@ constexpr int window_width = 1280;
 constexpr int window_height = 720;
 
 // circus_elephant [--assets DIR] [--level N] [--minigame ID --script FILE [--shots DIR]]
-//                 [--screens DIR]
-// Without --script or --screens: the title, the menus and the mini-games.
+//                 [--minigame ID --perf FILE [--perf-budget MS]] [--screens DIR]
+// Without --script, --perf or --screens: the title, the menus and the mini-games.
 struct Options
 {
     std::optional<fs::path> assets;
@@ -51,6 +53,10 @@ struct Options
     std::optional<fs::path> screens;
     // The level a mini-game begins with, 1 is the first.
     int level = 1;
+    // Plays this script drawing every frame and reports how long the frames take.
+    std::optional<fs::path> perf;
+    // The slowest frame time, milliseconds, that 95 of 100 frames may take in --perf.
+    double perf_budget = 8.0;
 };
 
 Options parse_options(int argc, char** argv)
@@ -87,6 +93,14 @@ Options parse_options(int argc, char** argv)
             {
                 throw std::invalid_argument("--level starts at 1");
             }
+        }
+        else if (name == "--perf")
+        {
+            options.perf = value;
+        }
+        else if (name == "--perf-budget")
+        {
+            options.perf_budget = std::stod(value.string());
         }
         else if (name == "--screens")
         {
@@ -284,6 +298,18 @@ void play_menu_sound(ce::sound::Sounds& sounds, const ce::core::MenuInput& input
     }
 }
 
+// Prints the frame times of a --perf run; false when they are over the budget.
+bool report_perf(const fs::path& script, const ce::core::FrameStats& stats, double budget_ms)
+{
+    const double p95 = stats.percentile(0.95) * 1000.0;
+    const bool ok = p95 <= budget_ms;
+    std::cout << std::fixed << std::setprecision(2) << "perf: " << script.stem().string()
+              << ": frames " << stats.count() << ", mean " << stats.mean() * 1000.0 << " ms, 95% "
+              << p95 << " ms, worst " << stats.worst() * 1000.0 << " ms"
+              << (ok ? "" : "  OVER BUDGET") << " (budget " << budget_ms << " ms)" << std::endl;
+    return ok;
+}
+
 // The whole game: title, menus and the chosen mini-game, until "Quit" or the window closes.
 void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_level)
 {
@@ -306,10 +332,12 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
     ce::core::Records records = load_saved_records();
     // The hints show gamepad buttons after a gamepad button, keys after a key.
     bool hint_gamepad = false;
+    ce::core::FrameMeter frames;
     while (!WindowShouldClose() && flow.screen() != Screen::Quit)
     {
         const double frame = GetFrameTime();
         since_reload += frame;
+        frames.add(frame);
         if (config.poll(frame))
         {
             if (running)
@@ -465,7 +493,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             break;
         }
         draw_config_note(config, since_reload);
-        ce::app::draw_dev_strip(running ? &running->game() : nullptr, window_width);
+        ce::app::draw_dev_strip(running ? &running->game() : nullptr, window_width, frames);
         EndDrawing();
     }
 }
@@ -479,16 +507,17 @@ int main(int argc, char** argv)
         const Options options = parse_options(argc, argv);
         const fs::path assets = find_assets(options);
         const ce::app::MinigameModule* module = ce::app::find_minigame(options.minigame);
+        bool perf_ok = true;
         if (module == nullptr)
         {
             throw std::invalid_argument("unknown mini-game " + options.minigame);
         }
-        const bool scripted = options.script || options.screens;
+        const bool scripted = options.script || options.perf || options.screens;
         // Scripts play with the numbers from the code, so the shots do not depend on the
         // game config; the game itself watches assets/config.txt.
         std::optional<ce::core::ConfigWatcher> config;
         std::unique_ptr<ce::render::MinigamePlay> minigame;
-        if (options.script)
+        if (options.script || options.perf)
         {
             ce::core::MinigameSetup setup;
             setup.start_level = options.level - 1;
@@ -514,7 +543,8 @@ int main(int argc, char** argv)
         {
             throw std::runtime_error("cannot open a window");
         }
-        SetTargetFPS(60);
+        // --perf measures the frames themselves, without waiting for the next one.
+        SetTargetFPS(options.perf ? 0 : 60);
         // Esc goes back in the menus and leaves a mini-game; "Quit" in the menu closes.
         SetExitKey(KEY_NULL);
 
@@ -524,6 +554,11 @@ int main(int argc, char** argv)
             if (options.script)
             {
                 ce::app::run_script(*minigame, *options.script, options.shots);
+            }
+            else if (options.perf)
+            {
+                perf_ok = report_perf(*options.perf, ce::app::run_perf(*minigame, *options.perf),
+                                      options.perf_budget);
             }
             else if (options.screens)
             {
@@ -542,6 +577,10 @@ int main(int argc, char** argv)
         }
         minigame.reset();
         CloseWindow();
+        if (!perf_ok)
+        {
+            return 1;
+        }
     }
     catch (const std::exception& error)
     {

@@ -5,6 +5,7 @@
 #include <raylib.h>
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 
 namespace ce::app
@@ -40,7 +41,7 @@ void dev_level_keys(core::Minigame& game)
     }
 }
 
-void draw_dev_strip(const core::Minigame* game, int window_width)
+void draw_dev_strip(const core::Minigame* game, int window_width, const core::FrameMeter& frames)
 {
     if (!dev_tools())
     {
@@ -56,6 +57,11 @@ void draw_dev_strip(const core::Minigame* game, int window_width)
             text += "-" + std::to_string(levels);
         }
         text += ": уровень   R: заново";
+    }
+    if (frames.fps() > 0)
+    {
+        text += "   " + std::to_string(frames.fps()) + " fps, худший кадр " +
+                std::to_string(static_cast<int>(std::lround(frames.worst() * 1000.0))) + " мс";
     }
     const int size = 18;
     const int width = render::measure_text(text, size) + 16;

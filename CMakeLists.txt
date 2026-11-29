@@ -41,6 +41,7 @@ add_library(elephant_core STATIC
     src/core/settings/user_files.cpp
     src/core/settings/model_fit.cpp
     src/core/time/fixed_step.cpp
+    src/core/time/frame_stats.cpp
     src/core/script/script.cpp
     # Mini-game "circus": the elephant, hoops, levels.
     src/core/minigames/circus/circus.cpp
@@ -117,6 +118,7 @@ if(CE_BUILD_TESTS)
         tests/core/test_flow.cpp
         tests/core/test_records.cpp
         tests/core/test_script.cpp
+        tests/core/test_frame_stats.cpp
         tests/core/minigames/circus/test_circus.cpp
         tests/core/minigames/circus/test_level.cpp
         tests/core/minigames/circus/test_world.cpp

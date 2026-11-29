@@ -229,6 +229,7 @@ make test         # GoogleTest: тесты ядра (ctest)
 make run          # запустить игру (LEVEL=N — слоник с уровня N)
 make run-dev      # отладочная сборка circus_elephant_dev: 1..9 — уровень, R — заново
 make shots        # прогон сценариев → PNG в build/shots/ (CEL-00023)
+make perf         # время кадра по сценарию level_3, порог PERF_BUDGET=8 мс (CEL-00069)
 make format       # clang-format (Allman, 4 пробела)
 make bump-dry     # что сделает бамп, ничего не меняя
 make bump-version # версия +1 (TYPE=patch|minor|major) + CHANGELOG.md + чистка TODO.md + коммит
@@ -244,6 +245,11 @@ make clean
 `src/core/script/script.hpp`. Запуск вручную: `./build/circus_elephant --minigame circus --script FILE --shots DIR`.
 После каждого шага, меняющего картинку или движение, — `make shots` и посмотреть снимки; для новой
 механики — новый сценарий.
+
+**Плавность (CEL-00069).** `make perf` — тот же сценарий, но каждый кадр рисуется в окно и
+замеряется вместе с видеокартой (`--perf FILE`, `core/time/frame_stats`). 95 % кадров дольше
+`PERF_BUDGET` мс — ошибка. После изменений в картинке (новые предметы, места, модели) — `make
+perf`. Рисовать дёшево: никаких сотен `DrawSphere`/`DrawCylinder` на предмет каждый кадр.
 
 **Две сборки (CEL-00066).** Одни исходники (`CE_GAME_SOURCES` в `CMakeLists.txt`) — две цели:
 `circus_elephant` (игра) и `circus_elephant_dev` (`CE_DEV_TOOLS`). Отладочное — только в
@@ -353,7 +359,7 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
   input/                   кнопки игры A/B/X/Y (GameButton), InputFrame, комбинации нажатий (Combo), раскладка джойстика (PadLayout);
                            controls — названия действий, какая клавиша и кнопка джойстика у каждой кнопки игры, файл controls.txt;
                            controls_menu — таблица «Настройки» → «Управление»: выбор клетки, ждёт клавишу, обмен, сброс
-  time/                    фиксированный шаг логики (FixedStep)
+  time/                    фиксированный шаг логики (FixedStep), время кадров (FrameStats, FrameMeter)
   party/                   общее для всех мини-игр: Minigame, MinigameInfo, игроки (до 4), PlayStyle;
                            flow — ход по экранам (заставка, меню, список, мини-игра, настройки), кнопки меню;
                            records — лучшие очки каждой мини-игры (records.txt пользователя)

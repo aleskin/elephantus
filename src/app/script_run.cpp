@@ -8,7 +8,10 @@
 #include "core/time/fixed_step.hpp"
 
 #include <raylib.h>
+#include <rlgl.h>
 
+#include <chrono>
+#include <cmath>
 #include <stdexcept>
 #include <string>
 
@@ -35,6 +38,15 @@ void save_frame(render::MinigamePlay& play, RenderTexture2D target,
     {
         throw std::runtime_error("cannot save " + path.string());
     }
+}
+
+// Waits until the video card has drawn the frame: reading back one pixel cannot happen
+// before that.
+void wait_for_video_card()
+{
+    rlDrawRenderBatchActive();
+    unsigned char* pixel = rlReadScreenPixels(1, 1);
+    MemFree(pixel);
 }
 
 } // namespace
@@ -67,6 +79,34 @@ void run_script(render::MinigamePlay& play, const std::filesystem::path& script_
         throw;
     }
     UnloadRenderTexture(target);
+}
+
+core::FrameStats run_perf(render::MinigamePlay& play, const std::filesystem::path& script_path)
+{
+    const core::FixedStep clock;
+    core::ScriptPlayer player{core::load_script(script_path, 1.0 / clock.dt())};
+    const core::ButtonLabels labels = core::control_labels(
+        core::default_controls(core::PadLayout::Nintendo), false, core::PadLayout::Nintendo);
+    const int steps_per_frame = static_cast<int>(std::lround(1.0 / (clock.dt() * 60.0)));
+    core::InputTracker tracker;
+    core::FrameStats stats;
+    for (int step = 0; !player.done(); player.next(), ++step)
+    {
+        const core::InputFrame frame = tracker.next(player.buttons());
+        play.game().step({&frame, 1}, clock.dt());
+        if (step % steps_per_frame != 0)
+        {
+            continue;
+        }
+        const auto start = std::chrono::steady_clock::now();
+        BeginDrawing();
+        play.draw(labels);
+        wait_for_video_card();
+        EndDrawing();
+        const std::chrono::duration<double> took = std::chrono::steady_clock::now() - start;
+        stats.add(took.count());
+    }
+    return stats;
 }
 
 } // namespace ce::app

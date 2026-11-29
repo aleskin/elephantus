@@ -4,7 +4,7 @@ CTEST     ?= $(patsubst %cmake,%ctest,$(CMAKE))
 BUILD_DIR ?= build
 JOBS      ?= $(shell nproc 2>/dev/null || echo 4)
 
-.PHONY: all build test run run-dev shots clean format bump-dry bump-version
+.PHONY: all build test run run-dev shots perf clean format bump-dry bump-version
 
 all: build
 
@@ -41,6 +41,16 @@ shots: build
 	@echo "shots: menu screens"
 	@./$(BUILD_DIR)/circus_elephant --screens $(SHOTS_DIR)/screens
 	@ls -R $(SHOTS_DIR)
+
+# Frame times (CEL-00069): plays the scripts drawing every frame; 95 of 100 frames must take
+# at most PERF_BUDGET milliseconds. level_3 goes through all three levels.
+PERF_SCRIPTS ?= tests/scripts/circus/level_3.txt
+PERF_BUDGET ?= 8
+perf: build
+	@for script in $(PERF_SCRIPTS); do \
+		./$(BUILD_DIR)/circus_elephant --minigame circus --perf $$script \
+			--perf-budget $(PERF_BUDGET) || exit 1; \
+	done
 
 clean:
 	rm -rf $(BUILD_DIR)
