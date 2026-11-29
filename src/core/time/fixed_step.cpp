@@ -27,4 +27,9 @@ int FixedStep::advance(double frame_time)
     return steps;
 }
 
+double FixedStep::alpha() const
+{
+    return accumulated_ / dt_;
+}
+
 } // namespace ce::core

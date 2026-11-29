@@ -50,6 +50,8 @@ public:
     const LevelData& level() const;
     const Tunables& tunables() const;
     const Elephant& elephant() const;
+    // The elephant before the last step, to draw it between the steps (CEL-00069).
+    const Elephant& previous_elephant() const;
     double time() const;
     // Walking speed now: the walk speed plus the level's speed_up for every hoop passed.
     double speed() const;
@@ -57,6 +59,9 @@ public:
     bool failed() const;
 
     std::vector<Event> step(const InputFrame& input, double dt);
+    // A step in which the world stands still (the level is over): the elephant is drawn
+    // where it is, not between two steps.
+    void hold();
     // New numbers from the game config; the elephant keeps its place and state.
     void set_tunables(const Tunables& tunables);
 
@@ -76,6 +81,7 @@ private:
     Combo salto_;          // X then B: the salto forward
     Combo backward_salto_; // B then X: the salto backward
     Elephant elephant_;
+    Elephant previous_elephant_;
     int salto_hoops_ = 0;    // hoops passed in the jump going on
     bool landed_ = false;    // the jump ended in this step
     bool on_podium_ = false; // ... on top of the podium

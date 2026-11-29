@@ -839,3 +839,63 @@ TEST(Game, EmptyCampaignIsAnError)
 {
     EXPECT_THROW((Game{Campaign{}, loader({})}), std::invalid_argument);
 }
+
+TEST(Smoothness, ElephantOnScreenMovesEvenlyWithUnevenFrames)
+{
+    World world{level(200.0, 2.0)};
+    InputTracker tracker;
+    FixedStep clock;
+    const InputFrame press = tracker.next(down("a"));
+    world.step(press, clock.dt());
+    const double speed = world.speed();
+
+    const auto shown_x = [&]()
+    {
+        return ce::core::circus::blend(world.previous_elephant(), world.elephant(), clock.alpha())
+            .x;
+    };
+    double last = shown_x();
+    double worst_error = 0.0;
+    double worst_raw_error = 0.0;
+    double last_raw = world.elephant().x;
+    for (int frame = 0; frame < 120; ++frame)
+    {
+        const double frame_time = frame % 3 == 0 ? 0.017 : 0.016;
+        const int steps = clock.advance(frame_time);
+        for (int i = 0; i < steps; ++i)
+        {
+            world.step(tracker.next(down("a")), clock.dt());
+        }
+        const double now = shown_x();
+        if (frame == 0)
+        {
+            last = now;
+            last_raw = world.elephant().x;
+            continue;
+        }
+        worst_error = std::max(worst_error, std::abs((now - last) - speed * frame_time));
+        worst_raw_error = std::max(worst_raw_error,
+                                   std::abs((world.elephant().x - last_raw) - speed * frame_time));
+        last = now;
+        last_raw = world.elephant().x;
+    }
+    ASSERT_EQ(world.elephant().state, ElephantState::Walking);
+    EXPECT_LT(worst_error, speed * 0.0005);
+    EXPECT_GT(worst_raw_error, speed * 0.003);
+}
+
+TEST(Smoothness, RestartIsNotSmoothed)
+{
+    ce::core::circus::Elephant before;
+    before.x = 50.0;
+    ce::core::circus::Elephant after;
+    after.x = 2.0;
+    EXPECT_DOUBLE_EQ(ce::core::circus::blend(before, after, 0.3).x, 2.0);
+}
+
+TEST(FixedStep, AlphaIsTheShareOfTheNextStep)
+{
+    FixedStep step{100.0};
+    step.advance(0.025);
+    EXPECT_NEAR(step.alpha(), 0.5, 1e-9);
+}

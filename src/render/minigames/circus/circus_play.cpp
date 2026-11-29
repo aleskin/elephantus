@@ -67,9 +67,9 @@ public:
         return game_;
     }
 
-    void draw(const core::ButtonLabels& labels) const override
+    void draw(const core::ButtonLabels& labels, double alpha) const override
     {
-        draw_scene(game_.game().world(), models_.find("elephant"));
+        draw_scene(game_.game().world(), models_.find("elephant"), alpha);
         draw_hud(game_.game(), labels);
     }
 

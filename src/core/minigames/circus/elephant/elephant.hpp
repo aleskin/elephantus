@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cmath>
+
 namespace ce::core::circus
 {
 
@@ -35,5 +37,24 @@ struct Elephant
         return y + body_radius;
     }
 };
+
+// The elephant as drawn between two logic steps: `alpha` 0 is `previous`, 1 is `current`.
+// A big leap (the level started over) is not smoothed: the elephant is just there.
+inline Elephant blend(const Elephant& previous, const Elephant& current, double alpha)
+{
+    constexpr double max_leap = 1.0;
+    Elephant shown = current;
+    if (std::abs(current.x - previous.x) > max_leap)
+    {
+        return shown;
+    }
+    shown.x = previous.x + (current.x - previous.x) * alpha;
+    shown.y = previous.y + (current.y - previous.y) * alpha;
+    if (previous.state == ElephantState::Jumping && current.state == ElephantState::Jumping)
+    {
+        shown.salto = previous.salto + (current.salto - previous.salto) * alpha;
+    }
+    return shown;
+}
 
 } // namespace ce::core::circus

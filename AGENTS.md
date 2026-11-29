@@ -250,6 +250,8 @@ make clean
 замеряется вместе с видеокартой (`--perf FILE`, `core/time/frame_stats`). 95 % кадров дольше
 `PERF_BUDGET` мс — ошибка. После изменений в картинке (новые предметы, места, модели) — `make
 perf`. Рисовать дёшево: никаких сотен `DrawSphere`/`DrawCylinder` на предмет каждый кадр.
+Картинка рисует слоника между двумя шагами логики (`FixedStep::alpha()`,
+`blend(previous_elephant, elephant)`), окно с VSync — движение ровное при любой частоте экрана.
 
 **Две сборки (CEL-00066).** Одни исходники (`CE_GAME_SOURCES` в `CMakeLists.txt`) — две цели:
 `circus_elephant` (игра) и `circus_elephant_dev` (`CE_DEV_TOOLS`). Отладочное — только в

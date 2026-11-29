@@ -21,6 +21,7 @@
 
 #include <raylib.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <filesystem>
 #include <iomanip>
@@ -485,7 +486,8 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             if (running)
             {
                 running->draw(
-                    ce::core::control_labels(controls, hint_gamepad, config.config().pad_layout));
+                    ce::core::control_labels(controls, hint_gamepad, config.config().pad_layout),
+                    clock.alpha());
             }
             break;
         case Screen::Quit:
@@ -536,6 +538,11 @@ int main(int argc, char** argv)
         {
             flags |= FLAG_WINDOW_HIDDEN;
         }
+        else
+        {
+            // Frames follow the screen refresh: no torn or doubled frames (CEL-00069).
+            flags |= FLAG_VSYNC_HINT;
+        }
         SetConfigFlags(flags);
         SetTraceLogLevel(scripted ? LOG_WARNING : LOG_INFO);
         InitWindow(window_width, window_height, title.c_str());
@@ -543,8 +550,11 @@ int main(int argc, char** argv)
         {
             throw std::runtime_error("cannot open a window");
         }
-        // --perf measures the frames themselves, without waiting for the next one.
-        SetTargetFPS(options.perf ? 0 : 60);
+        // --perf measures the frames themselves, without waiting for the next one. The game
+        // waits for the screen (VSync); the limit is only a guard in case the driver does
+        // not, set above the refresh rate so it never makes a frame miss the screen.
+        SetTargetFPS(options.perf ? 0
+                                  : 2 * std::max(60, GetMonitorRefreshRate(GetCurrentMonitor())));
         // Esc goes back in the menus and leaves a mini-game; "Quit" in the menu closes.
         SetExitKey(KEY_NULL);
 

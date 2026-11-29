@@ -63,6 +63,7 @@ World::World(LevelData level, Tunables tunables)
     , backward_salto_({GameButton::B, GameButton::X}, tunables_.salto_window)
 {
     elephant_.x = level_.start_x;
+    previous_elephant_ = elephant_;
 }
 
 const LevelData& World::level() const
@@ -78,6 +79,11 @@ const Tunables& World::tunables() const
 const Elephant& World::elephant() const
 {
     return elephant_;
+}
+
+const Elephant& World::previous_elephant() const
+{
+    return previous_elephant_;
 }
 
 double World::time() const
@@ -100,9 +106,15 @@ bool World::failed() const
     return elephant_.state == ElephantState::Fallen;
 }
 
+void World::hold()
+{
+    previous_elephant_ = elephant_;
+}
+
 std::vector<Event> World::step(const InputFrame& input, double dt)
 {
     std::vector<Event> events;
+    previous_elephant_ = elephant_;
     if (finished_ || failed())
     {
         return events;

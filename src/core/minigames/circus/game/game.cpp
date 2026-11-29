@@ -85,6 +85,7 @@ int Game::record() const
 std::vector<Event> Game::step(const InputFrame& input, double dt)
 {
     const bool a = input.pressed(GameButton::A);
+    world_.hold();
     switch (phase_)
     {
     case GamePhase::Playing:

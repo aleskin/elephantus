@@ -16,6 +16,9 @@ public:
 
     double dt() const;
     int advance(double frame_time);
+    // How far the time is between the last step and the next one, from 0 to 1: the
+    // picture is drawn that far between the two steps, so it moves evenly (CEL-00069).
+    double alpha() const;
 
 private:
     double dt_;

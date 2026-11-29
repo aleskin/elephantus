@@ -23,10 +23,12 @@ constexpr double visible_half_width = 16.0;
 
 } // namespace
 
-void draw_scene(const core::circus::World& world, const GameModel* elephant)
+void draw_scene(const core::circus::World& world, const GameModel* elephant, double alpha)
 {
     const core::circus::LevelData& level = world.level();
-    const double focus_x = world.elephant().x + look_ahead;
+    const core::circus::Elephant shown =
+        core::circus::blend(world.previous_elephant(), world.elephant(), alpha);
+    const double focus_x = shown.x + look_ahead;
     const Camera3D camera = side_camera(static_cast<float>(focus_x));
 
     ClearBackground(background);
@@ -42,7 +44,7 @@ void draw_scene(const core::circus::World& world, const GameModel* elephant)
             draw_object(object);
         }
     }
-    draw_elephant(world.elephant(), elephant);
+    draw_elephant(shown, elephant);
     EndMode3D();
 }
 

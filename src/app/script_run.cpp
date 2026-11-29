@@ -26,7 +26,8 @@ void save_frame(render::MinigamePlay& play, RenderTexture2D target,
 {
     BeginTextureMode(target);
     play.draw(core::control_labels(core::default_controls(core::PadLayout::Nintendo), false,
-                                   core::PadLayout::Nintendo));
+                                   core::PadLayout::Nintendo),
+              1.0);
     draw_dev_strip(&play.game(), target.texture.width);
     EndTextureMode();
 
@@ -100,7 +101,7 @@ core::FrameStats run_perf(render::MinigamePlay& play, const std::filesystem::pat
         }
         const auto start = std::chrono::steady_clock::now();
         BeginDrawing();
-        play.draw(labels);
+        play.draw(labels, 1.0);
         wait_for_video_card();
         EndDrawing();
         const std::chrono::duration<double> took = std::chrono::steady_clock::now() - start;

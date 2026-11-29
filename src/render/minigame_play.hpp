@@ -21,8 +21,10 @@ public:
 
     virtual core::Minigame& game() = 0;
     // The whole frame, between BeginDrawing/EndDrawing or into a render texture. `labels`
-    // are the keys or gamepad buttons of the game buttons, for the hints.
-    virtual void draw(const core::ButtonLabels& labels) const = 0;
+    // are the keys or gamepad buttons of the game buttons, for the hints. `alpha` - how far
+    // the time is between the last logic step and the next one (FixedStep::alpha), so the
+    // picture moves evenly; 1 draws the last step as it is.
+    virtual void draw(const core::ButtonLabels& labels, double alpha) const = 0;
     // The sounds for what happened since the last call.
     virtual std::vector<sound::Cue> take_cues() = 0;
 };
