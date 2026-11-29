@@ -39,6 +39,7 @@ add_library(elephant_core STATIC
     src/core/party/records.cpp
     src/core/settings/config.cpp
     src/core/settings/user_files.cpp
+    src/core/settings/model_fit.cpp
     src/core/time/fixed_step.cpp
     src/core/script/script.cpp
     # Mini-game "circus": the elephant, hoops, levels.
@@ -70,6 +71,7 @@ set(CE_GAME_SOURCES
     src/input/menu.cpp
     src/render/camera.cpp
     src/render/text.cpp
+    src/render/models.cpp
     # Screens around the mini-games.
     src/render/screens/menu.cpp
     src/render/screens/title.cpp
@@ -107,6 +109,7 @@ if(CE_BUILD_TESTS)
         tests/core/test_kv_file.cpp
         tests/core/test_combo.cpp
         tests/core/test_config.cpp
+        tests/core/test_model_fit.cpp
         tests/core/test_pad_layout.cpp
         tests/core/test_controls.cpp
         tests/core/test_controls_menu.cpp

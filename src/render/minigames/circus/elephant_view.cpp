@@ -35,13 +35,18 @@ void draw_upright(float x, float y)
           head_size, body_color);
 }
 
+float salto_angle(const core::circus::Elephant& elephant)
+{
+    // Forward: clockwise seen from the camera while going +x; backward: the other way.
+    const float turn = elephant.backward ? 360.0f : -360.0f;
+    return turn * static_cast<float>(elephant.salto);
+}
+
 void draw_salto(const core::circus::Elephant& elephant)
 {
     const float x = static_cast<float>(elephant.x);
     const float cy = static_cast<float>(elephant.centre_y());
-    // Forward: clockwise seen from the camera while going +x; backward: the other way.
-    const float turn = elephant.backward ? 360.0f : -360.0f;
-    const float angle = turn * static_cast<float>(elephant.salto);
+    const float angle = salto_angle(elephant);
 
     rlPushMatrix();
     rlTranslatef(x, cy, 0.0f);
@@ -52,10 +57,43 @@ void draw_salto(const core::circus::Elephant& elephant)
     rlPopMatrix();
 }
 
+// TODO(CEL-00067-06): how the model walks on two legs comes with the real model; for now it
+// leans back on its hind legs.
+constexpr float walk_lean = 30.0f;
+
+void draw_with_model(const core::circus::Elephant& elephant, const GameModel& model)
+{
+    const float x = static_cast<float>(elephant.x);
+    const float y = static_cast<float>(elephant.y);
+    const float half = static_cast<float>(core::circus::Elephant::length) / 2.0f;
+    const Vector3 feet{x, y, 0.0f};
+    switch (elephant.state)
+    {
+    case core::circus::ElephantState::Standing:
+        draw_model(model, feet, feet, 0.0f, WHITE);
+        break;
+    case core::circus::ElephantState::Walking:
+        draw_model(model, feet, Vector3{x - half, y, 0.0f}, walk_lean, WHITE);
+        break;
+    case core::circus::ElephantState::Jumping:
+        draw_model(model, feet, Vector3{x, static_cast<float>(elephant.centre_y()), 0.0f},
+                   salto_angle(elephant), WHITE);
+        break;
+    case core::circus::ElephantState::Fallen:
+        draw_model(model, Vector3{x, 0.0f, 0.0f}, Vector3{x, 0.0f, 0.0f}, 0.0f, fallen_color);
+        break;
+    }
+}
+
 } // namespace
 
-void draw_elephant(const core::circus::Elephant& elephant)
+void draw_elephant(const core::circus::Elephant& elephant, const GameModel* model)
 {
+    if (model != nullptr)
+    {
+        draw_with_model(elephant, *model);
+        return;
+    }
     const float x = static_cast<float>(elephant.x);
     const float length = static_cast<float>(core::circus::Elephant::length);
     const float height = static_cast<float>(core::circus::Elephant::height);

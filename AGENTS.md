@@ -305,8 +305,10 @@ art/
 assets/models/<имя>.glb    готовая модель для игры; <имя>.txt — масштаб, поворот, сдвиг
 ```
 
-- **Сменность.** Игра ищет `assets/models/<имя>.glb`; нет файла или не грузится — рисует
-  примитивы. Новая модель = новый файл, код не трогается (CEL-00067-02).
+- **Сменность.** Игра ищет `assets/models/<имя>.glb` (или `.gltf`, `.obj`); нет файла или не
+  грузится — рисует примитивы. Новая модель = новый файл, код не трогается (CEL-00067-02).
+  Модель смотрит вдоль +x, ноги на y = 0; подгонка — `<имя>.txt` (`scale`, `turn`, `x`, `y`, `z`).
+  Проверка без коммита модели — копия `assets/` во временной папке и `--assets DIR --script …`.
 - **Ключ Together** — только переменная окружения `TOGETHER_API_KEY` у владельца. В git — эскизы,
   задания, промпты и выбранный результат; не ключи и не сотни черновиков.
 - **Анимация** — кодом: поворот при сальтухе, движение частей модели. Платные сервисы и новые
@@ -346,7 +348,8 @@ cmake/                     зависимости (raylib, GoogleTest)
 src/core/                  elephant_core — чистый C++20, без raylib, без вывода на экран
   text/                    один текстовый формат для настроек и уровней (kv_file)
   settings/                config — конфиг игры: [pad] + секции мини-игр, слежение за assets/config.txt;
-                           user_files — папки игрока (~/.config/elephantus, ~/.local/share/elephantus), запись файла
+                           user_files — папки игрока (~/.config/elephantus, ~/.local/share/elephantus), запись файла;
+                           model_fit — <имя>.txt рядом с моделью: масштаб, поворот, сдвиг
   input/                   кнопки игры A/B/X/Y (GameButton), InputFrame, комбинации нажатий (Combo), раскладка джойстика (PadLayout);
                            controls — названия действий, какая клавиша и кнопка джойстика у каждой кнопки игры, файл controls.txt;
                            controls_menu — таблица «Настройки» → «Управление»: выбор клетки, ждёт клавишу, обмен, сброс
@@ -366,13 +369,14 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
 src/render/                raylib: рисование
   camera                   камера сбоку, следует по x
   text                     шрифт игры с кириллицей (GameFont), draw_text / measure_text — все надписи через них
+  models                   модели из assets/models/ по имени (Models::find), нет файла — nullptr; draw_model
   minigame_play            MinigamePlay — запущенная мини-игра: правила + как её рисовать
   screens/                 экраны вокруг мини-игр, один файл на экран: title, main_menu, minigame_list, controls
   minigames/circus/        ce::render::circus
     circus_play            start(): загрузка уровней, CircusMinigame, draw_scene
     scene                  кадр: место, предметы, слоник
     hud                    надписи поверх: подсказка кнопок, номер уровня, «упал» / «пройден»
-    elephant_view          как выглядит слоник (примитивы сейчас, .glb потом)
+    elephant_view          как выглядит слоник: модель elephant из assets/models/, иначе серые блоки
     object_views           как выглядят предметы
     locations/             одно место — один файл: arena, позже street, …; реестр по имени
 src/input/                 клавиатура и джойстики (raylib) → ButtonsDown по привязкам core::Controls;
@@ -381,7 +385,7 @@ src/sound/                 звуки, сделанные кодом при ст
 src/app/                   main, главный цикл, параметры запуска, сценарии и скриншоты (screen_shots — экраны меню)
   dev_tools                только в отладочной сборке: прыжок по уровням, полоска DEV
   minigames                реестр мини-игр: id → info + start
-assets/                    config.txt (конфиг игры), fonts/ (Nunito, OFL), позже models/ (.glb), textures/, sounds/
+assets/                    config.txt (конфиг игры), fonts/ (Nunito, OFL), models/ (.glb + .txt, когда появятся), позже textures/, sounds/
 assets/minigames/circus/levels/  campaign.txt (порядок уровней), level_01.txt, …
 tests/core/                GoogleTest — только ядро; tests/core/minigames/<id>/ — тесты мини-игры
 tests/scripts/<id>/        сценарии нажатий мини-игры для make shots (CEL-00023)

@@ -536,9 +536,11 @@ int main(int argc, char** argv)
         }
         catch (...)
         {
+            minigame.reset();
             CloseWindow();
             throw;
         }
+        minigame.reset();
         CloseWindow();
     }
     catch (const std::exception& error)

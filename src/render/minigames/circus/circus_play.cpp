@@ -58,6 +58,7 @@ public:
                core::MinigameSetup setup)
         : game_(core::circus::load_campaign(core::circus::campaign_path(assets)),
                 load_drawable_level, config, setup)
+        , models_(assets / "models")
     {
     }
 
@@ -68,7 +69,7 @@ public:
 
     void draw(const core::ButtonLabels& labels) const override
     {
-        draw_scene(game_.game().world());
+        draw_scene(game_.game().world(), models_.find("elephant"));
         draw_hud(game_.game(), labels);
     }
 
@@ -87,6 +88,8 @@ public:
 
 private:
     core::circus::CircusMinigame game_;
+    // Loaded on the first frame: a script starts the game before the window opens.
+    mutable Models models_;
 };
 
 } // namespace

@@ -19,7 +19,7 @@ constexpr Color background{40, 40, 48, 255};
 
 } // namespace
 
-void draw_scene(const core::circus::World& world)
+void draw_scene(const core::circus::World& world, const GameModel* elephant)
 {
     const core::circus::LevelData& level = world.level();
     const Camera3D camera = side_camera(static_cast<float>(world.elephant().x) + look_ahead);
@@ -34,7 +34,7 @@ void draw_scene(const core::circus::World& world)
     {
         draw_object(object);
     }
-    draw_elephant(world.elephant());
+    draw_elephant(world.elephant(), elephant);
     EndMode3D();
 }
 
