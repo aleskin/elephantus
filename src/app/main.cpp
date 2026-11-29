@@ -1,3 +1,4 @@
+#include "app/dev_tools.hpp"
 #include "app/minigames.hpp"
 #include "app/screen_shots.hpp"
 #include "app/script_run.hpp"
@@ -36,7 +37,8 @@ namespace fs = std::filesystem;
 constexpr int window_width = 1280;
 constexpr int window_height = 720;
 
-// circus_elephant [--assets DIR] [--minigame ID --script FILE [--shots DIR]] [--screens DIR]
+// circus_elephant [--assets DIR] [--level N] [--minigame ID --script FILE [--shots DIR]]
+//                 [--screens DIR]
 // Without --script or --screens: the title, the menus and the mini-games.
 struct Options
 {
@@ -47,6 +49,8 @@ struct Options
     fs::path shots = "build/shots";
     // Saves a PNG of every menu screen into DIR and exits.
     std::optional<fs::path> screens;
+    // The level a mini-game begins with, 1 is the first.
+    int level = 1;
 };
 
 Options parse_options(int argc, char** argv)
@@ -75,6 +79,14 @@ Options parse_options(int argc, char** argv)
         else if (name == "--shots")
         {
             options.shots = value;
+        }
+        else if (name == "--level")
+        {
+            options.level = std::stoi(value.string());
+            if (options.level < 1)
+            {
+                throw std::invalid_argument("--level starts at 1");
+            }
         }
         else if (name == "--screens")
         {
@@ -273,7 +285,7 @@ void play_menu_sound(ce::sound::Sounds& sounds, const ce::core::MenuInput& input
 }
 
 // The whole game: title, menus and the chosen mini-game, until "Quit" or the window closes.
-void play(const fs::path& assets, ce::core::ConfigWatcher& config)
+void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_level)
 {
     using ce::core::Screen;
     ce::sound::Sounds sounds;
@@ -336,6 +348,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config)
                 // TODO(CEL-00046): one player until players can join with their own controllers.
                 ce::core::MinigameSetup setup;
                 setup.record = records.best(module->info->id);
+                setup.start_level = start_level;
                 running = module->start(assets, config.config().document, setup);
                 clock = ce::core::FixedStep{};
                 tracker = ce::core::InputTracker{};
@@ -355,6 +368,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config)
                 }
                 const ce::core::ButtonsDown game_down =
                     wait_for_release ? ce::core::ButtonsDown{} : down;
+                ce::app::dev_level_keys(running->game());
                 const int steps = clock.advance(frame);
                 for (int i = 0; i < steps; ++i)
                 {
@@ -365,7 +379,9 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config)
                 {
                     sounds.play(cue);
                 }
-                if (records.offer(running->game().info().id, running->game().points(0)))
+                // The dev build jumps between levels: its points are not a record.
+                if (!ce::app::dev_tools() &&
+                    records.offer(running->game().info().id, running->game().points(0)))
                 {
                     save_records(records);
                 }
@@ -449,6 +465,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config)
             break;
         }
         draw_config_note(config, since_reload);
+        ce::app::draw_dev_strip(running ? &running->game() : nullptr, window_width);
         EndDrawing();
     }
 }
@@ -473,15 +490,18 @@ int main(int argc, char** argv)
         std::unique_ptr<ce::render::MinigamePlay> minigame;
         if (options.script)
         {
-            minigame = module->start(assets, ce::core::KvDocument{}, ce::core::MinigameSetup{});
+            ce::core::MinigameSetup setup;
+            setup.start_level = options.level - 1;
+            minigame = module->start(assets, ce::core::KvDocument{}, setup);
         }
         else if (!options.screens)
         {
             config.emplace(assets / "config.txt", ce::app::minigame_infos());
         }
 
-        const std::string title =
-            std::string{ce::core::game_title()} + " " + std::string{ce::core::game_version()};
+        const std::string title = std::string{ce::core::game_title()} + " " +
+                                  std::string{ce::core::game_version()} +
+                                  (ce::app::dev_tools() ? " DEV" : "");
         unsigned int flags = FLAG_MSAA_4X_HINT;
         if (scripted)
         {
@@ -511,7 +531,7 @@ int main(int argc, char** argv)
             }
             else
             {
-                play(assets, *config);
+                play(assets, *config, options.level - 1);
             }
         }
         catch (...)

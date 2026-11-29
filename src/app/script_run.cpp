@@ -1,5 +1,7 @@
 #include "app/script_run.hpp"
 
+#include "app/dev_tools.hpp"
+
 #include "core/input/controls.hpp"
 #include "core/input/input_frame.hpp"
 #include "core/script/script.hpp"
@@ -16,12 +18,13 @@ namespace ce::app
 namespace
 {
 
-void save_frame(const render::MinigamePlay& play, RenderTexture2D target,
+void save_frame(render::MinigamePlay& play, RenderTexture2D target,
                 const std::filesystem::path& path)
 {
     BeginTextureMode(target);
     play.draw(core::control_labels(core::default_controls(core::PadLayout::Nintendo), false,
                                    core::PadLayout::Nintendo));
+    draw_dev_strip(&play.game(), target.texture.width);
     EndTextureMode();
 
     Image image = LoadImageFromTexture(target.texture);

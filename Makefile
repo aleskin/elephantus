@@ -4,7 +4,7 @@ CTEST     ?= $(patsubst %cmake,%ctest,$(CMAKE))
 BUILD_DIR ?= build
 JOBS      ?= $(shell nproc 2>/dev/null || echo 4)
 
-.PHONY: all build test run shots clean format bump-dry bump-version
+.PHONY: all build test run run-dev shots clean format bump-dry bump-version
 
 all: build
 
@@ -17,8 +17,13 @@ build: $(BUILD_DIR)/CMakeCache.txt
 test: build
 	$(CTEST) --test-dir $(BUILD_DIR) --output-on-failure
 
+# LEVEL=N starts the mini-game at level N.
 run: build
-	./$(BUILD_DIR)/circus_elephant
+	./$(BUILD_DIR)/circus_elephant $(if $(LEVEL),--level $(LEVEL))
+
+# The dev build (CEL-00066): keys 1..9 start that level, R starts this level again.
+run-dev: build
+	./$(BUILD_DIR)/circus_elephant_dev $(if $(LEVEL),--level $(LEVEL))
 
 # Scripted runs from tests/scripts/<mini-game>/ -> PNG frames in
 # $(BUILD_DIR)/shots/<mini-game>/ (CEL-00023); menu screens -> $(BUILD_DIR)/shots/screens/.

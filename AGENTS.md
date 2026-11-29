@@ -226,7 +226,8 @@
 ```bash
 make build        # cmake configure + build (build/)
 make test         # GoogleTest: тесты ядра (ctest)
-make run          # запустить игру
+make run          # запустить игру (LEVEL=N — слоник с уровня N)
+make run-dev      # отладочная сборка circus_elephant_dev: 1..9 — уровень, R — заново
 make shots        # прогон сценариев → PNG в build/shots/ (CEL-00023)
 make format       # clang-format (Allman, 4 пробела)
 make bump-dry     # что сделает бамп, ничего не меняя
@@ -243,6 +244,13 @@ make clean
 `src/core/script/script.hpp`. Запуск вручную: `./build/circus_elephant --minigame circus --script FILE --shots DIR`.
 После каждого шага, меняющего картинку или движение, — `make shots` и посмотреть снимки; для новой
 механики — новый сценарий.
+
+**Две сборки (CEL-00066).** Одни исходники (`CE_GAME_SOURCES` в `CMakeLists.txt`) — две цели:
+`circus_elephant` (игра) и `circus_elephant_dev` (`CE_DEV_TOOLS`). Отладочное — только в
+`src/app/dev_tools.cpp` (`dev_tools()`, прыжок по уровням, полоска «DEV»), в игру для Полины не
+попадает. Уровни снаружи — `Minigame::level_count/level/go_to_level`, старт —
+`MinigameSetup::start_level` (`--level N`). Рекорды отладочная сборка не пишет. Новые
+отладочные штуки (бесконечные попытки, оверлей с числами) — туда же, по просьбе владельца.
 
 **Конфиг игры (CEL-00021, CEL-00033).** `assets/config.txt` — один файл на всю игру. Общая секция —
 раскладка джойстика `[pad] layout = nintendo | xbox`; у каждой мини-игры свои секции с её именем
@@ -371,6 +379,7 @@ src/input/                 клавиатура и джойстики (raylib) �
                            menu — кнопки меню (стрелки, A/B, Esc/Start — выйти из мини-игры)
 src/sound/                 звуки, сделанные кодом при старте (без файлов): Cue — какой звук, Sounds — играть
 src/app/                   main, главный цикл, параметры запуска, сценарии и скриншоты (screen_shots — экраны меню)
+  dev_tools                только в отладочной сборке: прыжок по уровням, полоска DEV
   minigames                реестр мини-игр: id → info + start
 assets/                    config.txt (конфиг игры), fonts/ (Nunito, OFL), позже models/ (.glb), textures/, sounds/
 assets/minigames/circus/levels/  campaign.txt (порядок уровней), level_01.txt, …

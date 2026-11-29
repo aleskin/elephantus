@@ -54,6 +54,9 @@ public:
     std::vector<Event> step(const InputFrame& input, double dt);
     // From LevelComplete: the next level.
     void next_level();
+    // Any level at once (dev build, --level): the points and the attempt stay. Throws
+    // std::out_of_range.
+    void go_to_level(std::size_t index);
     // New numbers from the game config, used right away and after every restart.
     void set_tunables(const Tunables& tunables);
 

@@ -25,6 +25,8 @@ struct MinigameSetup
     int players = 1;
     // The best points ever in this mini-game, from the records file; for the screen.
     int record = 0;
+    // The level to begin with, 0 is the first (--level, the dev build).
+    int start_level = 0;
 };
 
 // Turns: exactly one player. Together: from two to max_players.
@@ -70,6 +72,12 @@ public:
     virtual int points(int player) const = 0;
     // The game config was changed while the game runs; it has passed check_config.
     virtual void apply_config(const KvDocument& config) = 0;
+
+    // Levels, for the dev build (level warp). A mini-game without levels has one.
+    virtual int level_count() const;
+    virtual int level() const;
+    // Starts this level at once; the points stay. Throws std::out_of_range.
+    virtual void go_to_level(int index);
 };
 
 } // namespace ce::core

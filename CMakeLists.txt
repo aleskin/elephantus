@@ -59,8 +59,9 @@ ce_strict(elephant_core)
 include(cmake/raylib.cmake)
 
 # The game: window, drawing, keyboard on top of the core.
-add_executable(circus_elephant
+set(CE_GAME_SOURCES
     src/app/main.cpp
+    src/app/dev_tools.cpp
     src/app/script_run.cpp
     src/app/screen_shots.cpp
     src/app/minigames.cpp
@@ -86,8 +87,15 @@ add_executable(circus_elephant
     # Sounds made in code.
     src/sound/sounds.cpp
 )
+add_executable(circus_elephant ${CE_GAME_SOURCES})
 target_link_libraries(circus_elephant PRIVATE elephant_core raylib)
 ce_strict(circus_elephant)
+
+# The dev build: the same game plus tools for trying any level fast (CEL-00066).
+add_executable(circus_elephant_dev ${CE_GAME_SOURCES})
+target_compile_definitions(circus_elephant_dev PRIVATE CE_DEV_TOOLS)
+target_link_libraries(circus_elephant_dev PRIVATE elephant_core raylib)
+ce_strict(circus_elephant_dev)
 
 option(CE_BUILD_TESTS "Build core unit tests" ON)
 if(CE_BUILD_TESTS)

@@ -31,6 +31,9 @@ public:
     MinigameOutcome outcome() const override;
     int points(int player) const override;
     void apply_config(const KvDocument& config) override;
+    int level_count() const override;
+    int level() const override;
+    void go_to_level(int index) override;
 
 private:
     Game game_;

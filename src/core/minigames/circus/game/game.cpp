@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 namespace ce::core::circus
@@ -151,6 +152,19 @@ void Game::next_level()
     ++level_index_;
     world_ = World{loader_(campaign_.levels[level_index_]), tunables_};
     phase_ = GamePhase::Playing;
+}
+
+void Game::go_to_level(std::size_t index)
+{
+    if (index >= campaign_.levels.size())
+    {
+        throw std::out_of_range("no level " + std::to_string(index + 1) + ", there are " +
+                                std::to_string(campaign_.levels.size()));
+    }
+    level_index_ = index;
+    world_ = World{loader_(campaign_.levels[level_index_]), tunables_};
+    phase_ = GamePhase::Playing;
+    failed_for_ = 0.0;
 }
 
 void Game::set_tunables(const Tunables& tunables)

@@ -124,3 +124,40 @@ TEST(Circus, CheckConfigLooksOnlyAtCircusSections)
     EXPECT_THROW(check(parse_kv("[circus.elefant]\nwalk_speed = 1\n")), ce::core::KvError);
     EXPECT_THROW(check(parse_kv("[circus.game]\nwalk_speed = 1\n")), ce::core::KvError);
 }
+
+TEST(Circus, StartsAtAnyLevel)
+{
+    Campaign campaign;
+    campaign.levels = {"one", "two", "three"};
+    MinigameSetup setup;
+    setup.start_level = 2;
+    CircusMinigame game{campaign, short_level, KvDocument{}, setup};
+    EXPECT_EQ(game.level_count(), 3);
+    EXPECT_EQ(game.level(), 2);
+    EXPECT_EQ(game.game().level_index(), 2U);
+
+    setup.start_level = 3;
+    EXPECT_THROW((CircusMinigame{campaign, short_level, KvDocument{}, setup}), std::out_of_range);
+}
+
+TEST(Circus, GoesToALevelAndKeepsThePoints)
+{
+    Campaign campaign;
+    campaign.levels = {"one", "two"};
+    CircusMinigame game{campaign, short_level, KvDocument{}};
+    InputTracker tracker;
+    for (int i = 0; i < 600 && game.game().phase() == GamePhase::Playing; ++i)
+    {
+        step(game, tracker, true, 1.0 / 120.0);
+    }
+    ASSERT_EQ(game.game().phase(), GamePhase::LevelComplete);
+    const int score = game.game().score();
+
+    game.go_to_level(0);
+    EXPECT_EQ(game.level(), 0);
+    EXPECT_EQ(game.game().phase(), GamePhase::Playing);
+    EXPECT_EQ(game.game().score(), score);
+    EXPECT_EQ(game.game().attempt(), 1);
+    EXPECT_THROW(game.go_to_level(2), std::out_of_range);
+    EXPECT_THROW(game.go_to_level(-1), std::out_of_range);
+}

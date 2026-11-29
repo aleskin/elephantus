@@ -3,6 +3,7 @@
 #include "core/minigames/circus/settings/config.hpp"
 
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 namespace ce::core::circus
@@ -34,6 +35,10 @@ CircusMinigame::CircusMinigame(Campaign campaign, Game::LevelLoader loader,
     : game_((checked(setup), std::move(campaign)), std::move(loader), read_tunables(config),
             setup.record)
 {
+    if (setup.start_level != 0)
+    {
+        go_to_level(setup.start_level);
+    }
 }
 
 const Game& CircusMinigame::game() const
@@ -73,6 +78,25 @@ int CircusMinigame::points(int /*player*/) const
 void CircusMinigame::apply_config(const KvDocument& config)
 {
     game_.set_tunables(read_tunables(config));
+}
+
+int CircusMinigame::level_count() const
+{
+    return static_cast<int>(game_.level_count());
+}
+
+int CircusMinigame::level() const
+{
+    return static_cast<int>(game_.level_index());
+}
+
+void CircusMinigame::go_to_level(int index)
+{
+    if (index < 0)
+    {
+        throw std::out_of_range("no level " + std::to_string(index + 1));
+    }
+    game_.go_to_level(static_cast<std::size_t>(index));
 }
 
 } // namespace ce::core::circus
