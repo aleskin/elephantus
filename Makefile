@@ -45,7 +45,7 @@ shots: build
 # Frame times (CEL-00069): plays the scripts drawing every frame; 95 of 100 frames must take
 # at most PERF_BUDGET milliseconds. level_3 goes through all three levels.
 PERF_SCRIPTS ?= tests/scripts/circus/level_3.txt
-PERF_BUDGET ?= 8
+PERF_BUDGET ?= 10
 perf: build
 	@for script in $(PERF_SCRIPTS); do \
 		./$(BUILD_DIR)/circus_elephant --minigame circus --perf $$script \

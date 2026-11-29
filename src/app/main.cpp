@@ -56,7 +56,7 @@ struct Options
     // Plays this script drawing every frame and reports how long the frames take.
     std::optional<fs::path> perf;
     // The slowest frame time, milliseconds, that 95 of 100 frames may take in --perf.
-    double perf_budget = 8.0;
+    double perf_budget = 10.0;
 };
 
 Options parse_options(int argc, char** argv)

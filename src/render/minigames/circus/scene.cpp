@@ -7,6 +7,8 @@
 
 #include <raylib.h>
 
+#include <cmath>
+
 namespace ce::render::circus
 {
 
@@ -16,13 +18,16 @@ namespace
 // The camera looks a little ahead of the elephant, so the next hoop comes into view early.
 constexpr float look_ahead = 6.0f;
 constexpr Color background{40, 40, 48, 255};
+// Objects farther than this from the middle of the screen are out of sight and not drawn.
+constexpr double visible_half_width = 16.0;
 
 } // namespace
 
 void draw_scene(const core::circus::World& world, const GameModel* elephant)
 {
     const core::circus::LevelData& level = world.level();
-    const Camera3D camera = side_camera(static_cast<float>(world.elephant().x) + look_ahead);
+    const double focus_x = world.elephant().x + look_ahead;
+    const Camera3D camera = side_camera(static_cast<float>(focus_x));
 
     ClearBackground(background);
     BeginMode3D(camera);
@@ -32,7 +37,10 @@ void draw_scene(const core::circus::World& world, const GameModel* elephant)
     }
     for (const core::circus::LevelObject& object : level.objects)
     {
-        draw_object(object);
+        if (std::abs(core::circus::object_x(object) - focus_x) <= visible_half_width)
+        {
+            draw_object(object);
+        }
     }
     draw_elephant(world.elephant(), elephant);
     EndMode3D();

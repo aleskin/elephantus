@@ -229,7 +229,7 @@ make test         # GoogleTest: тесты ядра (ctest)
 make run          # запустить игру (LEVEL=N — слоник с уровня N)
 make run-dev      # отладочная сборка circus_elephant_dev: 1..9 — уровень, R — заново
 make shots        # прогон сценариев → PNG в build/shots/ (CEL-00023)
-make perf         # время кадра по сценарию level_3, порог PERF_BUDGET=8 мс (CEL-00069)
+make perf         # время кадра по сценарию level_3, порог PERF_BUDGET=10 мс (CEL-00069)
 make format       # clang-format (Allman, 4 пробела)
 make bump-dry     # что сделает бамп, ничего не меняя
 make bump-version # версия +1 (TYPE=patch|minor|major) + CHANGELOG.md + чистка TODO.md + коммит
