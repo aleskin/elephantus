@@ -1,5 +1,5 @@
-# Levels 1 and 2 as in level_2.txt, then A again and the whole of level 3: the hoops of
-# level 2 and 0.25 m/s faster after each one, the podium at x = 74..76. Level 3 starts
+# Levels 1 and 2 as in level_2.txt, then A for the next level, let go, A again to walk,
+# and the whole of level 3: the hoops of level 2 and 0.25 m/s faster after each one, the podium at x = 74..76. Level 3 starts
 # walking at t = 38.3; the take-offs come from a small simulation of
 # core/minigames/circus/world/world.cpp with the numbers of settings/tunables.hpp.
 
@@ -74,6 +74,14 @@ button = b
 
 [release]
 at = 14.0
+button = a
+
+[press]
+at = 14.02
+button = a
+
+[release]
+at = 14.06
 button = a
 
 [press]
@@ -263,6 +271,14 @@ name = level_2_done
 
 [release]
 at = 38.2
+button = a
+
+[press]
+at = 38.22
+button = a
+
+[release]
+at = 38.26
 button = a
 
 [press]

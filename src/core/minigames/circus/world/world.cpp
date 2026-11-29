@@ -125,7 +125,9 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     switch (elephant_.state)
     {
     case ElephantState::Standing:
-        if (a_held)
+        // A fresh press: A still held from "A - next level" does not start the walk
+        // (owner, 2026-11-29).
+        if (input.pressed(GameButton::A))
         {
             elephant_.state = ElephantState::Walking;
         }

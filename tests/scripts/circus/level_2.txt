@@ -1,5 +1,5 @@
-# Level 1 as in three_hoops.txt, then A again and the whole of level 2: ten hoops at
-# x = 12, 18, ... 66 and the podium at x = 72..74. Level 2 starts walking at t = 14.1;
+# Level 1 as in three_hoops.txt, then A for the next level, let go, A again to walk,
+# and the whole of level 2: ten hoops at x = 12, 18, ... 66 and the podium at x = 72..74. Level 2 starts walking at t = 14.1;
 # the take-off for a hoop at x = h is h - 1.08 (top of the jump at the hoop), for the
 # podium x = 70.7 (numbers from core/minigames/circus/settings/tunables.hpp).
 
@@ -78,6 +78,14 @@ name = level_1_done
 
 [release]
 at = 14.0
+button = a
+
+[press]
+at = 14.02
+button = a
+
+[release]
+at = 14.06
 button = a
 
 [press]

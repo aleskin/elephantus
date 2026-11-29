@@ -220,6 +220,27 @@ TEST(World, HoldingAWalksOnTwoLegs)
     EXPECT_TRUE(player.events.empty());
 }
 
+TEST(World, AHeldFromBeforeTheLevelDoesNotWalk)
+{
+    World world{level(30.0, 2.0)};
+    InputFrame still_held;
+    still_held.set(GameButton::A, true, true);
+    world.step(still_held, dt);
+    EXPECT_EQ(world.elephant().state, ElephantState::Standing);
+
+    InputTracker tracker;
+    tracker.next(down("a"));
+    for (int i = 0; i < steps_in(1.0); ++i)
+    {
+        world.step(tracker.next(down("a")), dt);
+    }
+    world.step(tracker.next(down("")), dt);
+    EXPECT_EQ(world.elephant().state, ElephantState::Standing);
+    EXPECT_DOUBLE_EQ(world.elephant().x, 2.0);
+    world.step(tracker.next(down("a")), dt);
+    EXPECT_EQ(world.elephant().state, ElephantState::Walking);
+}
+
 TEST(World, LettingGoOfAFallsAfterAShortWhile)
 {
     World world{level(30.0, 2.0)};
@@ -672,6 +693,7 @@ TEST(Game, AFallStartsThisLevelOverNotTheFirst)
     player.run(dt, "");
     player.run(dt, "a");
     ASSERT_EQ(game.level_index(), 1u);
+    player.run(dt, "");
 
     player.pass_hoop();
     EXPECT_EQ(game.score(), 20);
@@ -683,6 +705,25 @@ TEST(Game, AFallStartsThisLevelOverNotTheFirst)
     EXPECT_EQ(game.level_index(), 1u);
     EXPECT_EQ(game.attempt(), 2);
     EXPECT_DOUBLE_EQ(game.world().elephant().x, 2.0);
+}
+
+TEST(Game, HoldingAPastTheNextLevelDoesNotStartTheWalk)
+{
+    Game game{Campaign{{"a", "b"}},
+              loader({{"a", level_with_hoop(14.0)}, {"b", level_with_hoop(14.0)}})};
+    GamePlayer player{game};
+    player.pass_hoop();
+    player.run(10.0, "a");
+    ASSERT_EQ(game.phase(), GamePhase::LevelComplete);
+    player.run(dt, "");
+    player.run(1.0, "a");
+    ASSERT_EQ(game.level_index(), 1u);
+    EXPECT_EQ(game.world().elephant().state, ElephantState::Standing);
+    player.run(1.0, "");
+    EXPECT_EQ(game.phase(), GamePhase::Playing);
+    EXPECT_EQ(game.attempt(), 1);
+    player.run(dt, "a");
+    EXPECT_EQ(game.world().elephant().state, ElephantState::Walking);
 }
 
 TEST(Game, AFallStartsTheLevelOverAtTheFirstSpeed)
