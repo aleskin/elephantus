@@ -2,6 +2,7 @@
 
 #include "core/input/controls_menu.hpp"
 #include "core/party/flow.hpp"
+#include "core/party/name_entry.hpp"
 #include "render/screens/screens.hpp"
 
 #include <raylib.h>
@@ -9,6 +10,7 @@
 #include <functional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace ce::app
@@ -87,6 +89,28 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
                 render::draw_controls(controls, core::PadLayout::Nintendo);
             },
             dir / "controls_waiting.png");
+
+        core::NameEntry entry;
+        for (const char32_t letter : std::u32string_view{U"ПОЛ"})
+        {
+            entry.type(letter);
+        }
+        entry.erase();
+        save(
+            target,
+            [&]
+            {
+                render::draw_name_entry(entry, 420, 0.0);
+            },
+            dir / "name_entry.png");
+        entry.type(U'Я');
+        save(
+            target,
+            [&]
+            {
+                render::draw_name_entry(entry, 420, 0.0);
+            },
+            dir / "name_entry_ok.png");
     }
     catch (...)
     {

@@ -142,6 +142,23 @@ TEST(PartyFlow, MinigameOverOutsideAMinigameChangesNothing)
     EXPECT_EQ(flow.screen(), Screen::Title);
 }
 
+TEST(PartyFlow, NewRecordAsksForTheNameThenGoesToTheList)
+{
+    PartyFlow flow{two_games()};
+    flow.input(confirm());
+    flow.input(confirm());
+    flow.input(confirm());
+    flow.name_entered();
+    EXPECT_EQ(flow.screen(), Screen::Minigame);
+    flow.minigame_over(true);
+    EXPECT_EQ(flow.screen(), Screen::NameEntry);
+    flow.input(back());
+    flow.input(confirm());
+    EXPECT_EQ(flow.screen(), Screen::NameEntry);
+    flow.name_entered();
+    EXPECT_EQ(flow.screen(), Screen::MinigameList);
+}
+
 TEST(MenuTracker, PressedOnlyInTheFirstFrame)
 {
     MenuTracker tracker;

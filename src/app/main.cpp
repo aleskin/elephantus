@@ -7,6 +7,7 @@
 #include "core/input/controls_menu.hpp"
 #include "core/input/input_frame.hpp"
 #include "core/party/flow.hpp"
+#include "core/party/name_entry.hpp"
 #include "core/party/records.hpp"
 #include "core/settings/config.hpp"
 #include "core/settings/user_files.hpp"
@@ -257,15 +258,76 @@ void save_records(const ce::core::Records& records)
     }
 }
 
-// TODO(CEL-00079-02): the player writes a name.
-void keep_record(ce::core::Records& records, const ce::core::Minigame& game)
+// The run's points that wait for the player's name before they go into the records table.
+struct PendingRecord
 {
-    // The dev build jumps between levels: its points are not a record.
-    if (!ce::app::dev_tools() &&
-        records.add(game.info().id, std::string{ce::core::unknown_record_name}, game.points(0)))
+    std::string id;
+    int points = 0;
+    ce::core::NameEntry entry;
+    // The button that ended the run may still be held: no typing until everything is let go.
+    bool wait_for_release = true;
+};
+
+// The run is over: its points ask for a name when they get into the records table. The dev
+// build jumps between levels, so its points are not a record.
+std::optional<PendingRecord> record_to_write(const ce::core::Records& records,
+                                             const ce::core::Minigame& game)
+{
+    const int points = game.points(0);
+    if (ce::app::dev_tools() || !records.qualifies(game.info().id, points))
     {
-        save_records(records);
+        return std::nullopt;
     }
+    PendingRecord pending;
+    pending.id = game.info().id;
+    pending.points = points;
+    return pending;
+}
+
+// One frame of writing the name; true when it is written.
+bool write_name(PendingRecord& pending, const ce::core::MenuInput& input, bool anything_down,
+                ce::sound::Sounds& sounds)
+{
+    const ce::input::Typing typing = ce::input::read_typing();
+    if (pending.wait_for_release)
+    {
+        pending.wait_for_release = anything_down;
+        return false;
+    }
+    ce::core::NameEntry& entry = pending.entry;
+    const std::size_t letters = entry.letters().size();
+    const std::optional<char32_t> picked = entry.picked();
+    entry.input(input);
+    for (const char32_t c : typing.characters)
+    {
+        entry.type(c);
+    }
+    if (typing.erase)
+    {
+        entry.erase();
+    }
+    if (typing.finish)
+    {
+        entry.finish();
+    }
+    if (entry.done())
+    {
+        sounds.play(ce::sound::Cue::MenuSelect);
+        return true;
+    }
+    if (entry.letters().size() < letters)
+    {
+        sounds.play(ce::sound::Cue::MenuBack);
+    }
+    else if (entry.letters().size() > letters)
+    {
+        sounds.play(ce::sound::Cue::MenuSelect);
+    }
+    else if (entry.picked() != picked)
+    {
+        sounds.play(ce::sound::Cue::MenuMove);
+    }
+    return false;
 }
 
 // While the controls menu waits, the next key or gamepad button goes to it and nothing to
@@ -342,6 +404,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
         load_saved_controls(config.config().pad_layout);
     std::optional<ce::core::ControlsMenu> controls_menu;
     ce::core::Records records = load_saved_records();
+    std::optional<PendingRecord> pending_record;
     // The hints show gamepad buttons after a gamepad button, keys after a key.
     bool hint_gamepad = false;
     ce::core::FrameMeter frames;
@@ -377,8 +440,9 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
         {
             down[i] = down[i] || pad_down[i];
         }
-        const ce::core::MenuInput menu_input =
-            menu.next(ce::input::read_menu_buttons(config.config().pad_layout));
+        const ce::core::MenuButtonsDown menu_down = ce::input::read_menu_buttons(
+            config.config().pad_layout, flow.screen() == Screen::NameEntry);
+        const ce::core::MenuInput menu_input = menu.next(menu_down);
 
         if (flow.screen() == Screen::Minigame)
         {
@@ -397,9 +461,9 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             if (ce::input::leave_pressed())
             {
                 sounds.play(ce::sound::Cue::MenuBack);
-                keep_record(records, running->game());
+                pending_record = record_to_write(records, running->game());
                 running.reset();
-                flow.minigame_over();
+                flow.minigame_over(pending_record.has_value());
             }
             else
             {
@@ -423,10 +487,26 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
                 if (running->game().outcome() != ce::core::MinigameOutcome::Playing)
                 {
                     // TODO(CEL-00037): the result screen comes in between.
-                    keep_record(records, running->game());
+                    pending_record = record_to_write(records, running->game());
                     running.reset();
-                    flow.minigame_over();
+                    flow.minigame_over(pending_record.has_value());
                 }
+            }
+        }
+        else if (flow.screen() == Screen::NameEntry && pending_record)
+        {
+            const bool anything_down = any_down(down) || std::ranges::any_of(menu_down,
+                                                                             [](bool held)
+                                                                             {
+                                                                                 return held;
+                                                                             });
+            if (write_name(*pending_record, menu_input, anything_down, sounds))
+            {
+                records.add(pending_record->id, pending_record->entry.name(),
+                            pending_record->points);
+                save_records(records);
+                pending_record.reset();
+                flow.name_entered();
             }
         }
         else if (flow.screen() == Screen::Controls && controls_menu)
@@ -485,6 +565,13 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             break;
         case Screen::MinigameList:
             ce::render::draw_minigame_list(flow);
+            break;
+        case Screen::NameEntry:
+            if (pending_record)
+            {
+                ce::render::draw_name_entry(pending_record->entry, pending_record->points,
+                                            GetTime());
+            }
             break;
         case Screen::Controls:
             ce::render::draw_controls(*controls_menu, config.config().pad_layout);

@@ -3,6 +3,7 @@
 #include "core/input/controls_menu.hpp"
 #include "core/input/pad_layout.hpp"
 #include "core/party/flow.hpp"
+#include "core/party/name_entry.hpp"
 
 namespace ce::render
 {
@@ -16,5 +17,7 @@ void draw_main_menu(const core::PartyFlow& flow);
 void draw_minigame_list(const core::PartyFlow& flow);
 // "Settings" -> "Controls": actions with their keys and gamepad buttons.
 void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout);
+// "New record!": the points and the name being written; `time` blinks the cursor.
+void draw_name_entry(const core::NameEntry& entry, int points, double time);
 
 } // namespace ce::render

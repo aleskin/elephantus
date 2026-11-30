@@ -37,6 +37,7 @@ add_library(elephant_core STATIC
     src/core/party/minigame.cpp
     src/core/party/flow.cpp
     src/core/party/records.cpp
+    src/core/party/name_entry.cpp
     src/core/settings/config.cpp
     src/core/settings/user_files.cpp
     src/core/settings/model_fit.cpp
@@ -79,6 +80,7 @@ set(CE_GAME_SOURCES
     src/render/screens/main_menu.cpp
     src/render/screens/minigame_list.cpp
     src/render/screens/controls.cpp
+    src/render/screens/name_entry.cpp
     # Mini-game "circus".
     src/render/minigames/circus/circus_play.cpp
     src/render/minigames/circus/elephant_view.cpp
@@ -121,6 +123,7 @@ if(CE_BUILD_TESTS)
         tests/core/test_minigame.cpp
         tests/core/test_flow.cpp
         tests/core/test_records.cpp
+        tests/core/test_name_entry.cpp
         tests/core/test_script.cpp
         tests/core/test_frame_stats.cpp
         tests/core/minigames/circus/test_circus.cpp

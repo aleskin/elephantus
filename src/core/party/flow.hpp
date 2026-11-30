@@ -54,6 +54,8 @@ enum class Screen
     Minigame,
     // "Settings": which keys and gamepad buttons the game buttons are (ControlsMenu).
     Controls,
+    // A new record: the player writes a name (NameEntry).
+    NameEntry,
     Quit,
 };
 
@@ -85,8 +87,11 @@ public:
     const MinigameInfo& chosen() const;
 
     void input(const MenuInput& input);
-    // The mini-game is over, or the player left it: back to the list.
-    void minigame_over();
+    // The mini-game is over, or the player left it: back to the list, or first to the name
+    // when the points got into the records table.
+    void minigame_over(bool new_record = false);
+    // The name of the new record is written: back to the list.
+    void name_entered();
 
 private:
     std::size_t item_count() const;

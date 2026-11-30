@@ -1,0 +1,128 @@
+#include "render/screens/screens.hpp"
+#include "render/text.hpp"
+
+#include <raylib.h>
+
+#include <cmath>
+#include <optional>
+#include <string>
+
+namespace ce::render
+{
+
+namespace
+{
+
+constexpr Color background_top{30, 34, 60, 255};
+constexpr Color background_bottom{12, 12, 24, 255};
+constexpr Color heading_colour{250, 204, 80, 255};
+constexpr Color text_colour{230, 230, 240, 255};
+constexpr Color box_colour{44, 48, 80, 255};
+constexpr Color empty_colour{70, 74, 105, 255};
+constexpr Color chosen_colour{250, 204, 80, 255};
+constexpr Color dark_colour{20, 20, 30, 255};
+constexpr Color hint_colour{150, 150, 170, 255};
+
+constexpr int box_width = 90;
+constexpr int box_height = 110;
+constexpr int box_gap = 20;
+constexpr int ok_width = 150;
+constexpr int ok_gap = 40;
+constexpr int letter_size = 72;
+
+void draw_centred_in(const std::string& text, Rectangle box, int size, Color colour)
+{
+    const int x =
+        static_cast<int>(box.x) + (static_cast<int>(box.width) - measure_text(text, size)) / 2;
+    const int y = static_cast<int>(box.y) + (static_cast<int>(box.height) - size) / 2;
+    draw_text(text, x, y, size, colour);
+}
+
+void draw_arrows(Rectangle box, Color colour)
+{
+    const float middle = box.x + box.width / 2.0F;
+    const float top = box.y - 14.0F;
+    const float bottom = box.y + box.height + 14.0F;
+    DrawTriangle({middle, top - 18.0F}, {middle - 16.0F, top}, {middle + 16.0F, top}, colour);
+    DrawTriangle({middle, bottom + 18.0F}, {middle + 16.0F, bottom}, {middle - 16.0F, bottom},
+                 colour);
+}
+
+} // namespace
+
+void draw_name_entry(const core::NameEntry& entry, int points, double time)
+{
+    const int width = GetScreenWidth();
+    const int height = GetScreenHeight();
+    DrawRectangleGradientV(0, 0, width, height, background_top, background_bottom);
+
+    draw_text_centred("Новый рекорд!", 60, 64, heading_colour);
+    draw_text_centred("Очки: " + std::to_string(points), 150, 44, text_colour);
+    draw_text_centred("Напиши имя — от " + std::to_string(core::min_name_letters) + " до " +
+                          std::to_string(core::max_name_letters) + " букв",
+                      215, 30, hint_colour);
+
+    const auto slots = static_cast<int>(core::max_name_letters);
+    const int total = slots * box_width + (slots - 1) * box_gap + ok_gap + ok_width;
+    const int left = (width - total) / 2;
+    const int top = 320;
+    const std::u32string& letters = entry.letters();
+    const std::optional<char32_t> picked = entry.picked();
+    const bool blink_on = std::fmod(time, 0.8) < 0.5;
+
+    for (int i = 0; i < slots; ++i)
+    {
+        const Rectangle box{static_cast<float>(left + i * (box_width + box_gap)),
+                            static_cast<float>(top), static_cast<float>(box_width),
+                            static_cast<float>(box_height)};
+        const auto index = static_cast<std::size_t>(i);
+        if (index < letters.size())
+        {
+            DrawRectangleRounded(box, 0.2F, 8, box_colour);
+            draw_centred_in(core::to_utf8(letters.substr(index, 1)), box, letter_size, text_colour);
+        }
+        else if (index == letters.size() && picked)
+        {
+            DrawRectangleRounded(box, 0.2F, 8, box_colour);
+            DrawRectangleRoundedLinesEx(box, 0.2F, 8, 4.0F, chosen_colour);
+            if (blink_on)
+            {
+                draw_centred_in(core::to_utf8(std::u32string(1, *picked)), box, letter_size,
+                                chosen_colour);
+            }
+            draw_arrows(box, chosen_colour);
+        }
+        else
+        {
+            DrawRectangleRounded(box, 0.2F, 8, Fade(box_colour, 0.5F));
+            DrawRectangle(static_cast<int>(box.x) + 18, top + box_height - 24, box_width - 36, 6,
+                          empty_colour);
+        }
+    }
+
+    const Rectangle ok{static_cast<float>(left + slots * (box_width + box_gap) - box_gap + ok_gap),
+                       static_cast<float>(top), static_cast<float>(ok_width),
+                       static_cast<float>(box_height)};
+    if (!picked)
+    {
+        DrawRectangleRounded(ok, 0.3F, 8, chosen_colour);
+        draw_centred_in("ОК", ok, 56, dark_colour);
+        draw_arrows(ok, chosen_colour);
+    }
+    else if (letters.size() >= core::min_name_letters)
+    {
+        DrawRectangleRoundedLinesEx(ok, 0.3F, 8, 4.0F, chosen_colour);
+        draw_centred_in("ОК", ok, 56, chosen_colour);
+    }
+    else
+    {
+        DrawRectangleRoundedLinesEx(ok, 0.3F, 8, 3.0F, empty_colour);
+        draw_centred_in("ОК", ok, 56, empty_colour);
+    }
+
+    draw_text_centred("Вверх / вниз — буква     A или вправо — дальше     B или влево — стереть",
+                      height - 110, 26, hint_colour);
+    draw_text_centred("Или напечатай на клавиатуре, Enter — готово", height - 70, 26, hint_colour);
+}
+
+} // namespace ce::render

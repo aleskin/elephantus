@@ -68,11 +68,16 @@ void set(core::MenuButtonsDown& down, core::MenuButton button)
 
 } // namespace
 
-core::MenuButtonsDown read_menu_buttons(core::PadLayout layout)
+core::MenuButtonsDown read_menu_buttons(core::PadLayout layout, bool typing)
 {
     core::MenuButtonsDown down{};
     for (const KeyBinding& binding : keys)
     {
+        if (typing && binding.key != KEY_UP && binding.key != KEY_DOWN && binding.key != KEY_LEFT &&
+            binding.key != KEY_RIGHT)
+        {
+            continue;
+        }
         if (IsKeyDown(binding.key))
         {
             set(down, binding.button);
@@ -127,6 +132,18 @@ core::MenuButtonsDown read_menu_buttons(core::PadLayout layout)
         }
     }
     return down;
+}
+
+Typing read_typing()
+{
+    Typing typing;
+    for (int c = GetCharPressed(); c != 0; c = GetCharPressed())
+    {
+        typing.characters += static_cast<char32_t>(c);
+    }
+    typing.erase = IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE);
+    typing.finish = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER);
+    return typing;
 }
 
 bool leave_pressed()

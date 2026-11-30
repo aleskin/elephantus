@@ -116,14 +116,23 @@ void PartyFlow::input(const MenuInput& input)
         }
         break;
     case Screen::Minigame:
+    case Screen::NameEntry:
     case Screen::Quit:
         break;
     }
 }
 
-void PartyFlow::minigame_over()
+void PartyFlow::minigame_over(bool new_record)
 {
     if (screen_ == Screen::Minigame)
+    {
+        screen_ = new_record ? Screen::NameEntry : Screen::MinigameList;
+    }
+}
+
+void PartyFlow::name_entered()
+{
+    if (screen_ == Screen::NameEntry)
     {
         screen_ = Screen::MinigameList;
     }
