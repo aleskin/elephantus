@@ -11,6 +11,7 @@ enum class ElephantState
     Walking,  // on two legs while A is held
     Jumping,  // in the air, turning the salto
     Fallen,   // back on four legs: the level starts over
+    Greeting, // the level is done: turns to the audience, bows and waves (CEL-00070)
 };
 
 // The elephant on the path.
@@ -31,6 +32,7 @@ struct Elephant
     double salto = 0.0;     // how much of the turn is done: 0 at the take-off, 1 at landing
     bool backward = false;  // the salto turns backward, onto the back (B then X)
     double without_a = 0.0; // seconds on the floor without A and without a jump
+    double greeting = 0.0;  // seconds since the level was done, for the bow and the wave
 
     double centre_y() const
     {

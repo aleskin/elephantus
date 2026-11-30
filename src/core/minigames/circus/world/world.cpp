@@ -115,7 +115,12 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
 {
     std::vector<Event> events;
     previous_elephant_ = elephant_;
-    if (finished_ || failed())
+    if (finished_)
+    {
+        elephant_.greeting += dt;
+        return events;
+    }
+    if (failed())
     {
         return events;
     }
@@ -151,6 +156,7 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         fly(dt, events);
         break;
     case ElephantState::Fallen:
+    case ElephantState::Greeting:
         break;
     }
     if (failed())
@@ -292,6 +298,10 @@ void World::check_podium(std::vector<Event>& events)
 void World::finish(std::vector<Event>& events)
 {
     finished_ = true;
+    elephant_.state = ElephantState::Greeting;
+    elephant_.vy = 0.0;
+    elephant_.salto = 0.0;
+    elephant_.greeting = 0.0;
     events.push_back(Event{EventKind::LevelFinished});
 }
 

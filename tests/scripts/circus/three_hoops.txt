@@ -91,5 +91,14 @@ name = podium_jump
 at = 14.0
 name = finished
 
+# On the podium: turns to the audience and bows, then waves (CEL-00070).
+[shot]
+at = 14.3
+name = bow
+
+[shot]
+at = 15.6
+name = wave
+
 [end]
-at = 14.1
+at = 15.7

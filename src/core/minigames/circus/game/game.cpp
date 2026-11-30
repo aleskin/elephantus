@@ -106,6 +106,7 @@ std::vector<Event> Game::step(const InputFrame& input, double dt)
         }
         return {};
     case GamePhase::LevelComplete:
+        world_.step(input, dt);
         if (a)
         {
             // TODO(CEL-00012): what happens after a level is Polina's call; for now A moves on.
@@ -113,6 +114,12 @@ std::vector<Event> Game::step(const InputFrame& input, double dt)
         }
         return {};
     case GamePhase::CampaignComplete:
+        world_.step(input, dt);
+        if (a)
+        {
+            phase_ = GamePhase::Done;
+        }
+        return {};
     case GamePhase::GameOver:
         if (a)
         {

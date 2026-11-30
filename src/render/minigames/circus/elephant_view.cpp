@@ -3,6 +3,9 @@
 #include <raylib.h>
 #include <rlgl.h>
 
+#include <algorithm>
+#include <cmath>
+
 namespace ce::render::circus
 {
 
@@ -57,6 +60,69 @@ void draw_salto(const core::circus::Elephant& elephant)
     rlPopMatrix();
 }
 
+// The greeting on the podium (CEL-00070): turns to the audience, bows, then waves a front
+// leg until A. TODO(CEL-00070): Polina chooses - bow, wave or both; the timing is a guess.
+constexpr float turn_time = 0.4f;
+constexpr float bow_time = 0.9f;
+constexpr float bow_angle = 40.0f;
+constexpr float wave_speed = 2.0f; // waves a second
+constexpr float wave_angle = 35.0f;
+constexpr float arm_length = 0.8f;
+constexpr float arm_width = 0.24f;
+
+struct GreetingPose
+{
+    float turn = 0.0f; // degrees about the vertical, -90 faces the camera
+    float bow = 0.0f;  // degrees, bending towards the audience
+    float wave = 0.0f; // degrees of the raised front leg, 0 - down along the body
+};
+
+GreetingPose greeting_pose(double seconds)
+{
+    const float t = static_cast<float>(seconds);
+    GreetingPose pose;
+    pose.turn = -90.0f * std::clamp(t / turn_time, 0.0f, 1.0f);
+    const float bow = (t - turn_time) / bow_time;
+    if (bow > 0.0f && bow < 1.0f)
+    {
+        pose.bow = bow_angle * std::sin(PI * bow);
+    }
+    const float wave = t - turn_time - bow_time;
+    if (wave > 0.0f)
+    {
+        const float raise = std::clamp(wave / 0.3f, 0.0f, 1.0f);
+        pose.wave = raise * (140.0f + wave_angle * std::sin(2.0f * PI * wave_speed * wave));
+    }
+    return pose;
+}
+
+// Turns and bends about the feet; what is drawn inside faces +x as usual.
+void push_greeting(const core::circus::Elephant& elephant, const GreetingPose& pose)
+{
+    rlPushMatrix();
+    rlTranslatef(static_cast<float>(elephant.x), static_cast<float>(elephant.y), 0.0f);
+    rlRotatef(pose.turn, 0.0f, 1.0f, 0.0f);
+    rlRotatef(-pose.bow, 0.0f, 0.0f, 1.0f);
+}
+
+void draw_greeting(const core::circus::Elephant& elephant)
+{
+    const GreetingPose pose = greeting_pose(elephant.greeting);
+    push_greeting(elephant, pose);
+    draw_upright(0.0f, 0.0f);
+    // The front leg on the elephant's left: towards -x on the screen once it faces us.
+    const float shoulder_y = upright_height * 0.75f;
+    const float shoulder_z = body_depth / 2.0f + arm_width / 2.0f;
+    rlPushMatrix();
+    rlTranslatef(0.0f, shoulder_y, shoulder_z);
+    rlRotatef(-pose.wave, 1.0f, 0.0f, 0.0f);
+    DrawCube(Vector3{0.0f, -arm_length / 2.0f, 0.0f}, arm_width, arm_length, arm_width, body_color);
+    DrawCubeWires(Vector3{0.0f, -arm_length / 2.0f, 0.0f}, arm_width, arm_length, arm_width,
+                  edge_color);
+    rlPopMatrix();
+    rlPopMatrix();
+}
+
 // TODO(CEL-00067-06): how the model walks on two legs comes with the real model; for now it
 // leans back on its hind legs.
 constexpr float walk_lean = 30.0f;
@@ -81,6 +147,12 @@ void draw_with_model(const core::circus::Elephant& elephant, const GameModel& mo
         break;
     case core::circus::ElephantState::Fallen:
         draw_model(model, Vector3{x, 0.0f, 0.0f}, Vector3{x, 0.0f, 0.0f}, 0.0f, fallen_color);
+        break;
+    case core::circus::ElephantState::Greeting:
+        // TODO(CEL-00067-06): the model turns and bows; waving needs a model with legs.
+        push_greeting(elephant, greeting_pose(elephant.greeting));
+        draw_model(model, Vector3{}, Vector3{}, 0.0f, WHITE);
+        rlPopMatrix();
         break;
     }
 }
@@ -111,6 +183,9 @@ void draw_elephant(const core::circus::Elephant& elephant, const GameModel* mode
         break;
     case core::circus::ElephantState::Fallen:
         block(Vector3{x, height / 4.0f, 0.0f}, length, height / 2.0f, fallen_color);
+        break;
+    case core::circus::ElephantState::Greeting:
+        draw_greeting(elephant);
         break;
     }
 }

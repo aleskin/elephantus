@@ -488,6 +488,7 @@ TEST(World, LandingOnThePodiumFinishesTheLevel)
     EXPECT_DOUBLE_EQ(world.elephant().y, 0.5);
     EXPECT_GE(world.elephant().x, 12.0);
     EXPECT_LE(world.elephant().x, 14.0);
+    EXPECT_EQ(world.elephant().state, ElephantState::Greeting);
     EXPECT_TRUE(player.saw(EventKind::SaltoDone));
 }
 
@@ -898,4 +899,20 @@ TEST(FixedStep, AlphaIsTheShareOfTheNextStep)
     FixedStep step{100.0};
     step.advance(0.025);
     EXPECT_NEAR(step.alpha(), 0.5, 1e-9);
+}
+
+TEST(World, OnThePodiumTheElephantGreetsTheAudienceWithoutMoving)
+{
+    World world{level_with_podium()};
+    Player player{world};
+    walk_to_and_jump(player, 10.5);
+    player.run(1.0, "a");
+    ASSERT_EQ(world.elephant().state, ElephantState::Greeting);
+    const double x = world.elephant().x;
+    const double greeting = world.elephant().greeting;
+    player.run(2.0, "");
+    EXPECT_EQ(world.elephant().state, ElephantState::Greeting);
+    EXPECT_DOUBLE_EQ(world.elephant().x, x);
+    EXPECT_DOUBLE_EQ(world.elephant().y, 0.5);
+    EXPECT_NEAR(world.elephant().greeting - greeting, 2.0, 1e-6);
 }
