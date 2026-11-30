@@ -174,6 +174,15 @@ TEST(Tunables, JumpReachesItsHeight)
     EXPECT_NEAR(tunables.air_time(), 2.0 * v / tunables.gravity, 1e-9);
 }
 
+TEST(Tunables, EverySpeedUpAddsToTheSaltoAndTheHoopDoublesIt)
+{
+    const Tunables tunables;
+    EXPECT_EQ(tunables.salto_score(0), 5);
+    EXPECT_EQ(tunables.salto_score(0, 1), 6);
+    EXPECT_EQ(tunables.salto_score(0, 2), 7);
+    EXPECT_EQ(tunables.salto_score(1, 2), 14);
+}
+
 TEST(TouchesHoop, OnlyTheOpeningIsFree)
 {
     const Hoop hoop{10.0};
@@ -647,6 +656,34 @@ TEST(Game, TenPointsForASaltoThroughAHoop)
     ASSERT_EQ(game.phase(), GamePhase::Playing);
     EXPECT_EQ(game.score(), 10);
     EXPECT_EQ(game.best(), 10);
+}
+
+TEST(Game, AfterASpeedUpTheSaltoGivesMore)
+{
+    LevelData data = level_with_hoop(14.0);
+    data.speed_up = 0.5;
+    Game game{Campaign{{"a"}}, loader({{"a", data}})};
+    GamePlayer player{game};
+    player.pass_hoop();
+    ASSERT_EQ(game.world().speed_ups(), 1);
+    ASSERT_EQ(game.score(), 10);
+    player.run(dt, "ax");
+    player.run(dt, "ab");
+    player.run(1.0, "a");
+    ASSERT_EQ(game.phase(), GamePhase::Playing);
+    EXPECT_EQ(game.score(), 16);
+}
+
+TEST(Game, NoSpeedUpNoBonus)
+{
+    Game game{Campaign{{"a"}}, loader({{"a", level_with_hoop(14.0)}})};
+    GamePlayer player{game};
+    player.pass_hoop();
+    EXPECT_EQ(game.world().speed_ups(), 0);
+    player.run(dt, "ax");
+    player.run(dt, "ab");
+    player.run(1.0, "a");
+    EXPECT_EQ(game.score(), 15);
 }
 
 TEST(Game, FivePointsForASaltoWithoutAHoop)

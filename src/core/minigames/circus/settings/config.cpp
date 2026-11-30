@@ -18,7 +18,7 @@ struct Knob
     double Tunables::* value;
 };
 
-constexpr std::array<Knob, 9> knobs = {{
+constexpr std::array<Knob, 10> knobs = {{
     {"circus.elephant", "walk_speed", &Tunables::walk_speed},
     {"circus.elephant", "jump_height", &Tunables::jump_height},
     {"circus.elephant", "gravity", &Tunables::gravity},
@@ -26,6 +26,7 @@ constexpr std::array<Knob, 9> knobs = {{
     {"circus.buttons", "salto_window", &Tunables::salto_window},
     {"circus.game", "restart_delay", &Tunables::restart_delay},
     {"circus.game", "salto_points", &Tunables::salto_points},
+    {"circus.game", "speed_bonus", &Tunables::speed_bonus},
     {"circus.game", "hoop_multiplier", &Tunables::hoop_multiplier},
     {"circus.game", "attempts", &Tunables::attempts},
 }};

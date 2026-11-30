@@ -135,7 +135,7 @@ std::vector<Event> Game::step(const InputFrame& input, double dt)
     {
         if (event.kind == EventKind::SaltoDone)
         {
-            score_ += tunables_.salto_score(event.hoops);
+            score_ += tunables_.salto_score(event.hoops, event.speed_ups);
         }
         if (event.kind == EventKind::LevelFinished)
         {

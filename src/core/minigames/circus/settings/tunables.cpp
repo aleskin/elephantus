@@ -16,9 +16,10 @@ double Tunables::air_time() const
     return 2.0 * jump_speed() / gravity;
 }
 
-int Tunables::salto_score(int hoops) const
+int Tunables::salto_score(int hoops, int speed_ups) const
 {
-    return static_cast<int>(std::lround(salto_points * (hoops > 0 ? hoop_multiplier : 1.0)));
+    const double points = salto_points + speed_bonus * static_cast<double>(speed_ups);
+    return static_cast<int>(std::lround(points * (hoops > 0 ? hoop_multiplier : 1.0)));
 }
 
 int Tunables::attempt_count() const

@@ -22,7 +22,8 @@ enum class EventKind
     Jumped,
     Landed,
     HoopPassed,
-    SaltoDone,   // landed on the feet after a salto; `hoops` - how many it flew through
+    SaltoDone,   // landed on the feet after a salto; `hoops` - how many it flew through,
+                 // `speed_ups` - how many times the level sped up before the take-off
     HoopTouched, // the level starts over
     Fell,        // back on four legs: the level starts over
     PodiumHit,   // ran into the side of the podium: the level starts over
@@ -33,6 +34,7 @@ struct Event
 {
     EventKind kind;
     int hoops = 0;
+    int speed_ups = 0;
 };
 
 // Does a ball touch a hoop standing across the path? In the side view only the opening
@@ -55,6 +57,8 @@ public:
     double time() const;
     // Walking speed now: the walk speed plus the level's speed_up for every hoop passed.
     double speed() const;
+    // How many times the level has sped up so far (CEL-00072).
+    int speed_ups() const;
     bool finished() const;
     bool failed() const;
 
@@ -82,9 +86,10 @@ private:
     Combo backward_salto_; // B then X: the salto backward
     Elephant elephant_;
     Elephant previous_elephant_;
-    int salto_hoops_ = 0;    // hoops passed in the jump going on
-    bool landed_ = false;    // the jump ended in this step
-    bool on_podium_ = false; // ... on top of the podium
+    int salto_hoops_ = 0;     // hoops passed in the jump going on
+    int salto_speed_ups_ = 0; // speed-ups before the take-off of the jump going on
+    bool landed_ = false;     // the jump ended in this step
+    bool on_podium_ = false;  // ... on top of the podium
     double time_ = 0.0;
     bool finished_ = false;
 };

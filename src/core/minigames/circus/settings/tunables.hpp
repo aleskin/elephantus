@@ -24,6 +24,10 @@ struct Tunables
     // hoop. TODO(CEL-00064): 5 from the earlier "5 for a jump"; TODO(CEL-00055): fewer for
     // a jump that is not perfect.
     double salto_points = 5.0;
+    // Owner (2026-11-29): the faster the elephant, the more points for a salto: this many
+    // more for every speed-up on the level before the take-off. TODO(CEL-00072): 1 from
+    // "not 5, but 6, 7".
+    double speed_bonus = 1.0;
     // Owner (2026-11-28): a salto through a hoop gives this many times the points.
     double hoop_multiplier = 2.0;
     // Owner (2026-11-27): attempts in one run; a fall or a touched hoop takes one.
@@ -32,8 +36,9 @@ struct Tunables
     // Speed straight up at the start of a jump and the time in the air.
     double jump_speed() const;
     double air_time() const;
-    // Points for a salto that flew through `hoops` hoops; whole points.
-    int salto_score(int hoops) const;
+    // Points for a salto that flew through `hoops` hoops, taken off after `speed_ups`
+    // speed-ups; whole points.
+    int salto_score(int hoops, int speed_ups = 0) const;
     // At least one attempt.
     int attempt_count() const;
 };
