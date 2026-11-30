@@ -3,6 +3,7 @@
 #include "core/minigames/circus/objects/level_object.hpp"
 #include "core/text/kv_file.hpp"
 
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -25,10 +26,12 @@ struct LevelData
     double start_x = 0.0;
     // How much faster the elephant walks after every hoop passed, metres per second.
     double speed_up = 0.0;
+    // Hoops with look = random get their look from this number: change it to reshuffle.
+    std::uint64_t seed = 0;
     std::vector<LevelObject> objects; // sorted by x
 };
 
-// Level file: one [level] section (title, location, length, start, speed_up) and one section
+// Level file: one [level] section (title, location, length, start, speed_up, seed) and one section
 // per object ([hoop], [podium], ...); at most one [podium].
 LevelData parse_level(const KvDocument& document);
 LevelData load_level(const std::filesystem::path& path);

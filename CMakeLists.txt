@@ -87,6 +87,10 @@ set(CE_GAME_SOURCES
     src/render/minigames/circus/object_views.cpp
     src/render/minigames/circus/locations/registry.cpp
     src/render/minigames/circus/locations/arena.cpp
+    src/render/minigames/circus/obstacles/registry.cpp
+    src/render/minigames/circus/obstacles/hoop_parts.cpp
+    src/render/minigames/circus/obstacles/stand.cpp
+    src/render/minigames/circus/obstacles/drum.cpp
     # Sounds made in code.
     src/sound/sounds.cpp
 )

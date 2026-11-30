@@ -4,11 +4,13 @@
 #include "core/minigames/circus/level/level.hpp"
 #include "render/minigames/circus/hud.hpp"
 #include "render/minigames/circus/locations/location.hpp"
+#include "render/minigames/circus/obstacles/obstacle.hpp"
 #include "render/minigames/circus/scene.hpp"
 
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace ce::render::circus
@@ -17,7 +19,7 @@ namespace ce::render::circus
 namespace
 {
 
-// Loads a level and makes sure the game knows how to draw its place.
+// Loads a level and makes sure the game knows how to draw its place and its hoops.
 core::circus::LevelData load_drawable_level(const std::filesystem::path& path)
 {
     core::circus::LevelData level = core::circus::load_level(path);
@@ -25,6 +27,15 @@ core::circus::LevelData load_drawable_level(const std::filesystem::path& path)
     {
         throw std::runtime_error(path.filename().string() + ": no view for location '" +
                                  level.location + "'");
+    }
+    for (const core::circus::LevelObject& object : level.objects)
+    {
+        const auto* hoop = std::get_if<core::circus::Hoop>(&object);
+        if (hoop != nullptr && find_hoop_look(hoop->look) == nullptr)
+        {
+            throw std::runtime_error(path.filename().string() + ": no view for hoop look '" +
+                                     hoop->look + "'");
+        }
     }
     return level;
 }

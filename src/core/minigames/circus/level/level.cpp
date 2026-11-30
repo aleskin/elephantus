@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <variant>
 
 namespace ce::core::circus
@@ -82,6 +83,12 @@ LevelData parse_level(const KvDocument& document)
     {
         throw KvError(header.find("speed_up")->line, "speed_up must not be below zero");
     }
+    const double seed = header.number("seed", 0.0);
+    if (seed < 0.0 || seed != std::floor(seed) || seed > 1e15)
+    {
+        throw KvError(header.find("seed")->line, "seed must be a whole number, 0 or more");
+    }
+    level.seed = static_cast<std::uint64_t>(seed);
 
     bool has_podium = false;
     for (const KvSection& section : document.sections)
@@ -119,6 +126,18 @@ LevelData parse_level(const KvDocument& document)
                      {
                          return object_x(a) < object_x(b);
                      });
+    std::size_t hoop_index = 0;
+    for (LevelObject& object : level.objects)
+    {
+        if (Hoop* hoop = std::get_if<Hoop>(&object))
+        {
+            if (hoop->look == Hoop::random_look)
+            {
+                hoop->look = std::string{pick_hoop_look(level.seed, hoop_index)};
+            }
+            ++hoop_index;
+        }
+    }
     return level;
 }
 

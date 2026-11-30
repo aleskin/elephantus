@@ -1,0 +1,30 @@
+#pragma once
+
+#include "core/minigames/circus/objects/hoop.hpp"
+
+#include <string_view>
+
+namespace ce::render::circus
+{
+
+// The look of a hoop obstacle, drawn inside BeginMode3D (CEL-00076). The rule is the same
+// for every look: jump through the ring. A new look = a new file in
+// render/minigames/circus/obstacles/ + one line in the registry + its name in
+// core/minigames/circus/objects/hoop.cpp.
+struct HoopLook
+{
+    std::string_view name;
+    void (*draw)(const core::circus::Hoop& hoop);
+};
+
+// nullptr if there is no view for this look name.
+const HoopLook* find_hoop_look(std::string_view name);
+
+// Parts every look shares: the ring across the path and the pole that holds it.
+void draw_ring(const core::circus::Hoop& hoop);
+void draw_pole(const core::circus::Hoop& hoop);
+
+void draw_hoop_on_stand(const core::circus::Hoop& hoop);
+void draw_hoop_on_drum(const core::circus::Hoop& hoop);
+
+} // namespace ce::render::circus

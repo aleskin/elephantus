@@ -2,6 +2,11 @@
 
 #include "core/text/kv_file.hpp"
 
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <string_view>
+
 namespace ce::core::circus
 {
 
@@ -16,12 +21,22 @@ struct Hoop
     double x = 0.0;
     double height = default_height;
     double radius = default_radius;
+    // How it looks; the rule is the same for every look (CEL-00076). "random" until the
+    // level picks one from its seed.
+    std::string look{random_look};
+
+    static constexpr std::string_view random_look = "random";
 
     double bottom() const;
     double top() const;
 };
 
-// [hoop] section: x (required), height of the ring centre, radius.
+// Looks a hoop can have. How each one looks lives in render/minigames/circus/obstacles/.
+bool is_known_hoop_look(std::string_view name);
+// The look for "random": the same seed and index always give the same look.
+std::string_view pick_hoop_look(std::uint64_t seed, std::size_t index);
+
+// [hoop] section: x (required), height of the ring centre, radius, look (or "random").
 Hoop parse_hoop(const KvSection& section);
 
 } // namespace ce::core::circus

@@ -118,6 +118,48 @@ TEST(Level, PodiumErrorsPointAtTheRightLine)
     EXPECT_EQ(error_line(head + "[podium]\nx = 10\n[podium]\nx = 15\n"), 6);
 }
 
+TEST(Level, HoopLookIsKeptOrPickedFromTheSeed)
+{
+    const LevelData level = level_from("[level]\nlocation = arena\nlength = 50\nseed = 7\n"
+                                       "[hoop]\nx = 10\nlook = drum\n"
+                                       "[hoop]\nx = 20\nlook = stand\n"
+                                       "[hoop]\nx = 30\n"
+                                       "[hoop]\nx = 40\nlook = random\n");
+    EXPECT_EQ(level.seed, 7u);
+    EXPECT_EQ(std::get<Hoop>(level.objects[0]).look, "drum");
+    EXPECT_EQ(std::get<Hoop>(level.objects[1]).look, "stand");
+    EXPECT_EQ(std::get<Hoop>(level.objects[2]).look, ce::core::circus::pick_hoop_look(7, 2));
+    EXPECT_EQ(std::get<Hoop>(level.objects[3]).look, ce::core::circus::pick_hoop_look(7, 3));
+}
+
+TEST(Level, RandomLooksRepeatAndTheSeedReshufflesThem)
+{
+    std::string first;
+    std::string again;
+    std::string other;
+    for (std::size_t i = 0; i < 20; ++i)
+    {
+        const std::string_view look = ce::core::circus::pick_hoop_look(1, i);
+        EXPECT_TRUE(ce::core::circus::is_known_hoop_look(look));
+        first += look;
+        again += ce::core::circus::pick_hoop_look(1, i);
+        other += ce::core::circus::pick_hoop_look(2, i);
+    }
+    EXPECT_EQ(first, again);
+    EXPECT_NE(first, other);
+    EXPECT_NE(first.find("stand"), std::string::npos);
+    EXPECT_NE(first.find("drum"), std::string::npos);
+}
+
+TEST(Level, HoopLookAndSeedErrors)
+{
+    EXPECT_EQ(error_line("[level]\nlocation = arena\nlength = 50\n[hoop]\nx = 10\nlook = lion\n"),
+              6);
+    EXPECT_EQ(error_line("[level]\nlocation = arena\nlength = 50\nseed = -1\n"), 4);
+    EXPECT_EQ(error_line("[level]\nlocation = arena\nlength = 50\nseed = 1,5\n"), 4);
+    EXPECT_FALSE(ce::core::circus::is_known_hoop_look("random"));
+}
+
 TEST(Level, KnownLocations)
 {
     EXPECT_TRUE(ce::core::circus::is_known_location("arena"));

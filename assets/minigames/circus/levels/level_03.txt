@@ -10,6 +10,8 @@ location = arena
 length = 78
 start = 2
 speed_up = 0.25
+# Hoops without "look" (stand, drum) get a random look from this seed: change it to reshuffle.
+seed = 3
 
 [hoop]
 x = 12
