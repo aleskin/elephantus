@@ -257,6 +257,17 @@ void save_records(const ce::core::Records& records)
     }
 }
 
+// TODO(CEL-00079-02): the player writes a name.
+void keep_record(ce::core::Records& records, const ce::core::Minigame& game)
+{
+    // The dev build jumps between levels: its points are not a record.
+    if (!ce::app::dev_tools() &&
+        records.add(game.info().id, std::string{ce::core::unknown_record_name}, game.points(0)))
+    {
+        save_records(records);
+    }
+}
+
 // While the controls menu waits, the next key or gamepad button goes to it and nothing to
 // the other menus. Returns true when the frame was used up like that.
 bool wait_for_binding(ce::core::ControlsMenu& menu, ce::sound::Sounds& sounds)
@@ -386,6 +397,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             if (ce::input::leave_pressed())
             {
                 sounds.play(ce::sound::Cue::MenuBack);
+                keep_record(records, running->game());
                 running.reset();
                 flow.minigame_over();
             }
@@ -408,15 +420,10 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
                 {
                     sounds.play(cue);
                 }
-                // The dev build jumps between levels: its points are not a record.
-                if (!ce::app::dev_tools() &&
-                    records.offer(running->game().info().id, running->game().points(0)))
-                {
-                    save_records(records);
-                }
                 if (running->game().outcome() != ce::core::MinigameOutcome::Playing)
                 {
                     // TODO(CEL-00037): the result screen comes in between.
+                    keep_record(records, running->game());
                     running.reset();
                     flow.minigame_over();
                 }

@@ -1,31 +1,91 @@
 #include "core/party/records.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <sstream>
+#include <utility>
 
 namespace ce::core
 {
 
 int Records::best(std::string_view id) const
 {
-    const auto found = best_.find(id);
-    return found == best_.end() ? 0 : found->second;
+    const RecordEntry* first = top(id);
+    return first == nullptr ? 0 : first->points;
 }
 
-bool Records::offer(std::string_view id, int points)
+const RecordEntry* Records::top(std::string_view id) const
 {
-    if (points <= best(id))
+    const std::span<const RecordEntry> lines = table(id);
+    return lines.empty() ? nullptr : &lines.front();
+}
+
+std::span<const RecordEntry> Records::table(std::string_view id) const
+{
+    const auto found = tables_.find(id);
+    if (found == tables_.end())
+    {
+        return {};
+    }
+    return found->second;
+}
+
+bool Records::qualifies(std::string_view id, int points) const
+{
+    if (points <= 0)
     {
         return false;
     }
-    best_.insert_or_assign(std::string{id}, points);
-    return true;
+    const std::span<const RecordEntry> lines = table(id);
+    return lines.size() < max_records || points > lines.back().points;
 }
 
-const std::map<std::string, int, std::less<>>& Records::all() const
+std::optional<std::size_t> Records::add(std::string_view id, std::string name, int points)
 {
-    return best_;
+    if (!qualifies(id, points))
+    {
+        return std::nullopt;
+    }
+    auto found = tables_.find(id);
+    if (found == tables_.end())
+    {
+        found = tables_.emplace(std::string{id}, std::vector<RecordEntry>{}).first;
+    }
+    std::vector<RecordEntry>& lines = found->second;
+    const auto place = std::find_if(lines.begin(), lines.end(),
+                                    [points](const RecordEntry& line)
+                                    {
+                                        return line.points < points;
+                                    });
+    const auto index = static_cast<std::size_t>(std::distance(lines.begin(), place));
+    lines.insert(place, RecordEntry{std::move(name), points});
+    if (lines.size() > max_records)
+    {
+        lines.resize(max_records);
+    }
+    return index;
 }
+
+const std::map<std::string, std::vector<RecordEntry>, std::less<>>& Records::all() const
+{
+    return tables_;
+}
+
+namespace
+{
+
+int read_points(const KvSection& section, std::string_view key)
+{
+    const double points = section.require_number(key);
+    if (points < 0.0)
+    {
+        throw KvError(section.find(key)->line, std::string{key} + " must not be below zero");
+    }
+    return static_cast<int>(std::lround(points));
+}
+
+} // namespace
 
 Records parse_records(const KvDocument& document)
 {
@@ -41,12 +101,18 @@ Records parse_records(const KvDocument& document)
             }
             continue;
         }
-        const double best = section.require_number("best");
-        if (best < 0.0)
+        if (section.find("best") != nullptr)
         {
-            throw KvError(section.find("best")->line, "best must not be below zero");
+            records.add(section.name(), std::string{unknown_record_name},
+                        read_points(section, "best"));
+            continue;
         }
-        records.offer(section.name(), static_cast<int>(std::lround(best)));
+        std::string name = section.require_text("name");
+        if (name.empty())
+        {
+            throw KvError(section.find("name")->line, "name must not be empty");
+        }
+        records.add(section.name(), std::move(name), read_points(section, "points"));
     }
     return records;
 }
@@ -54,10 +120,13 @@ Records parse_records(const KvDocument& document)
 std::string format_records(const Records& records)
 {
     std::ostringstream out;
-    out << "# Elephantus: the best points of every mini-game.\n";
-    for (const auto& [id, best] : records.all())
+    out << "# Elephantus: the " << max_records << " best results of every mini-game, best first.\n";
+    for (const auto& [id, lines] : records.all())
     {
-        out << "\n[" << id << "]\nbest = " << best << "\n";
+        for (const RecordEntry& line : lines)
+        {
+            out << "\n[" << id << "]\nname = " << line.name << "\npoints = " << line.points << "\n";
+        }
     }
     return out.str();
 }
