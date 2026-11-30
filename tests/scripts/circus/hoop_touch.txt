@@ -6,16 +6,16 @@ at = 0.5
 button = a
 
 [shot]
-at = 4.7
+at = 5.2
 name = touched
 
 [release]
-at = 4.8
+at = 5.3
 button = a
 
 [shot]
-at = 6.0
+at = 6.5
 name = start_over
 
 [end]
-at = 6.0
+at = 6.5

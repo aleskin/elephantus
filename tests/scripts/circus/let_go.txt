@@ -5,12 +5,12 @@ at = 0.5
 button = a
 
 [release]
-at = 2.0
+at = 2.5
 button = a
 
 [shot]
-at = 2.6
+at = 3.1
 name = fallen
 
 [end]
-at = 2.6
+at = 3.1

@@ -123,7 +123,9 @@ void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels)
     switch (game.phase())
     {
     case core::circus::GamePhase::Playing:
-        if (game.world().elephant().state == core::circus::ElephantState::Standing)
+        if (const auto state = game.world().elephant().state;
+            state == core::circus::ElephantState::Standing ||
+            state == core::circus::ElephantState::Rising)
         {
             const std::string hold = "Держи " + label_of(labels, core::GameButton::A) + "!";
             draw_big_centred(hold, 150, button_colour);

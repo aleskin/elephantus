@@ -132,8 +132,16 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     time_ += dt;
     landed_ = false;
     on_podium_ = false;
-    const bool forward = salto_.step(input, dt);
-    const bool backward = backward_salto_.step(input, dt);
+    bool forward = salto_.step(input, dt);
+    bool backward = backward_salto_.step(input, dt);
+    // No salto before the elephant is up on its hind legs (CEL-00073).
+    if (elephant_.state == ElephantState::Standing || elephant_.state == ElephantState::Rising)
+    {
+        salto_.reset();
+        backward_salto_.reset();
+        forward = false;
+        backward = false;
+    }
     if (forward)
     {
         backward_salto_.reset();
@@ -151,8 +159,12 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         // (owner, 2026-11-29).
         if (input.pressed(GameButton::A))
         {
-            elephant_.state = ElephantState::Walking;
+            elephant_.state = ElephantState::Rising;
+            elephant_.rise = 0.0;
         }
+        break;
+    case ElephantState::Rising:
+        rise(a_held, dt);
         break;
     case ElephantState::Walking:
         walk(forward || backward, !forward && backward, a_held, dt, events);
@@ -194,6 +206,25 @@ void World::set_tunables(const Tunables& tunables)
     tunables_ = tunables;
     salto_.set_window(tunables_.salto_window);
     backward_salto_.set_window(tunables_.salto_window);
+}
+
+void World::rise(bool a_held, double dt)
+{
+    // Owner (2026-11-30): getting up takes time. TODO(CEL-00073): letting go of A while
+    // getting up puts the elephant back on four legs, without a fall.
+    if (!a_held)
+    {
+        elephant_.state = ElephantState::Standing;
+        elephant_.rise = 0.0;
+        return;
+    }
+    elephant_.rise += tunables_.rise_time > 0.0 ? dt / tunables_.rise_time : 1.0;
+    if (elephant_.rise >= 1.0 - 1e-9)
+    {
+        elephant_.rise = 1.0;
+        elephant_.state = ElephantState::Walking;
+        elephant_.without_a = 0.0;
+    }
 }
 
 void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<Event>& events)

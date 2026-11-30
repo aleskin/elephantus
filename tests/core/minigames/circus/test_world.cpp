@@ -87,6 +87,16 @@ struct Player
         }
     }
 
+    // Presses A and holds it until the elephant is up on its hind legs (CEL-00073).
+    void stand_up()
+    {
+        run(dt, "a");
+        while (world.elephant().state == ElephantState::Rising)
+        {
+            run(dt, "a");
+        }
+    }
+
     // X, then B one step later, while holding the other given buttons.
     void jump(std::string_view also_held)
     {
@@ -222,11 +232,62 @@ TEST(World, HoldingAWalksOnTwoLegs)
 {
     World world{level(30.0, 2.0)};
     Player player{world};
-    player.run(dt, "a");
+    player.stand_up();
     EXPECT_EQ(world.elephant().state, ElephantState::Walking);
     player.run(1.0, "a");
     EXPECT_NEAR(world.elephant().x, 2.0 + world.tunables().walk_speed, 1e-9);
     EXPECT_TRUE(player.events.empty());
+}
+
+TEST(World, AFirstLiftsTheElephantOntoItsHindLegs)
+{
+    World world{level(30.0, 2.0)};
+    Player player{world};
+    const double rise_time = world.tunables().rise_time;
+    ASSERT_GE(rise_time, 0.5);
+    player.run(dt, "a");
+    EXPECT_EQ(world.elephant().state, ElephantState::Rising);
+    player.run(rise_time - dt, "a");
+    EXPECT_EQ(world.elephant().state, ElephantState::Rising);
+    EXPECT_GT(world.elephant().rise, 0.9);
+    EXPECT_LT(world.elephant().rise, 1.0);
+    EXPECT_DOUBLE_EQ(world.elephant().x, 2.0);
+    player.run(dt, "a");
+    EXPECT_EQ(world.elephant().state, ElephantState::Walking);
+    EXPECT_DOUBLE_EQ(world.elephant().x, 2.0);
+    player.run(dt, "a");
+    EXPECT_GT(world.elephant().x, 2.0);
+    EXPECT_TRUE(player.events.empty());
+}
+
+TEST(World, LettingGoWhileRisingPutsItBackWithoutAFall)
+{
+    World world{level(30.0, 2.0)};
+    Player player{world};
+    player.run(0.3, "a");
+    ASSERT_EQ(world.elephant().state, ElephantState::Rising);
+    player.run(dt, "");
+    EXPECT_EQ(world.elephant().state, ElephantState::Standing);
+    EXPECT_DOUBLE_EQ(world.elephant().rise, 0.0);
+    player.run(1.0, "");
+    EXPECT_FALSE(world.failed());
+    EXPECT_TRUE(player.events.empty());
+    player.stand_up();
+    EXPECT_EQ(world.elephant().state, ElephantState::Walking);
+}
+
+TEST(World, NoSaltoWhileRising)
+{
+    World world{level(30.0, 2.0)};
+    Player player{world};
+    player.run(0.1, "a");
+    player.jump("a");
+    player.run(0.1, "a");
+    EXPECT_FALSE(player.saw(EventKind::Jumped));
+    player.stand_up();
+    player.run(dt, "a");
+    EXPECT_FALSE(player.saw(EventKind::Jumped));
+    EXPECT_EQ(world.elephant().state, ElephantState::Walking);
 }
 
 TEST(World, AHeldFromBeforeTheLevelDoesNotWalk)
@@ -247,13 +308,14 @@ TEST(World, AHeldFromBeforeTheLevelDoesNotWalk)
     EXPECT_EQ(world.elephant().state, ElephantState::Standing);
     EXPECT_DOUBLE_EQ(world.elephant().x, 2.0);
     world.step(tracker.next(down("a")), dt);
-    EXPECT_EQ(world.elephant().state, ElephantState::Walking);
+    EXPECT_EQ(world.elephant().state, ElephantState::Rising);
 }
 
 TEST(World, LettingGoOfAFallsAfterAShortWhile)
 {
     World world{level(30.0, 2.0)};
     Player player{world};
+    player.stand_up();
     player.run(1.0, "a");
     player.run(0.29, "");
     EXPECT_EQ(world.elephant().state, ElephantState::Walking);
@@ -271,6 +333,7 @@ TEST(World, XThenBJumpsWithASalto)
 {
     World world{level(30.0, 2.0)};
     Player player{world};
+    player.stand_up();
     player.run(0.5, "a");
     player.jump("a");
     EXPECT_TRUE(player.saw(EventKind::Jumped));
@@ -292,6 +355,7 @@ TEST(World, NoNeedToHoldAInTheAir)
 {
     World world{level(30.0, 2.0)};
     Player player{world};
+    player.stand_up();
     player.run(0.5, "a");
     player.jump("");
     player.run(world.tunables().air_time() - 0.05, "");
@@ -307,6 +371,7 @@ TEST(World, WaitingForBAfterXKeepsTheElephantUp)
 {
     World world{level(30.0, 2.0)};
     Player player{world};
+    player.stand_up();
     player.run(0.5, "a");
     player.run(dt, "x");
     player.run(0.35, "");
@@ -319,6 +384,7 @@ TEST(World, LateBDoesNotJump)
 {
     World world{level(30.0, 2.0)};
     Player player{world};
+    player.stand_up();
     player.run(0.5, "a");
     player.run(dt, "ax");
     player.run(world.tunables().salto_window + 0.05, "a");
@@ -331,6 +397,7 @@ TEST(World, XThenBTurnsForward)
 {
     World world{level(30.0, 2.0)};
     Player player{world};
+    player.stand_up();
     player.run(0.5, "a");
     player.jump("a");
     ASSERT_EQ(world.elephant().state, ElephantState::Jumping);
@@ -341,6 +408,7 @@ TEST(World, BThenXIsTheBackwardSalto)
 {
     World world{level(30.0, 2.0)};
     Player player{world};
+    player.stand_up();
     player.run(0.5, "a");
     player.run(dt, "ab");
     player.run(dt, "a");
@@ -358,6 +426,7 @@ TEST(World, TheBackwardSaltoIsAJumpInPlace)
 {
     World world{level(30.0, 2.0)};
     Player player{world};
+    player.stand_up();
     player.run(0.5, "a");
     player.run(dt, "ab");
     player.run(dt, "a");
@@ -381,6 +450,7 @@ TEST(World, TheBackwardSaltoDoesNotCarryOverAHoop)
     Player player{world};
     const Tunables& t = world.tunables();
     const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
+    player.stand_up();
     player.run((take_off - 2.0) / t.walk_speed, "a");
     player.run(dt, "ab");
     player.run(dt, "a");
@@ -398,6 +468,7 @@ TEST(World, WaitingForXAfterBKeepsTheElephantUp)
 {
     World world{level(30.0, 2.0)};
     Player player{world};
+    player.stand_up();
     player.run(0.5, "a");
     player.run(dt, "b");
     player.run(0.35, "");
@@ -411,6 +482,7 @@ TEST(World, WalkingIntoAHoopTouchesIt)
 {
     World world{level_with_hoop(14.0)};
     Player player{world};
+    player.stand_up();
     player.run(6.0, "a");
     EXPECT_TRUE(player.saw(EventKind::HoopTouched));
     EXPECT_FALSE(player.saw(EventKind::HoopPassed));
@@ -425,6 +497,7 @@ TEST(World, JumpingThroughAHoopPassesIt)
     // Take off so that the top of the jump is right at the hoop.
     const Tunables& t = world.tunables();
     const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
+    player.stand_up();
     player.run((take_off - 2.0) / t.walk_speed, "a");
     player.jump("a");
     player.run(2.0, "a");
@@ -446,6 +519,7 @@ TEST(World, EveryHoopPassedSpeedsUpByTheLevelNumber)
     const Tunables& t = world.tunables();
     EXPECT_DOUBLE_EQ(world.speed(), t.walk_speed);
     const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
+    player.stand_up();
     player.run((take_off - 2.0) / t.walk_speed, "a");
     player.jump("a");
     player.run(1.0, "a");
@@ -462,6 +536,7 @@ TEST(World, WithoutSpeedUpTheSpeedStays)
     Player player{world};
     const Tunables& t = world.tunables();
     const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
+    player.stand_up();
     player.run((take_off - 2.0) / t.walk_speed, "a");
     player.jump("a");
     player.run(1.0, "a");
@@ -473,6 +548,7 @@ TEST(World, JumpingTooEarlyTouchesTheHoop)
 {
     World world{level_with_hoop(14.0)};
     Player player{world};
+    player.stand_up();
     player.run(2.5, "a");
     player.jump("a");
     player.run(3.0, "a");
@@ -504,7 +580,7 @@ LevelData level_with_podium()
 // Walks on two legs until the middle of the elephant is at x, then jumps.
 void walk_to_and_jump(Player& player, double x)
 {
-    player.run(dt, "a");
+    player.stand_up();
     while (player.world.elephant().x < x && !player.world.failed())
     {
         player.run(dt, "a");
@@ -543,6 +619,7 @@ TEST(World, WalkingIntoThePodiumIsAFall)
 {
     World world{level_with_podium()};
     Player player{world};
+    player.stand_up();
     player.run(5.0, "a");
     EXPECT_TRUE(player.saw(EventKind::PodiumHit));
     EXPECT_TRUE(world.failed());
@@ -576,7 +653,7 @@ TEST(Game, HittingThePodiumStartsTheLevelOver)
 {
     Game game{Campaign{{"a"}}, loader({{"a", level_with_podium()}})};
     InputTracker tracker;
-    for (int i = 0; i < steps_in(3.5); ++i)
+    for (int i = 0; i < steps_in(4.0); ++i)
     {
         game.step(tracker.next(down("a")), dt);
     }
@@ -626,9 +703,20 @@ struct GamePlayer
         }
     }
 
+    // Presses A and holds it until the elephant is up on its hind legs (CEL-00073).
+    void stand_up()
+    {
+        run(dt, "a");
+        while (game.world().elephant().state == ElephantState::Rising)
+        {
+            run(dt, "a");
+        }
+    }
+
     // Stands up, then lets go of A: a fall, and the pause after it.
     void fall()
     {
+        stand_up();
         run(0.5, "a");
         run(0.4, "");
         run(1.1, "");
@@ -639,6 +727,7 @@ struct GamePlayer
     {
         const Tunables& t = game.world().tunables();
         const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
+        stand_up();
         run((take_off - 2.0) / t.walk_speed, "a");
         run(dt, "ax");
         run(dt, "ab");
@@ -690,6 +779,7 @@ TEST(Game, FivePointsForASaltoWithoutAHoop)
 {
     Game game{Campaign{{"a"}}, loader({{"a", level(30.0, 2.0)}})};
     GamePlayer player{game};
+    player.stand_up();
     player.run(0.5, "a");
     player.run(dt, "ax");
     player.run(dt, "ab");
@@ -709,7 +799,7 @@ TEST(Game, NoPointsForASaltoThatEndsInAFall)
     data.objects.push_back(ce::core::circus::Podium{13.0, 0.6, 0.5});
     Game game{Campaign{{"a"}}, loader({{"a", data}})};
     GamePlayer player{game};
-    player.run(dt, "a");
+    player.stand_up();
     while (game.world().elephant().x < 11.5)
     {
         player.run(dt, "a");
@@ -799,7 +889,7 @@ TEST(Game, HoldingAPastTheNextLevelDoesNotStartTheWalk)
     EXPECT_EQ(game.phase(), GamePhase::Playing);
     EXPECT_EQ(game.attempt(), 1);
     player.run(dt, "a");
-    EXPECT_EQ(game.world().elephant().state, ElephantState::Walking);
+    EXPECT_EQ(game.world().elephant().state, ElephantState::Rising);
 }
 
 TEST(Game, AFallStartsTheLevelOverAtTheFirstSpeed)
@@ -886,7 +976,7 @@ TEST(Game, AFallStartsTheLevelOver)
             game.step(tracker.next(down(letters)), dt);
         }
     };
-    run(0.5, "a");
+    run(0.6, "a");
     run(0.4, "");
     ASSERT_EQ(game.phase(), GamePhase::LevelFailed);
     EXPECT_TRUE(game.world().failed());
@@ -923,6 +1013,10 @@ TEST(Smoothness, ElephantOnScreenMovesEvenlyWithUnevenFrames)
     FixedStep clock;
     const InputFrame press = tracker.next(down("a"));
     world.step(press, clock.dt());
+    while (world.elephant().state != ElephantState::Walking)
+    {
+        world.step(tracker.next(down("a")), clock.dt());
+    }
     const double speed = world.speed();
 
     const auto shown_x = [&]()

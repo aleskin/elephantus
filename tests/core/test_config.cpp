@@ -312,10 +312,12 @@ TEST(Config, GameKeepsNewNumbersAfterARestart)
     Tunables quick;
     quick.restart_delay = 0.2;
     quick.walk_speed = 5.0;
+    quick.rise_time = 0.01;
     game.set_tunables(quick);
     EXPECT_DOUBLE_EQ(game.world().tunables().walk_speed, 5.0);
 
     InputTracker tracker;
+    game.step(tracker.next(down("a")), 0.01);
     game.step(tracker.next(down("a")), 0.01);
     for (int i = 0; i < 100 && game.phase() == ce::core::circus::GamePhase::Playing; ++i)
     {

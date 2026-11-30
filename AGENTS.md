@@ -369,7 +369,7 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
   minigames/circus/        мини-игра «Цирковой слоник», ce::core::circus
     circus                 CircusMinigame (Minigame поверх Game) и info: id "circus", по очереди
     settings/              все числа слоника (Tunables) с TODO(CEL-…); config — секции [circus.*]
-    elephant/              слоник: явные состояния (стоит, идёт, прыгает, упал)
+    elephant/              слоник: явные состояния (стоит, встаёт, идёт, прыгает, упал, приветствует)
     objects/               предметы уровня, один файл на вид: hoop, podium (финиш), позже cup, …
     level/                 LevelData (место, длина, предметы), загрузка уровня, список уровней
     world/                 World::step(input, dt) — слоник + предметы + правила → события

@@ -8,6 +8,7 @@ namespace ce::core::circus
 enum class ElephantState
 {
     Standing, // at the start, on four legs, waiting for A
+    Rising,   // A pressed: getting up onto the hind legs, not moving yet (CEL-00073)
     Walking,  // on two legs while A is held
     Jumping,  // in the air, turning the salto
     Fallen,   // back on four legs: the level starts over
@@ -33,6 +34,7 @@ struct Elephant
     bool backward = false;  // the salto turns backward, onto the back (B then X)
     double without_a = 0.0; // seconds on the floor without A and without a jump
     double greeting = 0.0;  // seconds since the level was done, for the bow and the wave
+    double rise = 0.0;      // how far up on the hind legs: 0 on four legs, 1 up
 
     double centre_y() const
     {
@@ -55,6 +57,10 @@ inline Elephant blend(const Elephant& previous, const Elephant& current, double 
     if (previous.state == ElephantState::Jumping && current.state == ElephantState::Jumping)
     {
         shown.salto = previous.salto + (current.salto - previous.salto) * alpha;
+    }
+    if (previous.state == ElephantState::Rising && current.state == ElephantState::Rising)
+    {
+        shown.rise = previous.rise + (current.rise - previous.rise) * alpha;
     }
     return shown;
 }

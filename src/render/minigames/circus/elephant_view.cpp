@@ -38,6 +38,24 @@ void draw_upright(float x, float y)
           head_size, body_color);
 }
 
+// Getting up from four legs onto two (CEL-00073): the block grows from the standing
+// shape into the upright one, the head comes up last.
+void draw_rising(const core::circus::Elephant& elephant)
+{
+    const float x = static_cast<float>(elephant.x);
+    const float k = static_cast<float>(std::clamp(elephant.rise, 0.0, 1.0));
+    const float length = static_cast<float>(core::circus::Elephant::length);
+    const float height = static_cast<float>(core::circus::Elephant::height);
+    const float width = length + (upright_width - length) * k;
+    const float tall = height + (upright_height - height) * k;
+    block(Vector3{x, tall / 2.0f, 0.0f}, width, tall, body_color);
+    if (k > 0.5f)
+    {
+        const float head = head_size * (k - 0.5f) * 2.0f;
+        block(Vector3{x + width / 2.0f, tall - head / 2.0f, 0.0f}, head, head, body_color);
+    }
+}
+
 float salto_angle(const core::circus::Elephant& elephant)
 {
     // Forward: clockwise seen from the camera while going +x; backward: the other way.
@@ -138,6 +156,10 @@ void draw_with_model(const core::circus::Elephant& elephant, const GameModel& mo
     case core::circus::ElephantState::Standing:
         draw_model(model, feet, feet, 0.0f, WHITE);
         break;
+    case core::circus::ElephantState::Rising:
+        draw_model(model, feet, Vector3{x - half, y, 0.0f},
+                   walk_lean * static_cast<float>(elephant.rise), WHITE);
+        break;
     case core::circus::ElephantState::Walking:
         draw_model(model, feet, Vector3{x - half, y, 0.0f}, walk_lean, WHITE);
         break;
@@ -174,6 +196,9 @@ void draw_elephant(const core::circus::Elephant& elephant, const GameModel* mode
     {
     case core::circus::ElephantState::Standing:
         block(Vector3{x, height / 2.0f, 0.0f}, length, height, body_color);
+        break;
+    case core::circus::ElephantState::Rising:
+        draw_rising(elephant);
         break;
     case core::circus::ElephantState::Walking:
         draw_upright(x, static_cast<float>(elephant.y));

@@ -1,5 +1,5 @@
 # The first level right after the start: the elephant stands on four legs, the hoop is
-# ahead. Then A is held: the elephant gets up on two legs and walks.
+# ahead. Then A is held: the elephant gets up on two legs for half a second and walks.
 
 [shot]
 at = 0
@@ -10,8 +10,12 @@ at = 0.5
 button = a
 
 [shot]
-at = 1.5
+at = 0.75
+name = rising
+
+[shot]
+at = 2.0
 name = walking
 
 [end]
-at = 1.5
+at = 2.0

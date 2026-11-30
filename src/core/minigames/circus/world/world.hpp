@@ -70,6 +70,7 @@ public:
     void set_tunables(const Tunables& tunables);
 
 private:
+    void rise(bool a_held, double dt);
     void walk(bool jump, bool backward, bool a_held, double dt, std::vector<Event>& events);
     void fly(double dt, std::vector<Event>& events);
     void check_hoops(std::vector<Event>& events);

@@ -18,6 +18,9 @@ struct Tunables
     double salto_window = 0.4;
     // TODO(CEL-00029): time without A and without a jump before the elephant falls, seconds.
     double fall_grace = 0.3;
+    // Owner (2026-11-30): getting up onto the hind legs takes time before the walk.
+    // TODO(CEL-00073): "at least half a second".
+    double rise_time = 0.5;
     // TODO(CEL-00031): pause after a fall or a touched hoop before the level starts over.
     double restart_delay = 1.0;
     // Owner (2026-11-28): points for every salto, forward or backward, with or without a

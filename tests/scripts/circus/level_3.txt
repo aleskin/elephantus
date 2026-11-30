@@ -1,6 +1,6 @@
 # Levels 1 and 2 as in level_2.txt, then A for the next level, let go, A again to walk,
 # and the whole of level 3: the hoops of level 2 and 0.25 m/s faster after each one, the podium at x = 74..76. Level 3 starts
-# walking at t = 38.3; the take-offs come from a small simulation of
+# walking at t = 39.8; the take-offs come from a small simulation of
 # core/minigames/circus/world/world.cpp with the numbers of settings/tunables.hpp.
 
 [press]
@@ -8,474 +8,474 @@ at = 0.5
 button = a
 
 [press]
-at = 4.13
+at = 4.63
 button = x
 
 [release]
-at = 4.15
-button = x
-
-[press]
-at = 4.15
-button = b
-
-[release]
-at = 4.2
-button = b
-
-[press]
-at = 7.47
-button = x
-
-[release]
-at = 7.49
+at = 4.65
 button = x
 
 [press]
-at = 7.49
+at = 4.65
 button = b
 
 [release]
-at = 7.54
-button = b
-
-[press]
-at = 10.8
-button = x
-
-[release]
-at = 10.82
-button = x
-
-[press]
-at = 10.82
-button = b
-
-[release]
-at = 10.87
+at = 4.7
 button = b
 
 [press]
-at = 12.7
+at = 7.97
 button = x
 
 [release]
-at = 12.72
+at = 7.99
 button = x
 
 [press]
-at = 12.72
+at = 7.99
 button = b
 
 [release]
-at = 12.77
+at = 8.04
+button = b
+
+[press]
+at = 11.3
+button = x
+
+[release]
+at = 11.32
+button = x
+
+[press]
+at = 11.32
+button = b
+
+[release]
+at = 11.37
+button = b
+
+[press]
+at = 13.2
+button = x
+
+[release]
+at = 13.22
+button = x
+
+[press]
+at = 13.22
+button = b
+
+[release]
+at = 13.27
 button = b
 
 
 [release]
-at = 14.0
+at = 14.5
 button = a
 
 [press]
-at = 14.02
+at = 14.52
 button = a
 
 [release]
-at = 14.06
+at = 14.56
 button = a
 
 [press]
-at = 14.1
+at = 14.6
 button = a
 
 [press]
-at = 17.05
+at = 18.05
 button = x
 
 [release]
-at = 17.07
-button = x
-
-[press]
-at = 17.07
-button = b
-
-[release]
-at = 17.12
-button = b
-
-[press]
-at = 19.05
-button = x
-
-[release]
-at = 19.07
+at = 18.07
 button = x
 
 [press]
-at = 19.07
+at = 18.07
 button = b
 
 [release]
-at = 19.12
-button = b
-
-[press]
-at = 21.05
-button = x
-
-[release]
-at = 21.07
-button = x
-
-[press]
-at = 21.07
-button = b
-
-[release]
-at = 21.12
+at = 18.12
 button = b
 
 [press]
-at = 23.05
+at = 20.05
 button = x
 
 [release]
-at = 23.07
-button = x
-
-[press]
-at = 23.07
-button = b
-
-[release]
-at = 23.12
-button = b
-
-[press]
-at = 25.05
-button = x
-
-[release]
-at = 25.07
+at = 20.07
 button = x
 
 [press]
-at = 25.07
+at = 20.07
 button = b
 
 [release]
-at = 25.12
-button = b
-
-[press]
-at = 27.05
-button = x
-
-[release]
-at = 27.07
-button = x
-
-[press]
-at = 27.07
-button = b
-
-[release]
-at = 27.12
+at = 20.12
 button = b
 
 [press]
-at = 29.05
+at = 22.05
 button = x
 
 [release]
-at = 29.07
-button = x
-
-[press]
-at = 29.07
-button = b
-
-[release]
-at = 29.12
-button = b
-
-[press]
-at = 31.05
-button = x
-
-[release]
-at = 31.07
+at = 22.07
 button = x
 
 [press]
-at = 31.07
+at = 22.07
 button = b
 
 [release]
-at = 31.12
-button = b
-
-[press]
-at = 33.05
-button = x
-
-[release]
-at = 33.07
-button = x
-
-[press]
-at = 33.07
-button = b
-
-[release]
-at = 33.12
+at = 22.12
 button = b
 
 [press]
-at = 35.05
+at = 24.05
 button = x
 
 [release]
-at = 35.07
-button = x
-
-[press]
-at = 35.07
-button = b
-
-[release]
-at = 35.12
-button = b
-
-[press]
-at = 36.98
-button = x
-
-[release]
-at = 37.00
+at = 24.07
 button = x
 
 [press]
-at = 37.00
+at = 24.07
 button = b
 
 [release]
-at = 37.05
+at = 24.12
+button = b
+
+[press]
+at = 26.05
+button = x
+
+[release]
+at = 26.07
+button = x
+
+[press]
+at = 26.07
+button = b
+
+[release]
+at = 26.12
+button = b
+
+[press]
+at = 28.05
+button = x
+
+[release]
+at = 28.07
+button = x
+
+[press]
+at = 28.07
+button = b
+
+[release]
+at = 28.12
+button = b
+
+[press]
+at = 30.05
+button = x
+
+[release]
+at = 30.07
+button = x
+
+[press]
+at = 30.07
+button = b
+
+[release]
+at = 30.12
+button = b
+
+[press]
+at = 32.05
+button = x
+
+[release]
+at = 32.07
+button = x
+
+[press]
+at = 32.07
+button = b
+
+[release]
+at = 32.12
+button = b
+
+[press]
+at = 34.05
+button = x
+
+[release]
+at = 34.07
+button = x
+
+[press]
+at = 34.07
+button = b
+
+[release]
+at = 34.12
+button = b
+
+[press]
+at = 36.05
+button = x
+
+[release]
+at = 36.07
+button = x
+
+[press]
+at = 36.07
+button = b
+
+[release]
+at = 36.12
+button = b
+
+[press]
+at = 37.98
+button = x
+
+[release]
+at = 38.00
+button = x
+
+[press]
+at = 38.00
+button = b
+
+[release]
+at = 38.05
 button = b
 
 
 [shot]
-at = 38.2
+at = 39.2
 name = level_2_done
 
 [release]
-at = 38.2
+at = 39.2
 button = a
 
 [press]
-at = 38.22
+at = 39.22
 button = a
 
 [release]
-at = 38.26
+at = 39.26
 button = a
 
 [press]
-at = 38.3
+at = 39.3
 button = a
 
 [press]
-at = 41.25
+at = 42.75
 button = x
 
 [release]
-at = 41.27
+at = 42.77
 button = x
 
 [press]
-at = 41.27
+at = 42.77
 button = b
 
 [release]
-at = 41.32
+at = 42.82
 button = b
 
 [shot]
-at = 41.60
+at = 43.10
 name = hoop_1
 
 [press]
-at = 43.11
+at = 44.61
 button = x
 
 [release]
-at = 43.13
-button = x
-
-[press]
-at = 43.13
-button = b
-
-[release]
-at = 43.18
-button = b
-
-[press]
-at = 44.84
-button = x
-
-[release]
-at = 44.86
+at = 44.63
 button = x
 
 [press]
-at = 44.86
+at = 44.63
 button = b
 
 [release]
-at = 44.91
-button = b
-
-[press]
-at = 46.45
-button = x
-
-[release]
-at = 46.47
-button = x
-
-[press]
-at = 46.47
-button = b
-
-[release]
-at = 46.52
+at = 44.68
 button = b
 
 [press]
-at = 47.96
+at = 46.34
 button = x
 
 [release]
-at = 47.98
-button = x
-
-[press]
-at = 47.98
-button = b
-
-[release]
-at = 48.03
-button = b
-
-[press]
-at = 49.37
-button = x
-
-[release]
-at = 49.39
+at = 46.36
 button = x
 
 [press]
-at = 49.39
+at = 46.36
 button = b
 
 [release]
-at = 49.44
-button = b
-
-[press]
-at = 50.71
-button = x
-
-[release]
-at = 50.73
-button = x
-
-[press]
-at = 50.73
-button = b
-
-[release]
-at = 50.78
+at = 46.41
 button = b
 
 [press]
-at = 51.98
+at = 47.95
 button = x
 
 [release]
-at = 52.00
-button = x
-
-[press]
-at = 52.00
-button = b
-
-[release]
-at = 52.05
-button = b
-
-[press]
-at = 53.19
-button = x
-
-[release]
-at = 53.21
+at = 47.97
 button = x
 
 [press]
-at = 53.21
+at = 47.97
 button = b
 
 [release]
-at = 53.26
+at = 48.02
 button = b
 
 [press]
-at = 54.34
+at = 49.46
 button = x
 
 [release]
-at = 54.36
+at = 49.48
 button = x
 
 [press]
-at = 54.36
+at = 49.48
 button = b
 
 [release]
-at = 54.41
+at = 49.53
+button = b
+
+[press]
+at = 50.87
+button = x
+
+[release]
+at = 50.89
+button = x
+
+[press]
+at = 50.89
+button = b
+
+[release]
+at = 50.94
+button = b
+
+[press]
+at = 52.21
+button = x
+
+[release]
+at = 52.23
+button = x
+
+[press]
+at = 52.23
+button = b
+
+[release]
+at = 52.28
+button = b
+
+[press]
+at = 53.48
+button = x
+
+[release]
+at = 53.50
+button = x
+
+[press]
+at = 53.50
+button = b
+
+[release]
+at = 53.55
+button = b
+
+[press]
+at = 54.69
+button = x
+
+[release]
+at = 54.71
+button = x
+
+[press]
+at = 54.71
+button = b
+
+[release]
+at = 54.76
+button = b
+
+[press]
+at = 55.84
+button = x
+
+[release]
+at = 55.86
+button = x
+
+[press]
+at = 55.86
+button = b
+
+[release]
+at = 55.91
 button = b
 
 [shot]
-at = 54.69
+at = 56.19
 name = hoop_10
 
 [press]
-at = 55.69
+at = 57.19
 button = x
 
 [release]
-at = 55.71
+at = 57.21
 button = x
 
 [press]
-at = 55.71
+at = 57.21
 button = b
 
 [release]
-at = 55.76
+at = 57.26
 button = b
 
 [shot]
-at = 56.01
+at = 57.51
 name = podium_jump
 
 [shot]
-at = 56.91
+at = 58.41
 name = finished
 
 [end]
-at = 57.01
+at = 58.51

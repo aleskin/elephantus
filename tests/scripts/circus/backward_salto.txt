@@ -6,36 +6,36 @@ at = 0.5
 button = a
 
 [press]
-at = 2.0
+at = 2.5
 button = b
 
 [release]
-at = 2.02
+at = 2.52
 button = b
 
 [press]
-at = 2.02
+at = 2.52
 button = x
 
 [release]
-at = 2.07
+at = 2.57
 button = x
 
 [shot]
-at = 2.2
+at = 2.7
 name = quarter
 
 [shot]
-at = 2.38
+at = 2.88
 name = top
 
 [shot]
-at = 2.56
+at = 3.06
 name = three_quarters
 
 [shot]
-at = 3.2
+at = 3.7
 name = walks_on
 
 [end]
-at = 3.2
+at = 3.7
