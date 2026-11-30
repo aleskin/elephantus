@@ -1,16 +1,17 @@
 # Elephantus
 
-Сборник коротких смешных мини-игр в духе WarioWare для 1–4 игроков. Придумывает игру Полина
-(8 лет), код пишет ИИ-агент, папа Саша помогает.
+A collection of short, funny mini-games in the spirit of WarioWare for 1–4 players. The game is
+designed by Polina (8 years old), the code is written by an AI agent, and her dad Sasha helps.
 
-Первая мини-игра — **цирковой слоник**: на двух ногах дойти до обруча и перепрыгнуть его с
-сальтухой. Как играть и какие кнопки — в [GAMES.md](GAMES.md).
+The first mini-game is the **circus elephant**: walk on two legs up to the hoop and jump through it
+with a salto. How to play and which buttons to press — see [GAMES.md](GAMES.md) (in Russian for
+now).
 
-Версия: см. `Makefile.version`, история — `CHANGELOG.md`.
+Version: see `Makefile.version`, history — `CHANGELOG.md`.
 
-## Сборка (Ubuntu)
+## Build (Ubuntu)
 
-Нужно: компилятор C++20 (g++ 13+), CMake 3.20+, git, заголовки X11/OpenGL/Wayland для raylib.
+Requirements: a C++20 compiler (g++ 13+), CMake 3.20+, git, X11/OpenGL/Wayland headers for raylib.
 
 ```bash
 sudo apt install build-essential cmake git \
@@ -18,76 +19,80 @@ sudo apt install build-essential cmake git \
     libgl1-mesa-dev libwayland-dev libxkbcommon-dev
 ```
 
-raylib 6.2 скачивается и собирается сам при первой сборке (нужен интернет). GoogleTest берётся
-из `/usr/src/googletest`, если его нет — тоже скачивается.
+raylib 6.2 is downloaded and built automatically on the first build (internet needed).
+GoogleTest is taken from `/usr/src/googletest`; if it is missing, it is downloaded too.
 
 ```bash
-make build    # собрать в build/
-make run      # собрать и запустить игру (LEVEL=3 — начать слоника с 3-го уровня)
-make run-dev  # отладочная сборка: в мини-игре клавиши 1..9 — сразу этот уровень, R — заново
-make test     # тесты ядра
-make shots    # прогнать сценарии и сохранить снимки в build/shots/<мини-игра>/ и экраны меню в build/shots/screens/
-make perf     # замер плавности: время кадра на всех уровнях; 95 % кадров дольше 10 мс — ошибка
+make build    # build into build/
+make run      # build and run the game (LEVEL=3 starts the elephant at level 3)
+make run-dev  # debug build: in a mini-game keys 1..9 jump to that level, R restarts it
+make test     # core tests
+make shots    # play the scripts and save shots to build/shots/<minigame>/ and menu screens to build/shots/screens/
+make perf     # smoothness check: frame time over all levels; fails if 95 % of frames take over 10 ms
 ```
 
-Плавность (`make perf`): сценарий `level_3` проходит все уровни в скрытом окне, каждый кадр
-рисуется по-настоящему, печатаются среднее, 95 % и худшее время кадра. Порог — `PERF_BUDGET=10`
-(мс); экран 60 Гц даёт на кадр 16,7 мс. В отладочной сборке в полосе «DEV» — FPS и худший кадр
-за последнюю секунду.
+Smoothness (`make perf`): the `level_3` script plays through all levels in a hidden window, every
+frame is really drawn, and the mean, 95 % and worst frame times are printed. The budget is
+`PERF_BUDGET=10` (ms); a 60 Hz screen gives 16.7 ms per frame. The debug build shows FPS and the
+worst frame of the last second in its "DEV" strip.
 
-Звук — через звуковую систему по умолчанию (PulseAudio/PipeWire); нет звукового устройства —
-игра идёт без звука. Сценарии и снимки (`--script`, `--screens`) звук не включают.
+Sound goes through the default sound system (PulseAudio/PipeWire); without a sound device the game
+runs silently. Scripts and shots (`--script`, `--screens`) do not turn the sound on.
 
-Надписи — шрифтом `assets/fonts/Nunito-ExtraBold.ttf` (лицензия SIL OFL 1.1, текст — в
-`assets/fonts/OFL.txt`); без него игра не запускается.
+Text is drawn with `assets/fonts/Nunito-ExtraBold.ttf` (SIL OFL 1.1 license, text in
+`assets/fonts/OFL.txt`); the game does not start without it.
 
-Игра ищет папку `assets/` рядом с собой; запускать из корня репозитория или указать
+The game looks for the `assets/` folder next to itself; run it from the repository root or pass
 `--assets DIR`.
 
-## Параметры запуска
+## Command line
 
 ```bash
 ./build/circus_elephant [--assets DIR] [--level N] [--minigame ID --script FILE [--shots DIR]] [--screens DIR]
 ```
 
-- Без параметров — заставка, меню, выбор мини-игры.
-- **`--level N`** — мини-игра начинается с уровня N (1 — первый); и в игре, и в сценарии.
-- **`--script FILE`** — сыграть сценарий нажатий в скрытом окне и сохранить снимки в `--shots DIR`;
-  **`--minigame ID`** — в какой мини-игре (по умолчанию `circus`).
-- **`--screens DIR`** — сохранить снимок каждого экрана меню в `DIR` и выйти.
+- No options — title screen, menu, mini-game choice.
+- **`--level N`** — the mini-game starts at level N (1 is the first); both in the game and in a
+  script.
+- **`--script FILE`** — play a script of button presses in a hidden window and save shots to
+  `--shots DIR`; **`--minigame ID`** — which mini-game (default `circus`).
+- **`--screens DIR`** — save a shot of every menu screen to `DIR` and exit.
 
-## Две сборки
+## Two builds
 
-`make build` собирает два бинарника из одного кода:
+`make build` builds two binaries from the same code:
 
-- **`circus_elephant`** — игра для Полины.
-- **`circus_elephant_dev`** — отладочная (`CE_DEV_TOOLS`), для проверки: справа сверху красная
-  полоска «DEV»; в мини-игре **1..9** — сразу этот уровень, **R** — этот уровень заново (очки
-  остаются). Рекорды из отладочной сборки не сохраняются, чтобы не портить рекорд Полины.
+- **`circus_elephant`** — the game for Polina.
+- **`circus_elephant_dev`** — the debug build (`CE_DEV_TOOLS`) for testing: a red "DEV" strip in
+  the top right corner; in a mini-game **1..9** jumps straight to that level, **R** restarts the
+  current level (points are kept). Records from the debug build are not saved, so Polina's record
+  stays hers.
 
-## Конфиг игры
+## Game config
 
-`assets/config.txt` — числа игры (скорость слоника, высота прыжка, «очень быстро» между кнопками)
-и раскладка джойстика. Меняешь, сохраняешь — игра подхватывает сама примерно через секунду.
-Ошибка в файле показывается красной строкой внизу экрана, игра продолжает со старыми числами.
+`assets/config.txt` holds the game numbers (elephant speed, jump height, "very fast" between
+buttons) and the gamepad layout. Edit and save — the game picks it up by itself in about a second.
+An error in the file is shown as a red line at the bottom of the screen, and the game keeps the old
+numbers. The comments in the file are in Russian, for Polina and her dad.
 
-## Модели (3D)
+## Models (3D)
 
-Положи `assets/models/elephant.glb` (или `.gltf`, `.obj`) — игра рисует слоника этой моделью;
-нет файла или он не грузится — серые блоки, в консоли пишется почему. Модель смотрит вдоль +x,
-ноги на y = 0. Подогнать без кода — файл рядом `assets/models/elephant.txt`:
+Put `assets/models/elephant.glb` (or `.gltf`, `.obj`) — the game draws the elephant with this
+model; if there is no file or it does not load, grey blocks are drawn and the console says why. The
+model faces +x with its feet at y = 0. To fit it without code, use the file next to it,
+`assets/models/elephant.txt`:
 
 ```
-scale = 1.2   # во сколько раз больше
-turn = 90     # градусы вокруг вертикали, чтобы смотрел вправо
-x = 0         # сдвиг в метрах; так же y, z
+scale = 1.2   # how many times bigger
+turn = 90     # degrees around the vertical axis, to make it face right
+x = 0         # shift in metres; y and z the same way
 ```
 
-Модель читается при запуске мини-игры. Откуда берутся модели — `art/README.md`.
+The model is read when the mini-game starts. Where models come from — `art/README.md`.
 
-## Файлы проекта
+## Project files
 
-- **[GAMES.md](GAMES.md)** — мини-игры, правила и управление.
-- **`SPEC.md`** — что придумала Полина: согласованные правила и открытые вопросы.
-- **`TODO.md`**, **`TODO-next-sprint.md`** — задачи.
-- **`AGENTS.md`** — как над игрой работает ИИ-агент: правила, архитектура, сборка.
+- **[GAMES.md](GAMES.md)** — mini-games, rules and controls.
+- **`SPEC.md`** — what Polina came up with: agreed rules and open questions (in Russian).
+- **`TODO.md`**, **`TODO-next-sprint.md`** — tasks (in Russian).
+- **`AGENTS.md`** — how the AI agent works on the game: rules, architecture, build (in Russian).
