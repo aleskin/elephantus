@@ -3,6 +3,7 @@
 #include <raylib.h>
 #include <rlgl.h>
 
+#include <algorithm>
 #include <cmath>
 
 namespace ce::render::circus
@@ -22,6 +23,14 @@ constexpr Color podium_color{200, 60, 70, 255};
 constexpr Color podium_top_color{250, 204, 80, 255};
 constexpr float podium_depth = 2.0f;
 constexpr float podium_top = 0.06f;
+// A circus drum on the floor under the ring, a stand-in for future obstacles (clown, lion,
+// CEL-00078). Only the picture: the elephant still has to jump through the ring (CEL-00077).
+constexpr float drum_radius = 0.4f;
+constexpr float drum_height = 0.55f;
+constexpr float drum_rim = 0.06f;
+constexpr int drum_slices = 16;
+constexpr Color drum_color{70, 110, 210, 255};
+constexpr Color drum_rim_color{250, 204, 80, 255};
 
 template <typename... Ts> struct Overloaded : Ts...
 {
@@ -60,6 +69,19 @@ void draw_ring(float x, float cy, float r)
     rlEnd();
 }
 
+void draw_drum(float x, float height)
+{
+    if (height <= 2.0f * drum_rim)
+    {
+        return;
+    }
+    DrawCylinder(Vector3{x, 0.0f, 0.0f}, drum_radius, drum_radius, height, drum_slices, drum_color);
+    DrawCylinder(Vector3{x, 0.0f, 0.0f}, drum_radius + 0.02f, drum_radius + 0.02f, drum_rim,
+                 drum_slices, drum_rim_color);
+    DrawCylinder(Vector3{x, height - drum_rim, 0.0f}, drum_radius + 0.02f, drum_radius + 0.02f,
+                 drum_rim, drum_slices, drum_rim_color);
+}
+
 } // namespace
 
 void draw_object(const core::circus::LevelObject& object)
@@ -93,6 +115,8 @@ void draw_hoop(const core::circus::Hoop& hoop)
     DrawCylinderEx(Vector3{x, cy, stand_z}, Vector3{x, cy, -r}, stand_radius, stand_radius, 8,
                    stand_color);
     DrawCylinder(Vector3{x, 0.0f, stand_z}, 0.25f, 0.25f, 0.05f, 12, stand_color);
+
+    draw_drum(x, std::min(drum_height, cy - r - 0.05f));
 }
 
 void draw_podium(const core::circus::Podium& podium)
