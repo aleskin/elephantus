@@ -1,41 +1,41 @@
-# The backward salto: B then X, through the same hoop as hoop_pass.txt; the elephant
-# turns onto its back while it flies forward (TODO(CEL-00063): or should it fly back?).
+# The backward salto: B then X, a jump in place (owner, 2026-11-29); the elephant
+# turns onto its back, lands where it took off and walks on.
 
 [press]
 at = 0.5
 button = a
 
 [press]
-at = 4.13
+at = 2.0
 button = b
 
 [release]
-at = 4.15
+at = 2.02
 button = b
 
 [press]
-at = 4.15
+at = 2.02
 button = x
 
 [release]
-at = 4.2
+at = 2.07
 button = x
 
 [shot]
-at = 4.35
+at = 2.2
 name = quarter
 
 [shot]
-at = 4.51
-name = in_the_hoop
+at = 2.38
+name = top
 
 [shot]
-at = 4.65
+at = 2.56
 name = three_quarters
 
 [shot]
-at = 5.3
-name = landed
+at = 3.2
+name = walks_on
 
 [end]
-at = 5.3
+at = 3.2

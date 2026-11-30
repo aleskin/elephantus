@@ -333,18 +333,56 @@ TEST(World, BThenXIsTheBackwardSalto)
     World world{level(30.0, 2.0)};
     Player player{world};
     player.run(0.5, "a");
-    const double x = world.elephant().x;
     player.run(dt, "ab");
     player.run(dt, "a");
     player.run(dt, "ax");
     EXPECT_TRUE(player.saw(EventKind::Jumped));
     ASSERT_EQ(world.elephant().state, ElephantState::Jumping);
     EXPECT_TRUE(world.elephant().backward);
-    EXPECT_GT(world.elephant().x, x);
 
     player.run(world.tunables().air_time() + 0.05, "a");
     EXPECT_TRUE(player.saw(EventKind::Landed));
     EXPECT_FALSE(world.failed());
+}
+
+TEST(World, TheBackwardSaltoIsAJumpInPlace)
+{
+    World world{level(30.0, 2.0)};
+    Player player{world};
+    player.run(0.5, "a");
+    player.run(dt, "ab");
+    player.run(dt, "a");
+    player.run(dt, "ax");
+    ASSERT_EQ(world.elephant().state, ElephantState::Jumping);
+    const double x = world.elephant().x;
+    while (world.elephant().state == ElephantState::Jumping)
+    {
+        player.run(dt, "a");
+        EXPECT_DOUBLE_EQ(world.elephant().x, x);
+    }
+    EXPECT_TRUE(player.saw(EventKind::Landed));
+    EXPECT_FALSE(world.failed());
+    player.run(0.5, "a");
+    EXPECT_GT(world.elephant().x, x);
+}
+
+TEST(World, TheBackwardSaltoDoesNotCarryOverAHoop)
+{
+    World world{level_with_hoop(14.0)};
+    Player player{world};
+    const Tunables& t = world.tunables();
+    const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
+    player.run((take_off - 2.0) / t.walk_speed, "a");
+    player.run(dt, "ab");
+    player.run(dt, "a");
+    player.run(dt, "ax");
+    player.run(t.air_time() + 0.05, "a");
+    EXPECT_TRUE(player.saw(EventKind::Landed));
+    EXPECT_FALSE(player.saw(EventKind::HoopPassed));
+    EXPECT_LT(world.elephant().x, 14.0);
+    player.run(3.0, "a");
+    EXPECT_TRUE(player.saw(EventKind::HoopTouched));
+    EXPECT_FALSE(player.saw(EventKind::HoopPassed));
 }
 
 TEST(World, WaitingForXAfterBKeepsTheElephantUp)

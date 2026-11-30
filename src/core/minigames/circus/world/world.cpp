@@ -200,7 +200,6 @@ void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<E
         elephant_.vy = tunables_.jump_speed();
         elephant_.air_time = 0.0;
         elephant_.salto = 0.0;
-        // TODO(CEL-00063): the backward salto flies forward too, only turns the other way.
         elephant_.backward = backward;
         elephant_.without_a = 0.0;
         salto_hoops_ = 0;
@@ -221,7 +220,12 @@ void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<E
 
 void World::fly(double dt, std::vector<Event>& events)
 {
-    elephant_.x += speed() * dt;
+    // Owner (2026-11-29): the salto backward is a jump in place; it does not carry the
+    // elephant over a hoop, later it lets the mice run past (CEL-00057).
+    if (!elephant_.backward)
+    {
+        elephant_.x += speed() * dt;
+    }
     elephant_.vy -= tunables_.gravity * dt;
     const double was_y = elephant_.y;
     elephant_.y += elephant_.vy * dt;
