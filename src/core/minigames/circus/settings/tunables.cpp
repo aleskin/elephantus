@@ -27,4 +27,9 @@ int Tunables::attempt_count() const
     return std::max(1, static_cast<int>(std::lround(attempts)));
 }
 
+int Tunables::backward_slowdown_steps() const
+{
+    return std::max(0, static_cast<int>(std::lround(backward_slowdown)));
+}
+
 } // namespace ce::core::circus

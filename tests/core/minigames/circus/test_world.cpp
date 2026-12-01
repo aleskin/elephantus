@@ -544,6 +544,94 @@ TEST(World, WithoutSpeedUpTheSpeedStays)
     EXPECT_DOUBLE_EQ(world.speed(), t.walk_speed);
 }
 
+namespace
+{
+
+void backward_salto(World& world, Player& player)
+{
+    player.run(dt, "ab");
+    player.run(dt, "a");
+    player.run(dt, "ax");
+    ASSERT_EQ(world.elephant().state, ElephantState::Jumping);
+    ASSERT_TRUE(world.elephant().backward);
+}
+
+void land(World& world, Player& player)
+{
+    while (world.elephant().state == ElephantState::Jumping)
+    {
+        player.run(dt, "a");
+    }
+}
+
+} // namespace
+
+TEST(World, TheBackwardSaltoTakesOneSpeedUpOffOnLanding)
+{
+    LevelData data = level_with_hoop(14.0);
+    data.objects.push_back(Hoop{20.0});
+    data.length = 60.0;
+    data.speed_up = 0.5;
+    World world{data};
+    Player player{world};
+    const Tunables& t = world.tunables();
+    const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
+    player.stand_up();
+    player.run((take_off - 2.0) / t.walk_speed, "a");
+    player.jump("a");
+    land(world, player);
+    const double second = 20.0 - (t.walk_speed + 0.5) * t.air_time() / 2.0;
+    player.run((second - world.elephant().x) / (t.walk_speed + 0.5), "a");
+    player.jump("a");
+    land(world, player);
+    ASSERT_EQ(world.speed_ups(), 2);
+    ASSERT_FALSE(world.failed());
+
+    backward_salto(world, player);
+    EXPECT_EQ(world.speed_ups(), 2);
+    land(world, player);
+    EXPECT_FALSE(world.failed());
+    EXPECT_EQ(world.speed_ups(), 1);
+    EXPECT_DOUBLE_EQ(world.speed(), t.walk_speed + 0.5);
+}
+
+TEST(World, TheBackwardSaltoNeverGoesBelowTheStartingSpeed)
+{
+    LevelData data = level(30.0, 2.0);
+    data.speed_up = 0.5;
+    World world{data};
+    Player player{world};
+    player.stand_up();
+    player.run(0.5, "a");
+    backward_salto(world, player);
+    land(world, player);
+    EXPECT_FALSE(world.failed());
+    EXPECT_EQ(world.speed_ups(), 0);
+    EXPECT_DOUBLE_EQ(world.speed(), world.tunables().walk_speed);
+}
+
+TEST(World, TheBackwardSlowdownComesFromTheTunables)
+{
+    LevelData data = level_with_hoop(14.0);
+    data.objects.push_back(Hoop{20.0});
+    data.length = 60.0;
+    data.speed_up = 0.5;
+    Tunables tunables;
+    tunables.backward_slowdown = 0.0;
+    World world{data, tunables};
+    Player player{world};
+    const Tunables& t = world.tunables();
+    const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
+    player.stand_up();
+    player.run((take_off - 2.0) / t.walk_speed, "a");
+    player.jump("a");
+    land(world, player);
+    ASSERT_EQ(world.speed_ups(), 1);
+    backward_salto(world, player);
+    land(world, player);
+    EXPECT_EQ(world.speed_ups(), 1);
+}
+
 TEST(World, JumpingTooEarlyTouchesTheHoop)
 {
     World world{level_with_hoop(14.0)};

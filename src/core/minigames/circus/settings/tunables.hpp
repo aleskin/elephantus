@@ -31,6 +31,9 @@ struct Tunables
     // more for every speed-up on the level before the take-off. TODO(CEL-00072): 1 from
     // "not 5, but 6, 7".
     double speed_bonus = 1.0;
+    // Owner (2026-12-01): a salto backward takes this many speed-ups off when the elephant
+    // lands, never below the level's starting speed. TODO(CEL-00082): one.
+    double backward_slowdown = 1.0;
     // Owner (2026-11-28): a salto through a hoop gives this many times the points.
     double hoop_multiplier = 2.0;
     // Owner (2026-11-27): attempts in one run; a fall or a touched hoop takes one.
@@ -44,6 +47,8 @@ struct Tunables
     int salto_score(int hoops, int speed_ups = 0) const;
     // At least one attempt.
     int attempt_count() const;
+    // Whole speed-ups the salto backward takes off, not below zero.
+    int backward_slowdown_steps() const;
 };
 
 } // namespace ce::core::circus

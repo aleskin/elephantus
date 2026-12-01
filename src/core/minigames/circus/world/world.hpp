@@ -55,9 +55,10 @@ public:
     // The elephant before the last step, to draw it between the steps (CEL-00069).
     const Elephant& previous_elephant() const;
     double time() const;
-    // Walking speed now: the walk speed plus the level's speed_up for every hoop passed.
+    // Walking speed now: the walk speed plus the level's speed_up for every speed-up.
     double speed() const;
-    // How many times the level has sped up so far (CEL-00072).
+    // How many times the level has sped up so far (CEL-00072): one for every hoop passed,
+    // minus the slowdowns of the saltos backward (CEL-00082).
     int speed_ups() const;
     bool finished() const;
     bool failed() const;
@@ -82,6 +83,7 @@ private:
     Tunables tunables_;
     std::vector<Hoop> hoops_; // sorted by x
     std::size_t next_hoop_ = 0;
+    int speed_ups_ = 0;
     std::optional<Podium> podium_;
     Combo salto_;          // X then B: the salto forward
     Combo backward_salto_; // B then X: the salto backward

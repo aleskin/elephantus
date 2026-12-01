@@ -93,12 +93,12 @@ double World::time() const
 
 double World::speed() const
 {
-    return tunables_.walk_speed + level_.speed_up * static_cast<double>(next_hoop_);
+    return tunables_.walk_speed + level_.speed_up * static_cast<double>(speed_ups_);
 }
 
 int World::speed_ups() const
 {
-    return level_.speed_up > 0.0 ? static_cast<int>(next_hoop_) : 0;
+    return speed_ups_;
 }
 
 bool World::finished() const
@@ -184,6 +184,10 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     check_hoops(events);
     if (landed_ && !failed())
     {
+        if (elephant_.backward)
+        {
+            speed_ups_ = std::max(0, speed_ups_ - tunables_.backward_slowdown_steps());
+        }
         events.push_back(Event{EventKind::SaltoDone, salto_hoops_, salto_speed_ups_});
     }
     if (on_podium_ && !failed())
@@ -313,6 +317,10 @@ void World::check_hoops(std::vector<Event>& events)
             return;
         }
         ++next_hoop_;
+        if (level_.speed_up > 0.0)
+        {
+            ++speed_ups_;
+        }
         if (elephant_.state == ElephantState::Jumping || landed_)
         {
             ++salto_hoops_;
