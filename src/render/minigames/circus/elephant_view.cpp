@@ -56,6 +56,41 @@ void draw_rising(const core::circus::Elephant& elephant)
     }
 }
 
+// The fall (owner, 2026-12-01, CEL-00088): the elephant lies flat on its belly - legs
+// spread out on the floor, head and trunk down. TODO(CEL-00088): Polina says how sadness
+// looks (tears, ears).
+constexpr float fallen_body_height = 0.55f;
+constexpr float fallen_leg_length = 0.45f;
+constexpr float fallen_leg_width = 0.22f;
+constexpr float fallen_trunk_length = 0.6f;
+
+void flat_part(Vector3 centre, Vector3 size, Color color)
+{
+    DrawCube(centre, size.x, size.y, size.z, color);
+    DrawCubeWires(centre, size.x, size.y, size.z, edge_color);
+}
+
+void draw_fallen(float x)
+{
+    const float length = static_cast<float>(core::circus::Elephant::length);
+    const float half = length / 2.0f;
+    const float leg_z = body_depth / 2.0f - fallen_leg_width / 2.0f;
+    const float leg_y = fallen_leg_width / 2.0f;
+    block(Vector3{x, fallen_body_height / 2.0f, 0.0f}, length, fallen_body_height, fallen_color);
+    for (const float z : {leg_z, -leg_z})
+    {
+        flat_part(Vector3{x - half - fallen_leg_length / 2.0f, leg_y, z},
+                  Vector3{fallen_leg_length, fallen_leg_width, fallen_leg_width}, fallen_color);
+        flat_part(
+            Vector3{x + half - fallen_leg_length / 2.0f, leg_y, z + (z > 0.0f ? 0.3f : -0.3f)},
+            Vector3{fallen_leg_length, fallen_leg_width, fallen_leg_width}, fallen_color);
+    }
+    const float head_x = x + half + head_size / 2.0f;
+    block(Vector3{head_x, head_size / 2.0f, 0.0f}, head_size, head_size, fallen_color);
+    flat_part(Vector3{head_x + head_size / 2.0f + fallen_trunk_length / 2.0f, 0.06f, 0.0f},
+              Vector3{fallen_trunk_length, 0.12f, 0.16f}, fallen_color);
+}
+
 float salto_angle(const core::circus::Elephant& elephant)
 {
     // Forward: clockwise seen from the camera while going +x; backward: the other way.
@@ -168,7 +203,13 @@ void draw_with_model(const core::circus::Elephant& elephant, const GameModel& mo
                    salto_angle(elephant), WHITE);
         break;
     case core::circus::ElephantState::Fallen:
-        draw_model(model, Vector3{x, 0.0f, 0.0f}, Vector3{x, 0.0f, 0.0f}, 0.0f, fallen_color);
+        // Lies on its side (CEL-00088). TODO(CEL-00067-06): a real fallen pose comes with the
+        // model.
+        rlPushMatrix();
+        rlTranslatef(x, body_depth / 2.0f, 0.0f);
+        rlRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+        draw_model(model, Vector3{}, Vector3{}, 0.0f, fallen_color);
+        rlPopMatrix();
         break;
     case core::circus::ElephantState::Greeting:
         // TODO(CEL-00067-06): the model turns and bows; waving needs a model with legs.
@@ -207,7 +248,7 @@ void draw_elephant(const core::circus::Elephant& elephant, const GameModel* mode
         draw_salto(elephant);
         break;
     case core::circus::ElephantState::Fallen:
-        block(Vector3{x, height / 4.0f, 0.0f}, length, height / 2.0f, fallen_color);
+        draw_fallen(x);
         break;
     case core::circus::ElephantState::Greeting:
         draw_greeting(elephant);
