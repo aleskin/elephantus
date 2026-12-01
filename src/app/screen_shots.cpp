@@ -94,7 +94,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             dir / "controls_waiting.png");
 
         core::NameEntry entry;
-        for (const char32_t letter : std::u32string_view{U"ПОЛ"})
+        for (const char32_t letter : std::u32string_view{U"POL"})
         {
             entry.type(letter);
         }
@@ -106,7 +106,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
                 render::draw_name_entry(entry, 420, 0.0);
             },
             dir / "name_entry.png");
-        entry.type(U'Я');
+        entry.type(U'Y');
         save(
             target,
             [&]
@@ -116,10 +116,10 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             dir / "name_entry_ok.png");
 
         core::Records records;
-        records.add("circus", "ПАПА", 420);
-        records.add("circus", "ПОЛИНА", 380);
-        records.add("circus", "ПОЛЯ", 150);
-        const std::optional<std::size_t> fresh = records.add("circus", "ПОЯ", 400);
+        records.add("circus", "PAPA", 420);
+        records.add("circus", "POLINA", 380);
+        records.add("circus", "POLYA", 150);
+        const std::optional<std::size_t> fresh = records.add("circus", "POYA", 400);
         flow.name_entered();
         save(
             target,

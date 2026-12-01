@@ -6,22 +6,13 @@ namespace ce::core
 namespace
 {
 
-constexpr std::u32string_view alphabet =
-    U"АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+constexpr std::u32string_view alphabet = U"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
 char32_t capital(char32_t character)
 {
     if (character >= U'a' && character <= U'z')
     {
         return character - U'a' + U'A';
-    }
-    if (character >= U'а' && character <= U'я')
-    {
-        return character - U'а' + U'А';
-    }
-    if (character == U'ё')
-    {
-        return U'Ё';
     }
     return character;
 }

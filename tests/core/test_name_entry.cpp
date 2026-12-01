@@ -52,7 +52,7 @@ TEST(NameEntry, StartsEmptyOnTheFirstLetter)
 {
     const NameEntry entry;
     EXPECT_TRUE(entry.letters().empty());
-    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'А'});
+    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'A'});
     EXPECT_FALSE(entry.done());
 }
 
@@ -60,12 +60,12 @@ TEST(NameEntry, UpAndDownGoThroughTheLettersAndWrap)
 {
     NameEntry entry;
     entry.input(up());
-    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'Б'});
+    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'B'});
     entry.input(down());
     entry.input(down());
     EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'9'});
     entry.input(up());
-    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'А'});
+    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'A'});
 }
 
 TEST(NameEntry, PickerWritesANameAndOkAppearsAfterThreeLetters)
@@ -75,13 +75,13 @@ TEST(NameEntry, PickerWritesANameAndOkAppearsAfterThreeLetters)
     entry.input(up());
     entry.input(right());
     entry.input(confirm());
-    EXPECT_EQ(entry.name(), "АББ");
+    EXPECT_EQ(entry.name(), "ABB");
     entry.input(down());
     entry.input(down());
     EXPECT_EQ(entry.picked(), std::nullopt);
     entry.input(confirm());
     EXPECT_TRUE(entry.done());
-    EXPECT_EQ(entry.name(), "АББ");
+    EXPECT_EQ(entry.name(), "ABB");
 }
 
 TEST(NameEntry, NoOkBeforeThreeLetters)
@@ -98,13 +98,13 @@ TEST(NameEntry, NoOkBeforeThreeLetters)
 TEST(NameEntry, BackAndLeftErase)
 {
     NameEntry entry;
-    entry.type(U'п');
-    entry.type(U'а');
-    entry.type(U'п');
+    entry.type(U'p');
+    entry.type(U'a');
+    entry.type(U'p');
     EXPECT_EQ(entry.picked(), std::nullopt);
     entry.input(back());
-    EXPECT_EQ(entry.name(), "ПА");
-    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'А'});
+    EXPECT_EQ(entry.name(), "PA");
+    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'A'});
     MenuInput left;
     left.left = true;
     entry.input(left);
@@ -118,25 +118,27 @@ TEST(NameEntry, TypingMakesCapitalsAndSkipsOtherCharacters)
     NameEntry entry;
     entry.type(U'p');
     entry.type(U'ё');
+    entry.type(U'П');
     entry.type(U' ');
     entry.type(U'!');
+    entry.type(U'o');
     entry.type(U'7');
-    EXPECT_EQ(entry.name(), "PЁ7");
+    EXPECT_EQ(entry.name(), "PO7");
     entry.finish();
     EXPECT_TRUE(entry.done());
     entry.type(U'x');
     entry.input(back());
-    EXPECT_EQ(entry.name(), "PЁ7");
+    EXPECT_EQ(entry.name(), "PO7");
 }
 
 TEST(NameEntry, SixLettersAtMostThenOnlyOk)
 {
     NameEntry entry;
-    for (const char32_t c : std::u32string{U"ПОЛИНАБ"})
+    for (const char32_t c : std::u32string{U"POLINAB"})
     {
         entry.type(c);
     }
-    EXPECT_EQ(entry.name(), "ПОЛИНА");
+    EXPECT_EQ(entry.name(), "POLINA");
     entry.input(up());
     EXPECT_EQ(entry.picked(), std::nullopt);
     entry.input(confirm());
@@ -150,7 +152,7 @@ TEST(NameEntry, PickerAfterTheSixthLetterLandsOnOk)
     {
         entry.input(confirm());
     }
-    EXPECT_EQ(entry.name(), "АААААА");
+    EXPECT_EQ(entry.name(), "AAAAAA");
     EXPECT_EQ(entry.picked(), std::nullopt);
     entry.input(confirm());
     EXPECT_TRUE(entry.done());

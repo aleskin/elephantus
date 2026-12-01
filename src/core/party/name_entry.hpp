@@ -15,7 +15,7 @@ inline constexpr std::size_t min_name_letters = 3;
 inline constexpr std::size_t max_name_letters = 6;
 
 // The letters of a name, in the order the picker goes through them.
-// TODO(CEL-00079): Russian, Latin and digits until the owner says which.
+// Latin capitals and digits only (owner, 2026-12-01, CEL-00084).
 std::u32string_view name_alphabet();
 
 // UTF-8 for drawing and for the records file.
