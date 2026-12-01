@@ -56,6 +56,8 @@ enum class Screen
     Controls,
     // A new record: the player writes a name (NameEntry).
     NameEntry,
+    // "Records": the best results of a mini-game with their names.
+    HighScores,
     Quit,
 };
 
@@ -63,15 +65,16 @@ enum class Screen
 enum class MainMenuItem
 {
     Minigames,
+    Records,
     Settings,
     Quit,
 };
 
-inline constexpr std::array<MainMenuItem, 3> main_menu_items = {
-    MainMenuItem::Minigames, MainMenuItem::Settings, MainMenuItem::Quit};
+inline constexpr std::array<MainMenuItem, 4> main_menu_items = {
+    MainMenuItem::Minigames, MainMenuItem::Records, MainMenuItem::Settings, MainMenuItem::Quit};
 
 // Moves between the screens: title -> main menu -> mini-game list -> mini-game -> back to
-// the list; main menu -> settings and back. Knows nothing about drawing or keys. On the
+// the list; main menu -> records or settings and back. Knows nothing about drawing or keys. On the
 // settings screen only "back" is handled here, the rest goes to ControlsMenu.
 class PartyFlow
 {
@@ -85,12 +88,14 @@ public:
     std::span<const MinigameInfo> minigames() const;
     // The mini-game being played (valid on Screen::Minigame).
     const MinigameInfo& chosen() const;
+    // Whose records the records screen shows; left/right there go to the next mini-game.
+    const MinigameInfo& records_minigame() const;
 
     void input(const MenuInput& input);
     // The mini-game is over, or the player left it: back to the list, or first to the name
     // when the points got into the records table.
     void minigame_over(bool new_record = false);
-    // The name of the new record is written: back to the list.
+    // The name of the new record is written: its records, then back to the list.
     void name_entered();
 
 private:
@@ -100,6 +105,9 @@ private:
     Screen screen_ = Screen::Title;
     std::size_t main_cursor_ = 0;
     std::size_t list_cursor_ = 0;
+    std::size_t records_cursor_ = 0;
+    // Where the records screen goes back to: the main menu or, after a new record, the list.
+    Screen records_back_ = Screen::MainMenu;
 };
 
 } // namespace ce::core

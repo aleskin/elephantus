@@ -3,11 +3,14 @@
 #include "core/input/controls_menu.hpp"
 #include "core/party/flow.hpp"
 #include "core/party/name_entry.hpp"
+#include "core/party/records.hpp"
 #include "render/screens/screens.hpp"
 
 #include <raylib.h>
 
+#include <cstddef>
 #include <functional>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -111,6 +114,20 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
                 render::draw_name_entry(entry, 420, 0.0);
             },
             dir / "name_entry_ok.png");
+
+        core::Records records;
+        records.add("circus", "ПАПА", 420);
+        records.add("circus", "ПОЛИНА", 380);
+        records.add("circus", "ПОЛЯ", 150);
+        const std::optional<std::size_t> fresh = records.add("circus", "ПОЯ", 400);
+        flow.name_entered();
+        save(
+            target,
+            [&]
+            {
+                render::draw_high_scores(flow, records.table("circus"), fresh);
+            },
+            dir / "high_scores.png");
     }
     catch (...)
     {

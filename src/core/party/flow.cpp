@@ -49,6 +49,11 @@ const MinigameInfo& PartyFlow::chosen() const
     return minigames_[list_cursor_];
 }
 
+const MinigameInfo& PartyFlow::records_minigame() const
+{
+    return minigames_[records_cursor_];
+}
+
 std::size_t PartyFlow::item_count() const
 {
     return screen_ == Screen::MainMenu ? main_menu_items.size() : minigames_.size();
@@ -86,6 +91,10 @@ void PartyFlow::input(const MenuInput& input)
             case MainMenuItem::Minigames:
                 screen_ = Screen::MinigameList;
                 break;
+            case MainMenuItem::Records:
+                screen_ = Screen::HighScores;
+                records_back_ = Screen::MainMenu;
+                break;
             case MainMenuItem::Settings:
                 screen_ = Screen::Controls;
                 break;
@@ -115,6 +124,20 @@ void PartyFlow::input(const MenuInput& input)
             screen_ = Screen::MainMenu;
         }
         break;
+    case Screen::HighScores:
+        if (input.left)
+        {
+            records_cursor_ = (records_cursor_ + minigames_.size() - 1) % minigames_.size();
+        }
+        if (input.right)
+        {
+            records_cursor_ = (records_cursor_ + 1) % minigames_.size();
+        }
+        if (input.confirm || input.back)
+        {
+            screen_ = records_back_;
+        }
+        break;
     case Screen::Minigame:
     case Screen::NameEntry:
     case Screen::Quit:
@@ -134,7 +157,9 @@ void PartyFlow::name_entered()
 {
     if (screen_ == Screen::NameEntry)
     {
-        screen_ = Screen::MinigameList;
+        screen_ = Screen::HighScores;
+        records_cursor_ = list_cursor_;
+        records_back_ = Screen::MinigameList;
     }
 }
 

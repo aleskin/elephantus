@@ -71,14 +71,25 @@ void draw_small_centred(std::string_view text, int y)
 }
 
 // Top left: the level, the points of this attempt, which attempt it is and the record.
-void draw_status(const core::circus::Game& game)
+std::string record_text(const core::circus::Game& game, std::string_view holder)
+{
+    std::string text = "Рекорд: " + std::to_string(game.record());
+    if (!holder.empty())
+    {
+        text += " ";
+        text += holder;
+    }
+    return text;
+}
+
+void draw_status(const core::circus::Game& game, std::string_view holder)
 {
     const std::string level = "Уровень " + std::to_string(game.level_index() + 1) + " / " +
                               std::to_string(game.level_count());
     const std::string score = "Очки: " + std::to_string(game.score());
     const std::string attempt =
         "Попытка " + std::to_string(game.attempt()) + " / " + std::to_string(game.attempt_count());
-    const std::string record = "Рекорд: " + std::to_string(game.record());
+    const std::string record = record_text(game, holder);
     const int size = 28;
     const int gap = 36;
     int x = 26;
@@ -96,11 +107,12 @@ void draw_status(const core::circus::Game& game)
 
 } // namespace
 
-void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels)
+void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels,
+              std::string_view holder)
 {
     const int width = GetScreenWidth();
 
-    draw_status(game);
+    draw_status(game, holder);
     const char* leave = "Esc — меню";
     draw_text(leave, width - measure_text(leave, 22) - 20, 22, 22, Fade(text_colour, 0.7F));
 
@@ -149,9 +161,8 @@ void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels)
         const std::string title = won ? "Браво! Все уровни! Очки: " : "Попытки кончились! Очки: ";
         draw_big_centred(title + std::to_string(game.best()), 150,
                          won ? good_colour : button_colour);
-        draw_small_centred("Рекорд: " + std::to_string(game.record()) + ". Нажми " +
-                               label_of(labels, core::GameButton::A),
-                           250);
+        draw_small_centred(
+            record_text(game, holder) + ". Нажми " + label_of(labels, core::GameButton::A), 250);
         break;
     }
     }

@@ -51,7 +51,8 @@ The game looks for the `assets/` folder next to itself; run it from the reposito
 ./build/circus_elephant [--assets DIR] [--level N] [--minigame ID --script FILE [--shots DIR]] [--screens DIR]
 ```
 
-- No options — title screen, menu, mini-game choice.
+- No options — title screen, menu (mini-games, records, settings), mini-game choice. A result
+  that gets into a mini-game's top ten asks for the player's name (3 to 6 letters, arcade style).
 - **`--level N`** — the mini-game starts at level N (1 is the first); both in the game and in a
   script.
 - **`--script FILE`** — play a script of button presses in a hidden window and save shots to
@@ -65,8 +66,8 @@ The game looks for the `assets/` folder next to itself; run it from the reposito
 - **`circus_elephant`** — the game for Polina.
 - **`circus_elephant_dev`** — the debug build (`CE_DEV_TOOLS`) for testing: a red "DEV" strip in
   the top right corner; in a mini-game **1..9** jumps straight to that level, **R** restarts the
-  current level (points are kept). Records from the debug build are not saved, so Polina's record
-  stays hers.
+  current level (points are kept). Records from the debug build are not saved and it never asks for a name,
+  so Polina's records stay hers.
 
 ## Game config
 

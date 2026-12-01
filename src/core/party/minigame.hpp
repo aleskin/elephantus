@@ -4,6 +4,7 @@
 #include "core/text/kv_file.hpp"
 
 #include <span>
+#include <string>
 #include <string_view>
 
 namespace ce::core
@@ -25,6 +26,8 @@ struct MinigameSetup
     int players = 1;
     // The best points ever in this mini-game, from the records file; for the screen.
     int record = 0;
+    // Who holds that record: the name from the records table; empty when there is none.
+    std::string record_holder{};
     // The level to begin with, 0 is the first (--level, the dev build).
     int start_level = 0;
 };

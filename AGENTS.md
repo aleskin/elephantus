@@ -363,8 +363,9 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
                            controls_menu — таблица «Настройки» → «Управление»: выбор клетки, ждёт клавишу, обмен, сброс
   time/                    фиксированный шаг логики (FixedStep), время кадров (FrameStats, FrameMeter)
   party/                   общее для всех мини-игр: Minigame, MinigameInfo, игроки (до 4), PlayStyle;
-                           flow — ход по экранам (заставка, меню, список, мини-игра, настройки), кнопки меню;
-                           records — лучшие очки каждой мини-игры (records.txt пользователя)
+                           flow — ход по экранам (заставка, меню, список, мини-игра, настройки, имя, рекорды), кнопки меню;
+                           records — 10 лучших результатов каждой мини-игры с именами (records.txt пользователя);
+                           name_entry — имя рекордсмена 3–6 букв, как в аркадном автомате
   script/                  сценарии нажатий и снимков для make shots (CEL-00023)
   minigames/circus/        мини-игра «Цирковой слоник», ce::core::circus
     circus                 CircusMinigame (Minigame поверх Game) и info: id "circus", по очереди
@@ -379,7 +380,7 @@ src/render/                raylib: рисование
   text                     шрифт игры с кириллицей (GameFont), draw_text / measure_text — все надписи через них
   models                   модели из assets/models/ по имени (Models::find), нет файла — nullptr; draw_model
   minigame_play            MinigamePlay — запущенная мини-игра: правила + как её рисовать
-  screens/                 экраны вокруг мини-игр, один файл на экран: title, main_menu, minigame_list, controls
+  screens/                 экраны вокруг мини-игр, один файл на экран: title, main_menu, minigame_list, controls, name_entry, high_scores
   minigames/circus/        ce::render::circus
     circus_play            start(): загрузка уровней, CircusMinigame, draw_scene
     scene                  кадр: место, предметы, слоник

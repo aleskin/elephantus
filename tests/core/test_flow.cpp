@@ -96,6 +96,7 @@ TEST(PartyFlow, SettingsAndBack)
     PartyFlow flow{two_games()};
     flow.input(confirm());
     flow.input(down());
+    flow.input(down());
     EXPECT_EQ(main_menu_items[flow.cursor()], MainMenuItem::Settings);
     flow.input(confirm());
     EXPECT_EQ(flow.screen(), Screen::Controls);
@@ -142,7 +143,7 @@ TEST(PartyFlow, MinigameOverOutsideAMinigameChangesNothing)
     EXPECT_EQ(flow.screen(), Screen::Title);
 }
 
-TEST(PartyFlow, NewRecordAsksForTheNameThenGoesToTheList)
+TEST(PartyFlow, NewRecordAsksForTheNameShowsTheRecordsThenGoesToTheList)
 {
     PartyFlow flow{two_games()};
     flow.input(confirm());
@@ -156,7 +157,30 @@ TEST(PartyFlow, NewRecordAsksForTheNameThenGoesToTheList)
     flow.input(confirm());
     EXPECT_EQ(flow.screen(), Screen::NameEntry);
     flow.name_entered();
+    EXPECT_EQ(flow.screen(), Screen::HighScores);
+    EXPECT_EQ(flow.records_minigame().id, "circus");
+    flow.input(confirm());
     EXPECT_EQ(flow.screen(), Screen::MinigameList);
+}
+
+TEST(PartyFlow, RecordsFromMainMenuAndBack)
+{
+    PartyFlow flow{two_games()};
+    flow.input(confirm());
+    flow.input(down());
+    EXPECT_EQ(main_menu_items[flow.cursor()], MainMenuItem::Records);
+    flow.input(confirm());
+    EXPECT_EQ(flow.screen(), Screen::HighScores);
+    EXPECT_EQ(flow.records_minigame().id, "circus");
+    MenuInput right;
+    right.right = true;
+    flow.input(right);
+    EXPECT_EQ(flow.records_minigame().id, "other");
+    flow.input(right);
+    EXPECT_EQ(flow.records_minigame().id, "circus");
+    flow.input(back());
+    EXPECT_EQ(flow.screen(), Screen::MainMenu);
+    EXPECT_EQ(main_menu_items[flow.cursor()], MainMenuItem::Records);
 }
 
 TEST(MenuTracker, PressedOnlyInTheFirstFrame)

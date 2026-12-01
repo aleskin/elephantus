@@ -32,6 +32,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace
 {
@@ -405,6 +406,8 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
     std::optional<ce::core::ControlsMenu> controls_menu;
     ce::core::Records records = load_saved_records();
     std::optional<PendingRecord> pending_record;
+    // The result just written: highlighted on the records screen.
+    std::optional<std::pair<std::string, std::size_t>> fresh_record;
     // The hints show gamepad buttons after a gamepad button, keys after a key.
     bool hint_gamepad = false;
     ce::core::FrameMeter frames;
@@ -452,6 +455,10 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
                 // TODO(CEL-00046): one player until players can join with their own controllers.
                 ce::core::MinigameSetup setup;
                 setup.record = records.best(module->info->id);
+                if (const ce::core::RecordEntry* top = records.top(module->info->id))
+                {
+                    setup.record_holder = top->name;
+                }
                 setup.start_level = start_level;
                 running = module->start(assets, config.config().document, setup);
                 clock = ce::core::FixedStep{};
@@ -502,8 +509,11 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
                                                                              });
             if (write_name(*pending_record, menu_input, anything_down, sounds))
             {
-                records.add(pending_record->id, pending_record->entry.name(),
-                            pending_record->points);
+                if (const std::optional<std::size_t> place = records.add(
+                        pending_record->id, pending_record->entry.name(), pending_record->points))
+                {
+                    fresh_record.emplace(pending_record->id, *place);
+                }
                 save_records(records);
                 pending_record.reset();
                 flow.name_entered();
@@ -544,6 +554,10 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             flow.input(menu_input);
             play_menu_sound(sounds, menu_input, before != flow.screen(),
                             cursor_before != flow.cursor());
+            if (before == Screen::HighScores && flow.screen() != Screen::HighScores)
+            {
+                fresh_record.reset();
+            }
             title_time = flow.screen() == Screen::Title && before == Screen::Title
                              ? title_time + frame
                              : 0.0;
@@ -573,6 +587,17 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
                                             GetTime());
             }
             break;
+        case Screen::HighScores:
+        {
+            const std::string_view id = flow.records_minigame().id;
+            std::optional<std::size_t> fresh;
+            if (fresh_record && fresh_record->first == id)
+            {
+                fresh = fresh_record->second;
+            }
+            ce::render::draw_high_scores(flow, records.table(id), fresh);
+            break;
+        }
         case Screen::Controls:
             ce::render::draw_controls(*controls_menu, config.config().pad_layout);
             break;
@@ -617,6 +642,9 @@ int main(int argc, char** argv)
         {
             ce::core::MinigameSetup setup;
             setup.start_level = options.level - 1;
+            // A record to beat in the shots, so the top line shows whose it is.
+            setup.record = 100;
+            setup.record_holder = "ПОЛИНА";
             minigame = module->start(assets, ce::core::KvDocument{}, setup);
         }
         else if (!options.screens)
