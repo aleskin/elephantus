@@ -1,0 +1,33 @@
+# A is let go while the elephant is getting up: it goes smoothly back onto four legs, no fall
+# (CEL-00087). Then A again: it gets up and walks.
+
+[press]
+at = 0.5
+button = a
+
+[shot]
+at = 0.85
+name = half_up
+
+[release]
+at = 0.85
+button = a
+
+[shot]
+at = 1.0
+name = going_down
+
+[shot]
+at = 1.5
+name = back_on_four
+
+[press]
+at = 2.0
+button = a
+
+[shot]
+at = 3.0
+name = walking
+
+[end]
+at = 3.0

@@ -8,7 +8,8 @@ namespace ce::core::circus
 enum class ElephantState
 {
     Standing, // at the start, on four legs, waiting for A
-    Rising,   // A pressed: getting up onto the hind legs, not moving yet (CEL-00073)
+    Rising,   // A held: getting up onto the hind legs, not moving yet (CEL-00073);
+              // A let go: going back down onto four legs (CEL-00087)
     Walking,  // on two legs while A is held
     Jumping,  // in the air, turning the salto
     Fallen,   // back on four legs: the level starts over

@@ -214,15 +214,21 @@ void World::set_tunables(const Tunables& tunables)
 
 void World::rise(bool a_held, double dt)
 {
-    // Owner (2026-11-30): getting up takes time. TODO(CEL-00073): letting go of A while
-    // getting up puts the elephant back on four legs, without a fall.
+    // Owner (2026-11-30): getting up takes time. Owner (2026-12-01, CEL-00087): letting go
+    // of A while getting up is not a fall: the elephant goes smoothly back onto four legs,
+    // as fast as it got up. A again on the way down gets it up from there.
+    const double step = tunables_.rise_time > 0.0 ? dt / tunables_.rise_time : 1.0;
     if (!a_held)
     {
-        elephant_.state = ElephantState::Standing;
-        elephant_.rise = 0.0;
+        elephant_.rise -= step;
+        if (elephant_.rise <= 1e-9)
+        {
+            elephant_.state = ElephantState::Standing;
+            elephant_.rise = 0.0;
+        }
         return;
     }
-    elephant_.rise += tunables_.rise_time > 0.0 ? dt / tunables_.rise_time : 1.0;
+    elephant_.rise += step;
     if (elephant_.rise >= 1.0 - 1e-9)
     {
         elephant_.rise = 1.0;

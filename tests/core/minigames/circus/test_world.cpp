@@ -266,14 +266,35 @@ TEST(World, LettingGoWhileRisingPutsItBackWithoutAFall)
     Player player{world};
     player.run(0.3, "a");
     ASSERT_EQ(world.elephant().state, ElephantState::Rising);
+    const double up = world.elephant().rise;
     player.run(dt, "");
+    EXPECT_EQ(world.elephant().state, ElephantState::Rising);
+    EXPECT_LT(world.elephant().rise, up);
+    EXPECT_GT(world.elephant().rise, 0.0);
+    player.run(0.3, "");
     EXPECT_EQ(world.elephant().state, ElephantState::Standing);
     EXPECT_DOUBLE_EQ(world.elephant().rise, 0.0);
+    EXPECT_DOUBLE_EQ(world.elephant().x, 2.0);
     player.run(1.0, "");
     EXPECT_FALSE(world.failed());
     EXPECT_TRUE(player.events.empty());
     player.stand_up();
     EXPECT_EQ(world.elephant().state, ElephantState::Walking);
+}
+
+TEST(World, AOnTheWayDownGetsItUpFromThere)
+{
+    World world{level(30.0, 2.0)};
+    Player player{world};
+    player.run(0.3, "a");
+    player.run(0.1, "");
+    ASSERT_EQ(world.elephant().state, ElephantState::Rising);
+    const double left = world.elephant().rise;
+    player.run(dt, "a");
+    EXPECT_GT(world.elephant().rise, left);
+    player.run(world.tunables().rise_time * (1.0 - left), "a");
+    EXPECT_EQ(world.elephant().state, ElephantState::Walking);
+    EXPECT_TRUE(player.events.empty());
 }
 
 TEST(World, NoSaltoWhileRising)
