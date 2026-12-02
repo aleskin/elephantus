@@ -1,0 +1,22 @@
+#include "core/minigames/snake/game/game.hpp"
+
+namespace ce::core::snake
+{
+
+LevelData Rules::load_level(const std::filesystem::path& path)
+{
+    return snake::load_level(path);
+}
+
+int Rules::points(const Event& event, const Tunables& tunables)
+{
+    return event.kind == EventKind::MoveDone ? tunables.move_score(event.obstacles, event.speed_ups)
+                                             : 0;
+}
+
+bool Rules::finished(const Event& event)
+{
+    return event.kind == EventKind::LevelFinished;
+}
+
+} // namespace ce::core::snake

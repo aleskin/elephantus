@@ -1,0 +1,53 @@
+# Level 3: the same ten obstacles, and the pair crawls faster after every one passed
+# (owner, 2026-12-02). speed_up - metres per second more for every obstacle.
+
+[level]
+title = Faster
+length = 90
+start = 2
+speed_up = 0.25
+
+[obstacle]
+place = low
+x = 10
+
+[obstacle]
+place = middle
+x = 17
+
+[obstacle]
+place = top
+x = 24
+
+[obstacle]
+place = low
+x = 31
+
+[obstacle]
+place = top
+x = 38
+
+[obstacle]
+place = middle
+x = 45
+
+[obstacle]
+place = low
+x = 52
+
+[obstacle]
+place = middle
+x = 59
+
+[obstacle]
+place = top
+x = 66
+
+[obstacle]
+place = low
+x = 73
+
+[podium]
+x = 84
+width = 2
+height = 0.6

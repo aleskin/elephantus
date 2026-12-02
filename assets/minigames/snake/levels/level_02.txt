@@ -1,0 +1,52 @@
+# Level 2: ten obstacles (owner, 2026-12-02), then the pedestal.
+# TODO(CEL-00092): the order and the places - Polina decides.
+
+[level]
+title = Ten Obstacles
+length = 90
+start = 2
+
+[obstacle]
+place = low
+x = 10
+
+[obstacle]
+place = middle
+x = 17
+
+[obstacle]
+place = top
+x = 24
+
+[obstacle]
+place = low
+x = 31
+
+[obstacle]
+place = top
+x = 38
+
+[obstacle]
+place = middle
+x = 45
+
+[obstacle]
+place = low
+x = 52
+
+[obstacle]
+place = middle
+x = 59
+
+[obstacle]
+place = top
+x = 66
+
+[obstacle]
+place = low
+x = 73
+
+[podium]
+x = 84
+width = 2
+height = 0.6

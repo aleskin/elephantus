@@ -55,6 +55,12 @@ add_library(elephant_core STATIC
     src/core/minigames/circus/settings/config.cpp
     src/core/minigames/circus/world/world.cpp
     src/core/minigames/circus/game/game.cpp
+    src/core/minigames/snake/snake.cpp
+    src/core/minigames/snake/level/level.cpp
+    src/core/minigames/snake/settings/tunables.cpp
+    src/core/minigames/snake/settings/config.cpp
+    src/core/minigames/snake/world/world.cpp
+    src/core/minigames/snake/game/game.cpp
 )
 target_include_directories(elephant_core PUBLIC src)
 target_compile_definitions(elephant_core PRIVATE CE_VERSION="${CE_VERSION}")
@@ -133,6 +139,7 @@ if(CE_BUILD_TESTS)
         tests/core/minigames/circus/test_circus.cpp
         tests/core/minigames/circus/test_level.cpp
         tests/core/minigames/circus/test_world.cpp
+        tests/core/minigames/snake/test_snake.cpp
     )
     target_link_libraries(elephant_tests PRIVATE elephant_core GTest::gtest_main)
     target_compile_definitions(elephant_tests PRIVATE CE_ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets"
