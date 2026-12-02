@@ -120,7 +120,7 @@ void NameEntry::type(char32_t character)
         return;
     }
     letters_ += alphabet[index];
-    pick_ = ok_allowed() ? 0 : index + 1;
+    pick_ = letters_.size() == max_name_letters ? 0 : index + 1;
 }
 
 void NameEntry::erase()

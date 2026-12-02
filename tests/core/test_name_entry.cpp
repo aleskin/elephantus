@@ -95,16 +95,31 @@ TEST(NameEntry, NoOkBeforeThreeLetters)
     EXPECT_FALSE(entry.done());
 }
 
+TEST(NameEntry, TypingDoesNotJumpToOk)
+{
+    NameEntry entry;
+    entry.type(U'p');
+    entry.type(U'a');
+    entry.type(U'p');
+    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'P'});
+    entry.type(U'a');
+    entry.type(U's');
+    EXPECT_EQ(entry.name(), "PAPAS");
+    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'S'});
+    EXPECT_FALSE(entry.done());
+    entry.finish();
+    EXPECT_TRUE(entry.done());
+}
+
 TEST(NameEntry, BackAndLeftErase)
 {
     NameEntry entry;
     entry.type(U'p');
     entry.type(U'a');
     entry.type(U'p');
-    EXPECT_EQ(entry.picked(), std::nullopt);
     entry.input(back());
     EXPECT_EQ(entry.name(), "PA");
-    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'A'});
+    EXPECT_EQ(entry.picked(), std::optional<char32_t>{U'P'});
     MenuInput left;
     left.left = true;
     entry.input(left);

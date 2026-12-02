@@ -107,6 +107,12 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             },
             dir / "name_entry.png");
         entry.type(U'Y');
+        core::MenuInput up;
+        up.up = true;
+        while (entry.picked())
+        {
+            entry.input(up);
+        }
         save(
             target,
             [&]
