@@ -36,6 +36,25 @@ TEST(Controls, KeyboardDefaultsFromTheOwner)
     EXPECT_EQ(controls[GameButton::X].key, keys::left);
     EXPECT_EQ(controls[GameButton::B].key, keys::right);
     EXPECT_EQ(controls[GameButton::Y].key, keys::y);
+    EXPECT_EQ(controls[GameButton::Up].key, keys::up);
+    EXPECT_EQ(controls[GameButton::Down].key, keys::down);
+}
+
+TEST(Controls, UpAndDownAreTheDpadOnAGamepad)
+{
+    const Controls controls = default_controls(PadLayout::Xbox);
+    EXPECT_EQ(controls[GameButton::Up].pad, PadButton::DpadUp);
+    EXPECT_EQ(controls[GameButton::Down].pad, PadButton::DpadDown);
+    EXPECT_EQ(action_name(GameButton::Up), "Вверх");
+    EXPECT_EQ(action_name(GameButton::Down), "Вниз");
+}
+
+TEST(Controls, UpAndDownHaveSectionsInTheFile)
+{
+    const Controls read =
+        parse_controls(parse_kv("[up]\nkeyboard = w\n[down]\ngamepad = l1\n"), PadLayout::Nintendo);
+    EXPECT_EQ(read[GameButton::Up].key, 'W');
+    EXPECT_EQ(read[GameButton::Down].pad, PadButton::L1);
 }
 
 TEST(Controls, GamepadWalksWithTheDpadAndJumpsWithXThenB)

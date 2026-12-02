@@ -28,7 +28,7 @@ GameButton button_of(const KvSection& section)
     if (!button)
     {
         throw KvError(section.find("button")->line,
-                      "unknown button '" + name + "', use a, b, x or y");
+                      "unknown button '" + name + "', use a, b, x, y, up or down");
     }
     return *button;
 }

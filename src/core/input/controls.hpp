@@ -70,8 +70,9 @@ struct Controls
     bool operator==(const Controls&) const = default;
 };
 
-// Keyboard: A walks, Left is X, Right is B, Y stays Y. Gamepad: walking is the d-pad
-// "forward" (right), X, B and Y are the face buttons with these letters for the layout.
+// Keyboard: A walks, Left is X, Right is B, Y stays Y, Up and Down are the arrows. Gamepad:
+// walking is the d-pad "forward" (right), X, B and Y are the face buttons with these letters
+// for the layout, Up and Down are the d-pad.
 Controls default_controls(PadLayout layout);
 
 // What a game button does, for the menu and the hints: "Идти", "Прыжок 1", ...

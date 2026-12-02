@@ -56,7 +56,7 @@ ControlsMenu fresh()
 
 } // namespace
 
-TEST(ControlsMenu, RowsGoWalkJump1Jump2YThenReset)
+TEST(ControlsMenu, RowsGoWalkJump1Jump2YUpDownThenReset)
 {
     ControlsMenu menu = fresh();
     EXPECT_EQ(menu.button(), GameButton::A);
@@ -66,6 +66,10 @@ TEST(ControlsMenu, RowsGoWalkJump1Jump2YThenReset)
     EXPECT_EQ(menu.button(), GameButton::B);
     menu.input(down());
     EXPECT_EQ(menu.button(), GameButton::Y);
+    menu.input(down());
+    EXPECT_EQ(menu.button(), GameButton::Up);
+    menu.input(down());
+    EXPECT_EQ(menu.button(), GameButton::Down);
     menu.input(down());
     EXPECT_TRUE(menu.on_reset());
     EXPECT_FALSE(menu.button().has_value());

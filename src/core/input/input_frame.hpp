@@ -9,18 +9,21 @@ namespace ce::core
 {
 
 // Buttons of the game, named like Polina names them: the A, B, X and Y of a Nintendo
-// controller. Which key or pad button is which is decided in src/input/.
+// controller, and Up and Down of the d-pad. Which key or pad button is which is decided in
+// src/input/.
 enum class GameButton
 {
     A,
     B,
     X,
     Y,
+    Up,
+    Down,
 };
 
-inline constexpr std::size_t game_button_count = 4;
+inline constexpr std::size_t game_button_count = 6;
 
-// Names used in files: "a", "b", "x", "y".
+// Names used in files: "a", "b", "x", "y", "up", "down".
 std::optional<GameButton> button_from_name(std::string_view name);
 
 // Which buttons are down right now, as read from the keyboard or a script.

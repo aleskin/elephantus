@@ -27,10 +27,10 @@ constexpr int action_x = 110;
 constexpr int keyboard_x = 500;
 constexpr int gamepad_x = 840;
 constexpr int cell_width = 320;
-constexpr int first_row_y = 210;
-constexpr int row_step = 76;
-constexpr int text_size = 36;
-constexpr int cell_height = 56;
+constexpr int first_row_y = 185;
+constexpr int row_step = 62;
+constexpr int text_size = 34;
+constexpr int cell_height = 52;
 
 void draw_cell(const std::string& text, int x, int y, bool chosen)
 {
@@ -71,7 +71,7 @@ void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout)
     DrawRectangleGradientV(0, 0, width, height, background_top, background_bottom);
 
     draw_text_centred("Управление", 50, 64, heading_colour);
-    const int header_y = first_row_y - 60;
+    const int header_y = first_row_y - 55;
     draw_text("Клавиатура", keyboard_x + (cell_width - measure_text("Клавиатура", 30)) / 2,
               header_y, 30, column_colour);
     draw_text("Джойстик", gamepad_x + (cell_width - measure_text("Джойстик", 30)) / 2, header_y, 30,

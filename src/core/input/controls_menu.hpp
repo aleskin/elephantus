@@ -11,9 +11,10 @@ namespace ce::core
 {
 
 // The rows of the controls table in the order the elephant uses them: walk, jump 1,
-// jump 2, then Y. The last row "reset" is not a button.
+// jump 2, then Y; then Up and Down of the snake and the parrot. The last row "reset" is not a
+// button.
 inline constexpr std::array<GameButton, game_button_count> controls_menu_rows = {
-    GameButton::A, GameButton::X, GameButton::B, GameButton::Y};
+    GameButton::A, GameButton::X, GameButton::B, GameButton::Y, GameButton::Up, GameButton::Down};
 inline constexpr std::size_t controls_menu_row_count = game_button_count + 1;
 
 enum class ControlsColumn

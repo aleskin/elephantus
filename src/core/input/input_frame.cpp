@@ -31,6 +31,14 @@ std::optional<GameButton> button_from_name(std::string_view name)
     {
         return GameButton::Y;
     }
+    if (name == "up")
+    {
+        return GameButton::Up;
+    }
+    if (name == "down")
+    {
+        return GameButton::Down;
+    }
     return std::nullopt;
 }
 

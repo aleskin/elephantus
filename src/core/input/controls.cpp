@@ -75,8 +75,10 @@ constexpr std::array<NamedPadButton, pad_button_count> pad_buttons = {{
     {PadButton::RightStick, "right_stick", "Правый стик"},
 }};
 
-constexpr std::array<std::string_view, game_button_count> button_names = {"a", "b", "x", "y"};
-constexpr std::array<std::string_view, game_button_count> button_labels = {"A", "B", "X", "Y"};
+constexpr std::array<std::string_view, game_button_count> button_names = {"a", "b",  "x",
+                                                                          "y", "up", "down"};
+constexpr std::array<std::string_view, game_button_count> button_labels = {"A", "B",     "X",
+                                                                           "Y", "Вверх", "Вниз"};
 
 std::size_t index(GameButton button)
 {
@@ -162,6 +164,8 @@ Controls default_controls(PadLayout layout)
     controls[GameButton::X] = Binding{keys::left, face_button(layout, GameButton::X)};
     controls[GameButton::B] = Binding{keys::right, face_button(layout, GameButton::B)};
     controls[GameButton::Y] = Binding{keys::y, face_button(layout, GameButton::Y)};
+    controls[GameButton::Up] = Binding{keys::up, PadButton::DpadUp};
+    controls[GameButton::Down] = Binding{keys::down, PadButton::DpadDown};
     return controls;
 }
 
@@ -178,6 +182,10 @@ std::string_view action_name(GameButton button)
     case GameButton::Y:
         // TODO(CEL-00011): the super jump will need it.
         return "Кнопка Y (пока не нужна)";
+    case GameButton::Up:
+        return "Вверх";
+    case GameButton::Down:
+        return "Вниз";
     }
     return "";
 }
