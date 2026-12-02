@@ -51,7 +51,7 @@ The game looks for the `assets/` folder next to itself; run it from the reposito
 ./build/circus_elephant [--assets DIR] [--level N] [--minigame ID --script FILE [--shots DIR]] [--screens DIR]
 ```
 
-- No options — title screen, menu (mini-games, records, settings), mini-game choice. A result
+- No options — title screen, menu (mini-games, records, settings, credits), mini-game choice. A result
   that gets into a mini-game's top ten asks for the player's name (3 to 6 letters, arcade style).
 - **`--level N`** — the mini-game starts at level N (1 is the first); both in the game and in a
   script.

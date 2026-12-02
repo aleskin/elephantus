@@ -399,6 +399,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
     // buttons only after everything is let go.
     bool wait_for_release = false;
     double title_time = 0.0;
+    double credits_time = 0.0;
     double since_reload = reloaded_note_time;
     std::optional<std::string> pads;
     std::optional<ce::core::Controls> saved_controls =
@@ -561,6 +562,9 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             title_time = flow.screen() == Screen::Title && before == Screen::Title
                              ? title_time + frame
                              : 0.0;
+            credits_time = flow.screen() == Screen::Credits && before == Screen::Credits
+                               ? credits_time + frame
+                               : 0.0;
         }
 
         if (flow.screen() == Screen::Controls && !controls_menu)
@@ -608,6 +612,9 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
                     ce::core::control_labels(controls, hint_gamepad, config.config().pad_layout),
                     clock.alpha());
             }
+            break;
+        case Screen::Credits:
+            ce::render::draw_credits(credits_time);
             break;
         case Screen::Quit:
             ClearBackground(BLACK);

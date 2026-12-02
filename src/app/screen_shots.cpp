@@ -134,6 +134,13 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
                 render::draw_high_scores(flow, records.table("circus"), fresh);
             },
             dir / "high_scores.png");
+        save(
+            target,
+            []
+            {
+                render::draw_credits(8.0);
+            },
+            dir / "credits.png");
     }
     catch (...)
     {

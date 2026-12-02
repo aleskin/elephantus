@@ -98,6 +98,9 @@ void PartyFlow::input(const MenuInput& input)
             case MainMenuItem::Settings:
                 screen_ = Screen::Controls;
                 break;
+            case MainMenuItem::Credits:
+                screen_ = Screen::Credits;
+                break;
             case MainMenuItem::Quit:
                 screen_ = Screen::Quit;
                 break;
@@ -136,6 +139,12 @@ void PartyFlow::input(const MenuInput& input)
         if (input.confirm || input.back)
         {
             screen_ = records_back_;
+        }
+        break;
+    case Screen::Credits:
+        if (input.confirm || input.back)
+        {
+            screen_ = Screen::MainMenu;
         }
         break;
     case Screen::Minigame:

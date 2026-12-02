@@ -27,5 +27,7 @@ void draw_name_entry(const core::NameEntry& entry, int points, double time);
 // "Records": the table of flow.records_minigame(); the `fresh` place is highlighted.
 void draw_high_scores(const core::PartyFlow& flow, std::span<const core::RecordEntry> table,
                       std::optional<std::size_t> fresh);
+// "Credits": who made the game, rolling up; `time` is seconds since the screen appeared.
+void draw_credits(double time);
 
 } // namespace ce::render

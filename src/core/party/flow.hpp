@@ -58,24 +58,28 @@ enum class Screen
     NameEntry,
     // "Records": the best results of a mini-game with their names.
     HighScores,
+    // Who made the game (game_credits()).
+    Credits,
     Quit,
 };
 
-// TODO(CEL-00032): "Story" and "Credits" come with their own steps.
+// TODO(CEL-00086): "Story" comes with its own step.
 enum class MainMenuItem
 {
     Minigames,
     Records,
     Settings,
+    Credits,
     Quit,
 };
 
-inline constexpr std::array<MainMenuItem, 4> main_menu_items = {
-    MainMenuItem::Minigames, MainMenuItem::Records, MainMenuItem::Settings, MainMenuItem::Quit};
+inline constexpr std::array<MainMenuItem, 5> main_menu_items = {
+    MainMenuItem::Minigames, MainMenuItem::Records, MainMenuItem::Settings, MainMenuItem::Credits,
+    MainMenuItem::Quit};
 
 // Moves between the screens: title -> main menu -> mini-game list -> mini-game -> back to
-// the list; main menu -> records or settings and back. Knows nothing about drawing or keys. On the
-// settings screen only "back" is handled here, the rest goes to ControlsMenu.
+// the list; main menu -> records, settings or credits and back. Knows nothing about drawing or
+// keys. On the settings screen only "back" is handled here, the rest goes to ControlsMenu.
 class PartyFlow
 {
 public:

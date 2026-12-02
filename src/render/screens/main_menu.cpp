@@ -20,6 +20,8 @@ std::string label(core::MainMenuItem item)
         return "Рекорды";
     case core::MainMenuItem::Settings:
         return "Настройки";
+    case core::MainMenuItem::Credits:
+        return "Титры";
     case core::MainMenuItem::Quit:
         return "Выход";
     }

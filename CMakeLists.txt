@@ -82,6 +82,7 @@ set(CE_GAME_SOURCES
     src/render/screens/controls.cpp
     src/render/screens/name_entry.cpp
     src/render/screens/high_scores.cpp
+    src/render/screens/credits.cpp
     # Mini-game "circus".
     src/render/minigames/circus/circus_play.cpp
     src/render/minigames/circus/elephant_view.cpp

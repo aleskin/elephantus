@@ -16,3 +16,13 @@ TEST(GameInfo, VersionIsMajorMinorPatchFromMakefileVersion)
     EXPECT_EQ(version, CE_VERSION);
     EXPECT_TRUE(std::regex_match(version, std::regex{R"(\d+\.\d+\.\d+)"})) << version;
 }
+
+TEST(GameInfo, CreditsArePapaSashaAndPolina)
+{
+    const auto credits = ce::core::game_credits();
+    ASSERT_EQ(credits.size(), 3U);
+    EXPECT_TRUE(credits[0].heading);
+    EXPECT_EQ(credits[1].text, "папа Саша");
+    EXPECT_FALSE(credits[1].heading);
+    EXPECT_EQ(credits[2].text, "Полина");
+}

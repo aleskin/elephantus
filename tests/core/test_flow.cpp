@@ -108,6 +108,25 @@ TEST(PartyFlow, SettingsAndBack)
     EXPECT_EQ(main_menu_items[flow.cursor()], MainMenuItem::Settings);
 }
 
+TEST(PartyFlow, CreditsAndBack)
+{
+    PartyFlow flow{two_games()};
+    flow.input(confirm());
+    flow.input(up());
+    flow.input(up());
+    EXPECT_EQ(main_menu_items[flow.cursor()], MainMenuItem::Credits);
+    flow.input(confirm());
+    EXPECT_EQ(flow.screen(), Screen::Credits);
+    flow.input(down());
+    EXPECT_EQ(flow.screen(), Screen::Credits);
+    flow.input(back());
+    EXPECT_EQ(flow.screen(), Screen::MainMenu);
+    EXPECT_EQ(main_menu_items[flow.cursor()], MainMenuItem::Credits);
+    flow.input(confirm());
+    flow.input(confirm());
+    EXPECT_EQ(flow.screen(), Screen::MainMenu);
+}
+
 TEST(PartyFlow, CursorWrapsAround)
 {
     PartyFlow flow{two_games()};
