@@ -1,0 +1,61 @@
+# Over the box, under the bar, then down, up at the curtain at x = 28: the parrot hops
+# and hits it. The parrot is sad.
+
+[press]
+at = 0.5
+button = a
+
+[press]
+at = 4.13
+button = up
+
+[release]
+at = 4.15
+button = up
+
+[press]
+at = 4.17
+button = up
+
+[release]
+at = 4.19
+button = up
+
+[press]
+at = 6.85
+button = up
+
+[release]
+at = 6.87
+button = up
+
+[press]
+at = 6.89
+button = down
+
+[release]
+at = 6.91
+button = down
+
+[press]
+at = 9.52
+button = down
+
+[release]
+at = 9.54
+button = down
+
+[press]
+at = 9.56
+button = up
+
+[release]
+at = 9.58
+button = up
+
+[shot]
+at = 10.3
+name = parrot_hit
+
+[end]
+at = 10.3

@@ -1,0 +1,36 @@
+# Over the box, then only up at the bar at x = 20: the pair runs into it together.
+
+[press]
+at = 0.5
+button = a
+
+[press]
+at = 4.13
+button = up
+
+[release]
+at = 4.15
+button = up
+
+[press]
+at = 4.17
+button = up
+
+[release]
+at = 4.19
+button = up
+
+[press]
+at = 6.85
+button = up
+
+[release]
+at = 6.87
+button = up
+
+[shot]
+at = 7.4
+name = both_hit
+
+[end]
+at = 7.4

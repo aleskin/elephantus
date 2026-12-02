@@ -1,0 +1,12 @@
+# The snake runs into the box at x = 12: A held, no arrows. The snake is sad.
+
+[press]
+at = 0.5
+button = a
+
+[shot]
+at = 4.8
+name = snake_hit
+
+[end]
+at = 4.8

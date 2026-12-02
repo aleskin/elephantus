@@ -3,8 +3,13 @@
 A collection of short, funny mini-games in the spirit of WarioWare for 1–4 players. The game is
 designed by Polina (8 years old), the code is written by an AI agent, and her dad Sasha helps.
 
-The first mini-game is the **circus elephant**: walk on two legs up to the hoop and jump through it
-with a salto. How to play and which buttons to press — see [GAMES.md](GAMES.md) (in Russian for
+Mini-games so far:
+
+- **Circus elephant** (`circus`) — walk on two legs up to the hoop and jump through it with a salto.
+- **Snake and parrot** (`snake`) — the parrot rides on the snake; fly over low obstacles, slip
+  under the bar, duck under the curtain with two-button combos (Up/Down).
+
+How to play and which buttons to press — see [GAMES.md](GAMES.md) (in Russian for
 now).
 
 Version: see `Makefile.version`, history — `CHANGELOG.md`.
@@ -56,7 +61,7 @@ The game looks for the `assets/` folder next to itself; run it from the reposito
 - **`--level N`** — the mini-game starts at level N (1 is the first); both in the game and in a
   script.
 - **`--script FILE`** — play a script of button presses in a hidden window and save shots to
-  `--shots DIR`; **`--minigame ID`** — which mini-game (default `circus`).
+  `--shots DIR`; **`--minigame ID`** — which mini-game: `circus` (default) or `snake`.
 - **`--screens DIR`** — save a shot of every menu screen to `DIR` and exit.
 
 ## Two builds

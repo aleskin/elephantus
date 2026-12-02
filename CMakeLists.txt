@@ -103,6 +103,11 @@ set(CE_GAME_SOURCES
     src/render/minigames/circus/obstacles/hoop_parts.cpp
     src/render/minigames/circus/obstacles/stand.cpp
     src/render/minigames/circus/obstacles/drum.cpp
+    # Mini-game "snake".
+    src/render/minigames/snake/snake_play.cpp
+    src/render/minigames/snake/pair_view.cpp
+    src/render/minigames/snake/scene.cpp
+    src/render/minigames/snake/hud.cpp
     # Sounds made in code.
     src/sound/sounds.cpp
 )

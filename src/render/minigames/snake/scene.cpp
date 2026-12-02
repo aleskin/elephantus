@@ -1,0 +1,150 @@
+#include "render/minigames/snake/scene.hpp"
+
+#include "render/minigames/snake/pair_view.hpp"
+
+#include <raylib.h>
+
+#include <cmath>
+
+namespace ce::render::snake
+{
+
+namespace
+{
+
+using core::snake::Obstacle;
+using core::snake::Place;
+
+// The pair is small: the camera comes closer than for the elephant.
+constexpr float distance = 7.0f;
+constexpr float eye_height = 1.6f;
+constexpr float look_height = 0.8f;
+constexpr float field_of_view = 45.0f;
+constexpr float look_ahead = 3.0f;
+constexpr double visible_half_width = 10.0;
+
+constexpr Color background{40, 48, 40, 255};
+constexpr Color floor_colour{150, 140, 110, 255};
+constexpr Color back_colour{110, 105, 85, 255};
+constexpr Color edge_colour{40, 40, 40, 255};
+// TODO(CEL-00092): how the obstacles look is Polina's call.
+constexpr Color box_colour{90, 150, 200, 255};
+constexpr Color post_colour{200, 200, 210, 255};
+constexpr Color bar_colour{250, 204, 80, 255};
+// See-through, so the pair is seen when it goes under.
+constexpr Color curtain_colour{170, 60, 90, 170};
+constexpr Color podium_colour{200, 60, 70, 255};
+constexpr Color podium_top_colour{250, 204, 80, 255};
+constexpr float obstacle_depth = 1.2f;
+constexpr float post_size = 0.08f;
+constexpr float margin = 8.0f;
+constexpr float marker_step = 5.0f;
+
+Camera3D camera_at(float focus_x)
+{
+    Camera3D camera{};
+    camera.position = Vector3{focus_x, eye_height, distance};
+    camera.target = Vector3{focus_x, look_height, 0.0f};
+    camera.up = Vector3{0.0f, 1.0f, 0.0f};
+    camera.fovy = field_of_view;
+    camera.projection = CAMERA_PERSPECTIVE;
+    return camera;
+}
+
+void block(float x, float bottom, float top, float width, float depth, Color colour)
+{
+    const Vector3 centre{x, (bottom + top) / 2.0f, 0.0f};
+    DrawCube(centre, width, top - bottom, depth, colour);
+    DrawCubeWires(centre, width, top - bottom, depth, edge_colour);
+}
+
+void posts(float x, float top)
+{
+    for (const float z : {obstacle_depth / 2.0f, -obstacle_depth / 2.0f})
+    {
+        const Vector3 centre{x, top / 2.0f, z};
+        DrawCube(centre, post_size, top, post_size, post_colour);
+    }
+}
+
+void draw_floor(const core::snake::LevelData& level)
+{
+    const float length = static_cast<float>(level.length);
+    const float total = length + 2.0f * margin;
+    DrawPlane(Vector3{length / 2.0f, 0.0f, 2.0f}, Vector2{total, 8.0f}, floor_colour);
+    DrawCube(Vector3{length / 2.0f, 2.0f, -2.5f}, total, 4.0f, 0.2f, back_colour);
+    for (float x = 0.0f; x <= length + 0.01f; x += marker_step)
+    {
+        DrawCube(Vector3{x, 0.005f, 1.0f}, 0.05f, 0.01f, 0.6f, edge_colour);
+    }
+    if (!level.podium)
+    {
+        DrawCube(Vector3{length, 0.01f, 0.0f}, 0.15f, 0.02f, 3.0f, WHITE);
+    }
+}
+
+void draw_obstacle(const Obstacle& obstacle)
+{
+    const float x = static_cast<float>(obstacle.x);
+    const float width = static_cast<float>(obstacle.width());
+    const float ceiling = static_cast<float>(Obstacle::ceiling);
+    switch (obstacle.place)
+    {
+    case Place::Low:
+        block(x, 0.0f, static_cast<float>(Obstacle::low_height), width, obstacle_depth, box_colour);
+        return;
+    case Place::Middle:
+        // A bar between two posts; above it the gate is closed by a curtain.
+        posts(x, ceiling);
+        block(x, static_cast<float>(Obstacle::bar.bottom), static_cast<float>(Obstacle::bar.top),
+              width, obstacle_depth, bar_colour);
+        block(x, static_cast<float>(Obstacle::gate_top), ceiling, width, obstacle_depth,
+              curtain_colour);
+        return;
+    case Place::Top:
+        // A curtain hanging low: duck under it.
+        posts(x, ceiling);
+        block(x, static_cast<float>(Obstacle::top_bottom), ceiling, width, obstacle_depth,
+              curtain_colour);
+        return;
+    }
+}
+
+void draw_podium(const core::snake::Podium& podium)
+{
+    constexpr float top = 0.06f;
+    const float x = static_cast<float>(podium.x);
+    const float w = static_cast<float>(podium.width);
+    const float h = static_cast<float>(podium.height);
+    block(x, 0.0f, h - top, w, obstacle_depth, podium_colour);
+    block(x, h - top, h, w + 0.1f, obstacle_depth + 0.1f, podium_top_colour);
+}
+
+} // namespace
+
+void draw_scene(const core::snake::World& world, double alpha)
+{
+    const core::snake::LevelData& level = world.level();
+    const core::snake::Pair shown = blend(world.previous_pair(), world.pair(), alpha);
+    const double focus_x = shown.x + look_ahead;
+
+    ClearBackground(background);
+    BeginMode3D(camera_at(static_cast<float>(focus_x)));
+    draw_floor(level);
+    if (level.podium)
+    {
+        draw_podium(*level.podium);
+    }
+    // The pair before the obstacles: the curtains are see-through.
+    draw_pair(shown, level.start_x, world.time(), world.tunables().join_time);
+    for (const Obstacle& obstacle : level.obstacles)
+    {
+        if (std::abs(obstacle.x - focus_x) <= visible_half_width)
+        {
+            draw_obstacle(obstacle);
+        }
+    }
+    EndMode3D();
+}
+
+} // namespace ce::render::snake
