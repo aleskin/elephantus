@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/minigames/circus/objects/level_object.hpp"
+#include "core/minigames/common/campaign.hpp"
 #include "core/text/kv_file.hpp"
 
 #include <cstdint>
@@ -36,13 +37,8 @@ struct LevelData
 LevelData parse_level(const KvDocument& document);
 LevelData load_level(const std::filesystem::path& path);
 
-// The order of levels: campaign.txt with one [level] section per level, file = level_01.txt.
-struct Campaign
-{
-    std::vector<std::filesystem::path> levels;
-};
-
-Campaign parse_campaign(const KvDocument& document, const std::filesystem::path& folder);
-Campaign load_campaign(const std::filesystem::path& path);
+using ce::core::Campaign;
+using ce::core::load_campaign;
+using ce::core::parse_campaign;
 
 } // namespace ce::core::circus

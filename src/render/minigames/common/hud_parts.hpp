@@ -1,0 +1,65 @@
+#pragma once
+
+#include "core/input/controls.hpp"
+#include "core/minigames/common/level_game.hpp"
+
+#include <raylib.h>
+
+#include <cstddef>
+#include <string>
+#include <string_view>
+
+namespace ce::render::hud
+{
+
+inline constexpr Color panel{0, 0, 0, 150};
+inline constexpr Color text_colour{235, 235, 245, 255};
+inline constexpr Color button_colour{250, 204, 80, 255};
+inline constexpr Color good_colour{120, 230, 120, 255};
+inline constexpr Color bad_colour{255, 110, 100, 255};
+
+// A key or gamepad button as a yellow chip with its name; returns the x right after it.
+int draw_button(const std::string& label, int x, int y);
+// Words in the hint bar; returns the x right after them.
+int draw_words(const char* words, int x, int y);
+void draw_big_centred(std::string_view text, int y, Color colour);
+// A smaller line under the big one.
+void draw_small_centred(std::string_view text, int y);
+
+const std::string& label_of(const core::ButtonLabels& labels, core::GameButton button);
+
+// What the HUD shows about a level run, the same for every mini-game with levels.
+struct RunView
+{
+    core::RunPhase phase = core::RunPhase::Playing;
+    std::size_t level_index = 0;
+    std::size_t level_count = 0;
+    int score = 0;
+    int attempt = 1;
+    int attempt_count = 1;
+    int attempts_left = 0;
+    int best = 0;
+    int record = 0;
+};
+
+template <typename Game> RunView run_view(const Game& game)
+{
+    return {game.phase(),         game.level_index(), game.level_count(),
+            game.score(),         game.attempt(),     game.attempt_count(),
+            game.attempts_left(), game.best(),        game.record()};
+}
+
+// "Рекорд: 120 PAPA"; `holder` is empty while this run holds the record.
+std::string record_text(int record, std::string_view holder);
+// Top left: the level, the points, which attempt it is and the record.
+void draw_status(const RunView& run, std::string_view holder);
+// Top right: how to leave.
+void draw_leave_hint();
+// The dark bar at the bottom for the button hints; returns the y to draw them at.
+int draw_hint_bar();
+// The big message of every phase but Playing: a fall, a level done, the end. Returns false
+// for Playing, where each mini-game says its own words.
+bool draw_run_message(const RunView& run, const core::ButtonLabels& labels,
+                      std::string_view holder);
+
+} // namespace ce::render::hud

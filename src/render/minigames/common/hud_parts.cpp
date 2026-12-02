@@ -1,0 +1,134 @@
+#include "render/minigames/common/hud_parts.hpp"
+
+#include "render/text.hpp"
+
+#include <algorithm>
+
+namespace ce::render::hud
+{
+
+int draw_button(const std::string& label, int x, int y)
+{
+    const int size = 24;
+    const int height = 36;
+    const int width = std::max(height, measure_text(label, size) + 20);
+    DrawRectangleRounded({static_cast<float>(x), static_cast<float>(y), static_cast<float>(width),
+                          static_cast<float>(height)},
+                         0.5F, 8, button_colour);
+    draw_text(label, x + (width - measure_text(label, size)) / 2, y + height / 2 - size / 2 - 1,
+              size, BLACK);
+    return x + width + 8;
+}
+
+int draw_words(const char* words, int x, int y)
+{
+    const int size = 24;
+    draw_text(words, x, y + 4, size, text_colour);
+    return x + measure_text(words, size) + 10;
+}
+
+void draw_big_centred(std::string_view text, int y, Color colour)
+{
+    const int size = 64;
+    const int width = measure_text(text, size);
+    const int x = (GetScreenWidth() - width) / 2;
+    DrawRectangleRounded({static_cast<float>(x - 30), static_cast<float>(y - 16),
+                          static_cast<float>(width + 60), static_cast<float>(size + 32)},
+                         0.3F, 8, panel);
+    draw_text(text, x, y, size, colour);
+}
+
+void draw_small_centred(std::string_view text, int y)
+{
+    const int size = 32;
+    const int width = measure_text(text, size);
+    const int x = (GetScreenWidth() - width) / 2;
+    DrawRectangleRounded({static_cast<float>(x - 20), static_cast<float>(y - 10),
+                          static_cast<float>(width + 40), static_cast<float>(size + 20)},
+                         0.3F, 8, panel);
+    draw_text(text, x, y, size, text_colour);
+}
+
+const std::string& label_of(const core::ButtonLabels& labels, core::GameButton button)
+{
+    return labels[static_cast<std::size_t>(button)];
+}
+
+std::string record_text(int record, std::string_view holder)
+{
+    std::string text = "Рекорд: " + std::to_string(record);
+    if (!holder.empty())
+    {
+        text += " ";
+        text += holder;
+    }
+    return text;
+}
+
+void draw_status(const RunView& run, std::string_view holder)
+{
+    const std::string level =
+        "Уровень " + std::to_string(run.level_index + 1) + " / " + std::to_string(run.level_count);
+    const std::string score = "Очки: " + std::to_string(run.score);
+    const std::string attempt =
+        "Попытка " + std::to_string(run.attempt) + " / " + std::to_string(run.attempt_count);
+    const std::string record = record_text(run.record, holder);
+    const int size = 28;
+    const int gap = 36;
+    int x = 26;
+    const int width = measure_text(level, size) + measure_text(score, size) +
+                      measure_text(attempt, size) + measure_text(record, size) + 3 * gap;
+    DrawRectangleRounded({12.0F, 12.0F, static_cast<float>(width + 28), 46.0F}, 0.4F, 8, panel);
+    draw_text(level, x, 20, size, text_colour);
+    x += measure_text(level, size) + gap;
+    draw_text(score, x, 20, size, button_colour);
+    x += measure_text(score, size) + gap;
+    draw_text(attempt, x, 20, size, text_colour);
+    x += measure_text(attempt, size) + gap;
+    draw_text(record, x, 20, size, good_colour);
+}
+
+void draw_leave_hint()
+{
+    const char* leave = "Esc — меню";
+    draw_text(leave, GetScreenWidth() - measure_text(leave, 22) - 20, 22, 22,
+              Fade(text_colour, 0.7F));
+}
+
+int draw_hint_bar()
+{
+    const int y = GetScreenHeight() - 64;
+    DrawRectangle(0, y - 12, GetScreenWidth(), 64, panel);
+    return y;
+}
+
+bool draw_run_message(const RunView& run, const core::ButtonLabels& labels, std::string_view holder)
+{
+    switch (run.phase)
+    {
+    case core::RunPhase::Playing:
+        return false;
+    case core::RunPhase::LevelFailed:
+        draw_big_centred(run.attempts_left > 0 ? "Ой! Ещё разок…" : "Ой!", 150, bad_colour);
+        draw_small_centred("Попыток осталось: " + std::to_string(run.attempts_left), 250);
+        return true;
+    case core::RunPhase::LevelComplete:
+        draw_big_centred("Браво! Нажми " + label_of(labels, core::GameButton::A), 150, good_colour);
+        return true;
+    case core::RunPhase::CampaignComplete:
+    case core::RunPhase::GameOver:
+    case core::RunPhase::Done:
+    {
+        const bool won = run.phase != core::RunPhase::GameOver;
+        const std::string title = won ? "Браво! Все уровни! Очки: " : "Попытки кончились! Очки: ";
+        draw_big_centred(title + std::to_string(run.best), 150, won ? good_colour : button_colour);
+        draw_small_centred(record_text(run.record, holder) + ". Нажми " +
+                               label_of(labels, core::GameButton::A),
+                           250);
+        return true;
+    }
+    }
+    return false;
+}
+
+} // namespace ce::render::hud
