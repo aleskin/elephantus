@@ -160,13 +160,14 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
 
     pair_.state_time += dt;
     press(input, events);
-    // TODO(CEL-00092): without A the pair just stands; in the air it flies on.
-    pair_.moving = input.held(GameButton::A) || pair_.pose == Pose::FlyTogether;
-    if (pair_.moving)
-    {
-        pair_.x += speed() * dt;
-    }
+    pair_.moving = true;
+    pair_.x += speed() * dt;
     pose_step(dt);
+    check_a(input, dt, events);
+    if (pair_.state != PairState::Together)
+    {
+        return events;
+    }
     check_podium(events);
     if (pair_.state != PairState::Together)
     {
@@ -230,6 +231,23 @@ void World::join(const InputFrame& input, double dt, std::vector<Event>& events)
         pair_.state = PairState::Together;
         pair_.state_time = 0.0;
         events.push_back({EventKind::Joined});
+    }
+}
+
+void World::check_a(const InputFrame& input, double dt, std::vector<Event>& events)
+{
+    // Owner (2026-12-02): let go of A while crawling - a loss, like the elephant: the parrot
+    // falls off the snake. A move, or the first press of one, does not need A.
+    if (input.held(GameButton::A) || pair_.pose != Pose::Normal)
+    {
+        pair_.without_a = 0.0;
+        return;
+    }
+    pair_.without_a += dt;
+    if (pair_.without_a > tunables_.fall_grace)
+    {
+        pair_.fell_off = true;
+        hit(Who::Parrot, events);
     }
 }
 

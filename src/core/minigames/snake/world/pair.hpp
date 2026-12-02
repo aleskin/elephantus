@@ -12,7 +12,7 @@ enum class PairState
     Apart,    // the snake coiled, the parrot on the perch
     Joining,  // the parrot flies down onto the snake's back, the snake stretches out
     Together, // crawling while A is held
-    Hit,      // ran into an obstacle or the side of the pedestal: the level starts over
+    Hit, // ran into an obstacle or the side of the pedestal, or let go of A: the level starts over
     Greeting, // up on the pedestal: the level is done
 };
 
@@ -57,6 +57,10 @@ struct Pair
     double pose_time = 0.0;
     bool moving = false;
     Who hit = Who::Nobody;
+    // How long A has been let go while crawling, seconds.
+    double without_a = 0.0;
+    // Let go of A: the parrot fell off the snake's back.
+    bool fell_off = false;
 };
 
 // The heights the snake and the parrot take up in their pose.

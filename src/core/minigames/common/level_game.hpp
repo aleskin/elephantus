@@ -115,6 +115,8 @@ public:
         case RunPhase::Playing:
             break;
         case RunPhase::LevelFailed:
+            // The world goes on, so the sad pose can play out.
+            world_.step(input, dt);
             failed_for_ += dt;
             if (failed_for_ >= tunables_.restart_delay)
             {

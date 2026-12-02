@@ -1,0 +1,16 @@
+# A is let go while crawling at t = 2.5: the parrot falls off the snake's back.
+
+[press]
+at = 0.5
+button = a
+
+[release]
+at = 2.5
+button = a
+
+[shot]
+at = 3.2
+name = fell_off
+
+[end]
+at = 3.2

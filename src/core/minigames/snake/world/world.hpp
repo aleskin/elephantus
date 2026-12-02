@@ -19,7 +19,7 @@ enum class EventKind
     Landed,         // up, up is over: back on the floor (or on the pedestal)
     ObstaclePassed, // the pair is past an obstacle
     MoveDone,       // a move ended well: `obstacles` passed in it, `speed_ups` before it
-    Hit,            // `who` ran into something: the level starts over
+    Hit,            // `who` ran into something or the parrot fell off: the level starts over
     LevelFinished,
 };
 
@@ -58,6 +58,7 @@ public:
 
 private:
     void join(const InputFrame& input, double dt, std::vector<Event>& events);
+    void check_a(const InputFrame& input, double dt, std::vector<Event>& events);
     void press(const InputFrame& input, std::vector<Event>& events);
     void start_move(Pose pose, std::vector<Event>& events);
     void pose_step(double dt);

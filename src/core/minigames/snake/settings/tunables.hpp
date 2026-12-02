@@ -13,6 +13,9 @@ struct Tunables
     // Owner (2026-12-02): after A the parrot flies down onto the snake's back and the snake
     // stretches out; TODO(CEL-00092): how long that takes, seconds.
     double join_time = 0.8;
+    // Owner (2026-12-02): let go of A while crawling - the parrot falls off, like the
+    // elephant. How long A may be let go before that, seconds (the elephant's fall_grace).
+    double fall_grace = 0.3;
     // TODO(CEL-00092): "quickly, like the salto" - the longest pause between the two
     // presses of a move, seconds.
     double combo_window = 0.4;

@@ -10,9 +10,10 @@ namespace ce::core::snake
 namespace
 {
 
-constexpr std::array<Knob<Tunables>, 11> knobs = {{
+constexpr std::array<Knob<Tunables>, 12> knobs = {{
     {"snake.pair", "crawl_speed", &Tunables::crawl_speed},
     {"snake.pair", "join_time", &Tunables::join_time},
+    {"snake.pair", "fall_grace", &Tunables::fall_grace},
     {"snake.pair", "move_time", &Tunables::move_time},
     {"snake.pair", "fly_time", &Tunables::fly_time},
     {"snake.pair", "fly_height", &Tunables::fly_height},

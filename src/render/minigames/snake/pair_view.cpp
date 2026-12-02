@@ -179,6 +179,15 @@ void draw_parrot(const Pair& pair, double time)
     const float x = static_cast<float>(pair.x) - 0.1f;
     const Vector3 feet{x, static_cast<float>(span.bottom), 0.0f};
     const bool sad_face = is_sad(pair, Who::Parrot);
+    if (pair.fell_off && sad_face)
+    {
+        // Let go of A: the parrot slides off the snake's back and lies on the floor.
+        constexpr double fall_time = 0.3;
+        const float k = static_cast<float>(std::min(pair.state_time / fall_time, 1.0));
+        const Vector3 lying{x - 0.35f * k, feet.y + (0.13f - feet.y) * k, 0.4f * k};
+        draw_parrot_at(lying, 0.4f * k, 0.0f, 90.0f * k, true, pair.state_time);
+        return;
+    }
     if (sad_face)
     {
         // Sad: slumped forward, wings hanging. TODO(CEL-00092): Polina says how it grieves.

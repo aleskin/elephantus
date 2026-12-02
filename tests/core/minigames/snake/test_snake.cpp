@@ -231,20 +231,53 @@ TEST(SnakeWorld, AHeldAtTheStartDoesNotJoin)
     EXPECT_EQ(driver.world.pair().state, PairState::Apart);
 }
 
-TEST(SnakeWorld, CrawlsWhileAIsHeldAndStandsWithoutIt)
+TEST(SnakeWorld, CrawlsWhileAIsHeld)
 {
     Driver driver{empty_level()};
     driver.join();
     const double x = driver.world.pair().x;
     driver.hold_a(1.0);
     EXPECT_NEAR(driver.world.pair().x - x, driver.world.tunables().crawl_speed, 0.05);
-    const double stopped = driver.world.pair().x;
-    for (int i = 0; i < 60; ++i)
+    EXPECT_FALSE(driver.world.failed());
+}
+
+TEST(SnakeWorld, LettingGoOfAThrowsTheParrotOff)
+{
+    Driver driver{empty_level()};
+    driver.join();
+    driver.hold_a(0.5);
+    const double grace = driver.world.tunables().fall_grace;
+    for (double t = 0.0; t < grace - 2 * dt; t += dt)
     {
         driver.step(buttons(false));
     }
-    EXPECT_DOUBLE_EQ(driver.world.pair().x, stopped);
     EXPECT_FALSE(driver.world.failed());
+    driver.hold_a(0.2);
+    for (double t = 0.0; t < grace + 2 * dt; t += dt)
+    {
+        driver.step(buttons(false));
+    }
+    ASSERT_TRUE(driver.world.failed());
+    EXPECT_TRUE(driver.world.pair().fell_off);
+    EXPECT_EQ(driver.world.pair().hit, Who::Parrot);
+    EXPECT_EQ(driver.count(EventKind::Hit), 1);
+}
+
+TEST(SnakeWorld, AMoveDoesNotNeedA)
+{
+    Driver driver{empty_level()};
+    driver.join();
+    driver.step(buttons(true, true));
+    driver.step(buttons(false));
+    driver.step(buttons(false, true));
+    ASSERT_EQ(driver.world.pair().pose, Pose::FlyTogether);
+    const double x = driver.world.pair().x;
+    while (driver.world.pair().pose == Pose::FlyTogether && !driver.world.failed())
+    {
+        driver.step(buttons(false));
+    }
+    EXPECT_FALSE(driver.world.failed());
+    EXPECT_GT(driver.world.pair().x, x);
 }
 
 TEST(SnakeWorld, FirstPressChangesThePoseAndTheWindowRunsOut)
