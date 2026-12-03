@@ -41,6 +41,7 @@ add_library(elephant_core STATIC
     src/core/settings/config.cpp
     src/core/settings/user_files.cpp
     src/core/settings/model_fit.cpp
+    src/core/art/part_model.cpp
     src/core/time/fixed_step.cpp
     src/core/time/frame_stats.cpp
     src/core/script/script.cpp
@@ -132,6 +133,7 @@ if(CE_BUILD_TESTS)
         tests/core/test_combo.cpp
         tests/core/test_config.cpp
         tests/core/test_model_fit.cpp
+        tests/core/test_part_model.cpp
         tests/core/test_pad_layout.cpp
         tests/core/test_controls.cpp
         tests/core/test_controls_menu.cpp
