@@ -57,8 +57,8 @@ void draw_rising(const core::circus::Elephant& elephant)
 }
 
 // The fall (owner, 2026-12-01, CEL-00088): the elephant lies flat on its belly - legs
-// spread out on the floor, head and trunk down. TODO(CEL-00088): Polina says how sadness
-// looks (tears, ears).
+// spread out on the floor, head and trunk down. It hurts, so it cries (owner, 2026-12-02).
+// TODO(CEL-00088): Polina says how sadness looks (ears, face).
 constexpr float fallen_body_height = 0.55f;
 constexpr float fallen_leg_length = 0.45f;
 constexpr float fallen_leg_width = 0.22f;
@@ -70,7 +70,25 @@ void flat_part(Vector3 centre, Vector3 size, Color color)
     DrawCubeWires(centre, size.x, size.y, size.z, edge_color);
 }
 
-void draw_fallen(float x)
+constexpr Color eye_color{20, 20, 20, 255};
+constexpr Color tear_color{120, 190, 255, 255};
+constexpr double tear_fall_time = 0.7;
+
+// Tears roll from the eye down to the floor, one after another, and make a little puddle.
+void draw_tears(Vector3 eye, double seconds)
+{
+    for (const double delay : {0.0, tear_fall_time / 2.0})
+    {
+        const float k =
+            static_cast<float>(std::fmod(seconds + delay, tear_fall_time) / tear_fall_time);
+        const float y = eye.y - 0.06f - (eye.y - 0.06f) * k * k;
+        DrawCube(Vector3{eye.x, y, eye.z + 0.02f}, 0.07f, 0.1f, 0.05f, tear_color);
+    }
+    const float puddle = 0.1f + 0.25f * static_cast<float>(std::min(seconds, 2.0) / 2.0);
+    DrawCube(Vector3{eye.x, 0.005f, eye.z + 0.15f}, puddle, 0.01f, puddle, tear_color);
+}
+
+void draw_fallen(float x, double seconds)
 {
     const float length = static_cast<float>(core::circus::Elephant::length);
     const float half = length / 2.0f;
@@ -89,6 +107,10 @@ void draw_fallen(float x)
     block(Vector3{head_x, head_size / 2.0f, 0.0f}, head_size, head_size, fallen_color);
     flat_part(Vector3{head_x + head_size / 2.0f + fallen_trunk_length / 2.0f, 0.06f, 0.0f},
               Vector3{fallen_trunk_length, 0.12f, 0.16f}, fallen_color);
+    // A shut, sad eye on the side of the head.
+    const Vector3 eye{head_x + 0.08f, head_size * 0.65f, body_depth / 2.0f + 0.01f};
+    DrawCube(eye, 0.14f, 0.03f, 0.02f, eye_color);
+    draw_tears(eye, seconds);
 }
 
 float salto_angle(const core::circus::Elephant& elephant)
@@ -180,7 +202,7 @@ void draw_greeting(const core::circus::Elephant& elephant)
 // leans back on its hind legs.
 constexpr float walk_lean = 30.0f;
 
-void draw_with_model(const core::circus::Elephant& elephant, const GameModel& model)
+void draw_with_model(const core::circus::Elephant& elephant, const GameModel& model, double seconds)
 {
     const float x = static_cast<float>(elephant.x);
     const float y = static_cast<float>(elephant.y);
@@ -210,6 +232,7 @@ void draw_with_model(const core::circus::Elephant& elephant, const GameModel& mo
         rlRotatef(90.0f, 1.0f, 0.0f, 0.0f);
         draw_model(model, Vector3{}, Vector3{}, 0.0f, fallen_color);
         rlPopMatrix();
+        draw_tears(Vector3{x + half + 0.2f, 0.45f, body_depth / 2.0f + 0.01f}, seconds);
         break;
     case core::circus::ElephantState::Greeting:
         // TODO(CEL-00067-06): the model turns and bows; waving needs a model with legs.
@@ -222,11 +245,11 @@ void draw_with_model(const core::circus::Elephant& elephant, const GameModel& mo
 
 } // namespace
 
-void draw_elephant(const core::circus::Elephant& elephant, const GameModel* model)
+void draw_elephant(const core::circus::Elephant& elephant, const GameModel* model, double seconds)
 {
     if (model != nullptr)
     {
-        draw_with_model(elephant, *model);
+        draw_with_model(elephant, *model, seconds);
         return;
     }
     const float x = static_cast<float>(elephant.x);
@@ -248,7 +271,7 @@ void draw_elephant(const core::circus::Elephant& elephant, const GameModel* mode
         draw_salto(elephant);
         break;
     case core::circus::ElephantState::Fallen:
-        draw_fallen(x);
+        draw_fallen(x, seconds);
         break;
     case core::circus::ElephantState::Greeting:
         draw_greeting(elephant);

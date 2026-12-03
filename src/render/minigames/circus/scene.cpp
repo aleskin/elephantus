@@ -44,7 +44,7 @@ void draw_scene(const core::circus::World& world, const GameModel* elephant, dou
             draw_object(object);
         }
     }
-    draw_elephant(shown, elephant);
+    draw_elephant(shown, elephant, world.time());
     EndMode3D();
 }
 
