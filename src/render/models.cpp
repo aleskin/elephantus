@@ -18,6 +18,8 @@ namespace
 namespace fs = std::filesystem;
 
 constexpr std::array<std::string_view, 3> extensions = {".glb", ".gltf", ".obj"};
+constexpr std::chrono::seconds parts_check_interval{1};
+constexpr int round_slices = 12;
 
 std::optional<fs::path> model_file(const fs::path& dir, std::string_view name)
 {
@@ -50,7 +52,7 @@ core::ModelFit load_fit(const fs::path& path)
     }
 }
 
-std::optional<GameModel> load(const fs::path& dir, std::string_view name)
+std::optional<Model> load_mesh(const fs::path& dir, std::string_view name)
 {
     const std::optional<fs::path> path = model_file(dir, name);
     if (!path)
@@ -66,7 +68,87 @@ std::optional<GameModel> load(const fs::path& dir, std::string_view name)
         return std::nullopt;
     }
     std::cout << "circus_elephant: model " << path->string() << std::endl;
-    return GameModel{model, load_fit(dir / (std::string{name} + ".txt"))};
+    return model;
+}
+
+unsigned char times(unsigned char colour, unsigned char tint)
+{
+    return static_cast<unsigned char>(colour * tint / 255);
+}
+
+Color part_colour(const core::PartColor& colour, Color tint)
+{
+    return Color{times(colour.r, tint.r), times(colour.g, tint.g), times(colour.b, tint.b), tint.a};
+}
+
+Color darker(Color colour)
+{
+    return Color{times(colour.r, 150), times(colour.g, 150), times(colour.b, 150), colour.a};
+}
+
+// A shape filling the box from -0.5 to 0.5 on every axis.
+void draw_unit_shape(core::PartShape shape, Color colour)
+{
+    constexpr Vector3 bottom{0.0f, -0.5f, 0.0f};
+    constexpr Vector3 top{0.0f, 0.5f, 0.0f};
+    switch (shape)
+    {
+    case core::PartShape::Box:
+        DrawCube(Vector3{}, 1.0f, 1.0f, 1.0f, colour);
+        DrawCubeWires(Vector3{}, 1.0f, 1.0f, 1.0f, darker(colour));
+        break;
+    case core::PartShape::Sphere:
+        DrawSphereEx(Vector3{}, 0.5f, round_slices / 2, round_slices, colour);
+        break;
+    case core::PartShape::Cylinder:
+        DrawCylinderEx(bottom, top, 0.5f, 0.5f, round_slices, colour);
+        DrawCylinderWiresEx(bottom, top, 0.5f, 0.5f, round_slices, darker(colour));
+        break;
+    case core::PartShape::Cone:
+        DrawCylinderEx(bottom, top, 0.5f, 0.0f, round_slices, colour);
+        break;
+    }
+}
+
+void draw_part(const core::PartModel& model, int index, Color tint)
+{
+    const core::Part& part = model.parts[static_cast<std::size_t>(index)];
+    rlPushMatrix();
+    rlTranslatef(static_cast<float>(part.place.x), static_cast<float>(part.place.y),
+                 static_cast<float>(part.place.z));
+    rlRotatef(static_cast<float>(part.turn.x), 1.0f, 0.0f, 0.0f);
+    rlRotatef(static_cast<float>(part.turn.y), 0.0f, 1.0f, 0.0f);
+    rlRotatef(static_cast<float>(part.turn.z), 0.0f, 0.0f, 1.0f);
+    rlPushMatrix();
+    rlScalef(static_cast<float>(part.size.x), static_cast<float>(part.size.y),
+             static_cast<float>(part.size.z));
+    draw_unit_shape(part.shape, part_colour(part.color, tint));
+    rlPopMatrix();
+    for (std::size_t child = 0; child < model.parts.size(); ++child)
+    {
+        if (model.parts[child].parent == index)
+        {
+            draw_part(model, static_cast<int>(child), tint);
+        }
+    }
+    rlPopMatrix();
+}
+
+void draw_parts(const core::PartModel& model, const core::ModelFit& fit, Color tint)
+{
+    const auto scale = static_cast<float>(fit.scale);
+    rlPushMatrix();
+    rlTranslatef(static_cast<float>(fit.x), static_cast<float>(fit.y), static_cast<float>(fit.z));
+    rlRotatef(static_cast<float>(fit.turn), 0.0f, 1.0f, 0.0f);
+    rlScalef(scale, scale, scale);
+    for (std::size_t i = 0; i < model.parts.size(); ++i)
+    {
+        if (model.parts[i].parent < 0)
+        {
+            draw_part(model, static_cast<int>(i), tint);
+        }
+    }
+    rlPopMatrix();
 }
 
 } // namespace
@@ -78,12 +160,37 @@ Models::Models(fs::path dir)
 
 Models::~Models()
 {
-    for (auto& [name, model] : models_)
+    for (auto& [name, entry] : models_)
     {
-        if (model)
+        if (entry.model && entry.model->mesh)
         {
-            UnloadModel(model->model);
+            UnloadModel(*entry.model->mesh);
         }
+    }
+}
+
+void Models::reload_parts(Entry& entry, std::string_view name)
+{
+    entry.checked = std::chrono::steady_clock::now();
+    std::error_code code;
+    const auto written = fs::last_write_time(entry.parts_file, code);
+    if (code || (entry.seen && *entry.seen == written))
+    {
+        return;
+    }
+    entry.seen = written;
+    try
+    {
+        core::PartModel parts = core::read_part_model(core::load_kv_file(entry.parts_file));
+        entry.model = GameModel{std::nullopt, std::move(parts),
+                                load_fit(dir_ / (std::string{name} + ".txt"))};
+        std::cout << "circus_elephant: model " << entry.parts_file.string() << std::endl;
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "circus_elephant: " << entry.parts_file.string() << ": " << error.what()
+                  << (entry.model ? "; the last good model stays\n"
+                                  : "; drawing the grey blocks\n");
     }
 }
 
@@ -92,9 +199,24 @@ const GameModel* Models::find(std::string_view name)
     auto it = models_.find(name);
     if (it == models_.end())
     {
-        it = models_.emplace(std::string{name}, load(dir_, name)).first;
+        Entry entry;
+        if (std::optional<Model> mesh = load_mesh(dir_, name))
+        {
+            entry.model = GameModel{mesh, {}, load_fit(dir_ / (std::string{name} + ".txt"))};
+        }
+        else
+        {
+            entry.parts_file = dir_ / (std::string{name} + ".parts.txt");
+            reload_parts(entry, name);
+        }
+        it = models_.emplace(std::string{name}, std::move(entry)).first;
     }
-    return it->second ? &*it->second : nullptr;
+    else if (!it->second.parts_file.empty() &&
+             std::chrono::steady_clock::now() - it->second.checked >= parts_check_interval)
+    {
+        reload_parts(it->second, name);
+    }
+    return it->second.model ? &*it->second.model : nullptr;
 }
 
 void draw_model(const GameModel& model, Vector3 feet, Vector3 pivot, float roll, Color tint)
@@ -105,11 +227,18 @@ void draw_model(const GameModel& model, Vector3 feet, Vector3 pivot, float roll,
     rlTranslatef(pivot.x, pivot.y, pivot.z);
     rlRotatef(roll, 0.0f, 0.0f, 1.0f);
     rlTranslatef(feet.x - pivot.x, feet.y - pivot.y, feet.z - pivot.z);
-    DrawModelEx(
-        model.model,
-        Vector3{static_cast<float>(fit.x), static_cast<float>(fit.y), static_cast<float>(fit.z)},
-        Vector3{0.0f, 1.0f, 0.0f}, static_cast<float>(fit.turn), Vector3{scale, scale, scale},
-        tint);
+    if (model.mesh)
+    {
+        DrawModelEx(*model.mesh,
+                    Vector3{static_cast<float>(fit.x), static_cast<float>(fit.y),
+                            static_cast<float>(fit.z)},
+                    Vector3{0.0f, 1.0f, 0.0f}, static_cast<float>(fit.turn),
+                    Vector3{scale, scale, scale}, tint);
+    }
+    else
+    {
+        draw_parts(model.parts, fit, tint);
+    }
     rlPopMatrix();
 }
 

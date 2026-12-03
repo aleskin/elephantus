@@ -110,3 +110,12 @@ TEST(PartModel, MistakesNameTheLine)
     EXPECT_EQ(error_line("name = a\n"), 0);
     EXPECT_EQ(error_line("[part]\nshape = box\n"), 1);
 }
+
+TEST(PartModel, TheElephantFileReads)
+{
+    const PartModel model = read_part_model(
+        ce::core::load_kv_file(std::string{CE_ASSETS_DIR} + "/models/elephant.parts.txt"));
+    EXPECT_GE(model.find("body"), 0);
+    EXPECT_GE(model.find("head"), 0);
+    EXPECT_GE(model.find("trunk_tip"), 0);
+}

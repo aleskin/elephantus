@@ -1,9 +1,11 @@
 #pragma once
 
+#include "core/art/part_model.hpp"
 #include "core/settings/model_fit.hpp"
 
 #include <raylib.h>
 
+#include <chrono>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -13,16 +15,19 @@
 namespace ce::render
 {
 
+// A model file (.glb) or, without one, a model of simple parts (CEL-00093).
 struct GameModel
 {
-    Model model;
+    std::optional<Model> mesh;
+    core::PartModel parts;
     core::ModelFit fit;
 };
 
-// The models of assets/models/: <name>.glb (or .gltf, .obj) and its fit <name>.txt.
-// A new model = a new file, no code (CEL-00067-02). No file or a broken one - find()
-// gives nullptr and the game draws its grey blocks. Create after the window opens,
-// destroy before it closes.
+// The models of assets/models/: <name>.glb (or .gltf, .obj), else <name>.parts.txt, and the
+// fit <name>.txt for either. A new model = a new file, no code (CEL-00067-02). The parts file
+// is read again when it changes, so an edit shows in the game within a second; a broken edit
+// goes to the console and the last good model stays. No model - find() gives nullptr and the
+// game draws its grey blocks. Create after the window opens, destroy before it closes.
 class Models
 {
 public:
@@ -35,12 +40,23 @@ public:
     const GameModel* find(std::string_view name);
 
 private:
+    struct Entry
+    {
+        std::optional<GameModel> model;
+        // Empty for a .glb model: those are read once.
+        std::filesystem::path parts_file;
+        std::optional<std::filesystem::file_time_type> seen;
+        std::chrono::steady_clock::time_point checked;
+    };
+
+    void reload_parts(Entry& entry, std::string_view name);
+
     std::filesystem::path dir_;
-    std::map<std::string, std::optional<GameModel>, std::less<>> models_;
+    std::map<std::string, Entry, std::less<>> models_;
 };
 
 // The model with its feet at `feet`, turned by `roll` degrees around the axis the camera
-// looks along (a salto) about `pivot`.
+// looks along (a salto) about `pivot`. `tint` multiplies the colours.
 void draw_model(const GameModel& model, Vector3 feet, Vector3 pivot, float roll, Color tint);
 
 } // namespace ce::render

@@ -1,0 +1,249 @@
+# Слоник из простых частей (CEL-00093). Поменял файл — через секунду слоник в игре другой.
+#
+# Метры. Слоник смотрит вправо (+x), y — вверх, z — к зрителю, ноги стоят в нуле.
+# На каждую часть — [part]:
+#   name    — имя части;
+#   parent  — к какой части крепится (она должна быть выше в файле); нет — к самому слонику;
+#   shape   — box (кубик), sphere (шар), cylinder (цилиндр), cone (конус, остриём вверх);
+#   width, height, depth — размер по x, y, z;
+#   x, y, z — где центр части: от центра родителя (или от ног слоника);
+#   turn_x, turn_y, turn_z — поворот в градусах; дети поворачиваются вместе с частью;
+#   color   — цвет: красный зелёный синий, от 0 до 255.
+# Цвета и вид — пока серый прототип, потом по рисунку Полины (CEL-00067).
+
+[part]
+name = body
+width = 1.3
+height = 0.75
+depth = 0.9
+y = 0.775
+color = 165 170 182
+
+[part]
+name = leg_front_near
+parent = body
+width = 0.28
+height = 0.45
+depth = 0.28
+x = 0.45
+y = -0.55
+z = 0.28
+color = 155 160 172
+
+[part]
+name = leg_front_far
+parent = body
+width = 0.28
+height = 0.45
+depth = 0.28
+x = 0.45
+y = -0.55
+z = -0.28
+color = 155 160 172
+
+[part]
+name = leg_back_near
+parent = body
+width = 0.28
+height = 0.45
+depth = 0.28
+x = -0.45
+y = -0.55
+z = 0.28
+color = 155 160 172
+
+[part]
+name = leg_back_far
+parent = body
+width = 0.28
+height = 0.45
+depth = 0.28
+x = -0.45
+y = -0.55
+z = -0.28
+color = 155 160 172
+
+[part]
+name = toes_front_near
+parent = leg_front_near
+width = 0.3
+height = 0.07
+depth = 0.3
+y = -0.2
+color = 235 228 210
+
+[part]
+name = toes_front_far
+parent = leg_front_far
+width = 0.3
+height = 0.07
+depth = 0.3
+y = -0.2
+color = 235 228 210
+
+[part]
+name = toes_back_near
+parent = leg_back_near
+width = 0.3
+height = 0.07
+depth = 0.3
+y = -0.2
+color = 235 228 210
+
+[part]
+name = toes_back_far
+parent = leg_back_far
+width = 0.3
+height = 0.07
+depth = 0.3
+y = -0.2
+color = 235 228 210
+
+[part]
+name = head
+parent = body
+width = 0.55
+height = 0.55
+depth = 0.6
+x = 0.78
+y = 0.2
+color = 165 170 182
+
+[part]
+name = ear_near
+parent = head
+width = 0.42
+height = 0.52
+depth = 0.06
+x = -0.12
+z = 0.33
+color = 150 155 170
+
+[part]
+name = ear_far
+parent = head
+width = 0.42
+height = 0.52
+depth = 0.06
+x = -0.12
+z = -0.33
+color = 150 155 170
+
+[part]
+name = eye_near
+parent = head
+width = 0.13
+height = 0.13
+depth = 0.02
+x = 0.12
+y = 0.08
+z = 0.305
+color = 250 250 250
+
+[part]
+name = pupil_near
+parent = eye_near
+width = 0.07
+height = 0.07
+depth = 0.02
+x = 0.025
+z = 0.01
+color = 25 25 30
+
+[part]
+name = eye_far
+parent = head
+width = 0.13
+height = 0.13
+depth = 0.02
+x = 0.12
+y = 0.08
+z = -0.305
+color = 250 250 250
+
+[part]
+name = pupil_far
+parent = eye_far
+width = 0.07
+height = 0.07
+depth = 0.02
+x = 0.025
+z = -0.01
+color = 25 25 30
+
+[part]
+name = trunk_top
+parent = head
+width = 0.2
+height = 0.3
+depth = 0.22
+x = 0.33
+y = -0.1
+color = 160 165 178
+
+[part]
+name = trunk_middle
+parent = trunk_top
+width = 0.17
+height = 0.28
+depth = 0.19
+x = 0.02
+y = -0.26
+color = 160 165 178
+
+[part]
+name = trunk_tip
+parent = trunk_middle
+width = 0.14
+height = 0.2
+depth = 0.16
+x = 0.07
+y = -0.18
+turn_z = 50
+color = 160 165 178
+
+[part]
+name = tusk_near
+parent = head
+shape = cone
+width = 0.07
+height = 0.22
+depth = 0.07
+x = 0.33
+y = -0.2
+z = 0.15
+turn_z = -100
+color = 245 240 225
+
+[part]
+name = tusk_far
+parent = head
+shape = cone
+width = 0.07
+height = 0.22
+depth = 0.07
+x = 0.33
+y = -0.2
+z = -0.15
+turn_z = -100
+color = 245 240 225
+
+[part]
+name = tail
+parent = body
+width = 0.06
+height = 0.4
+depth = 0.06
+x = -0.72
+y = 0.1
+turn_z = -25
+color = 155 160 172
+
+[part]
+name = tail_tuft
+parent = tail
+width = 0.1
+height = 0.1
+depth = 0.1
+y = -0.22
+color = 90 90 100

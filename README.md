@@ -83,10 +83,15 @@ numbers. The comments in the file are in Russian, for Polina and her dad.
 
 ## Models (3D)
 
-Put `assets/models/elephant.glb` (or `.gltf`, `.obj`) — the game draws the elephant with this
-model; if there is no file or it does not load, grey blocks are drawn and the console says why. The
-model faces +x with its feet at y = 0. To fit it without code, use the file next to it,
-`assets/models/elephant.txt`:
+A model is a list of simple parts — boxes, spheres, cylinders, cones — in a text file,
+`assets/models/<name>.parts.txt` (the elephant: `assets/models/elephant.parts.txt`). Each `[part]`
+has a size, a place, a turn and a colour, and may hang on another part, so it moves with it; the
+comments at the top of the file explain the keys. Edit and save — the game redraws the model in
+about a second; a broken file is reported in the console and the last good model stays.
+
+A model file `assets/models/<name>.glb` (or `.gltf`, `.obj`) wins over the parts file. Without
+either, grey blocks are drawn. The model faces +x with its feet at y = 0. To fit any model without
+code, use the file next to it, `assets/models/<name>.txt`:
 
 ```
 scale = 1.2   # how many times bigger
@@ -94,7 +99,7 @@ turn = 90     # degrees around the vertical axis, to make it face right
 x = 0         # shift in metres; y and z the same way
 ```
 
-The model is read when the mini-game starts. Where models come from — `art/README.md`.
+Where models come from — `art/README.md`.
 
 ## Project files
 

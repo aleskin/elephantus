@@ -198,42 +198,46 @@ void draw_greeting(const core::circus::Elephant& elephant)
     rlPopMatrix();
 }
 
-// TODO(CEL-00067-06): how the model walks on two legs comes with the real model; for now it
-// leans back on its hind legs.
-constexpr float walk_lean = 30.0f;
+// TODO(CEL-00067-06, CEL-00094): how the model walks on two legs and lies when it falls
+// comes with joints; for now the whole model leans back about the back of its hind feet, and
+// when fallen it lies on its belly - legs tucked under the floor, head down.
+constexpr float walk_lean = 60.0f;
+constexpr float hind_feet_back = 0.59f; // from the middle of the body
+constexpr float fallen_sink = 0.38f;
+constexpr float fallen_tilt = -8.0f;
+constexpr Color model_fallen_tint{255, 185, 185, 255};
+// Where the eye of assets/models/elephant.parts.txt ends up in the fallen pose.
+constexpr Vector3 fallen_model_eye{1.04f, 0.54f, 0.33f};
 
 void draw_with_model(const core::circus::Elephant& elephant, const GameModel& model, double seconds)
 {
     const float x = static_cast<float>(elephant.x);
     const float y = static_cast<float>(elephant.y);
-    const float half = static_cast<float>(core::circus::Elephant::length) / 2.0f;
     const Vector3 feet{x, y, 0.0f};
+    const Vector3 hind_feet{x - hind_feet_back, y, 0.0f};
     switch (elephant.state)
     {
     case core::circus::ElephantState::Standing:
         draw_model(model, feet, feet, 0.0f, WHITE);
         break;
     case core::circus::ElephantState::Rising:
-        draw_model(model, feet, Vector3{x - half, y, 0.0f},
-                   walk_lean * static_cast<float>(elephant.rise), WHITE);
+        draw_model(model, feet, hind_feet, walk_lean * static_cast<float>(elephant.rise), WHITE);
         break;
     case core::circus::ElephantState::Walking:
-        draw_model(model, feet, Vector3{x - half, y, 0.0f}, walk_lean, WHITE);
+        draw_model(model, feet, hind_feet, walk_lean, WHITE);
         break;
     case core::circus::ElephantState::Jumping:
         draw_model(model, feet, Vector3{x, static_cast<float>(elephant.centre_y()), 0.0f},
                    salto_angle(elephant), WHITE);
         break;
     case core::circus::ElephantState::Fallen:
-        // Lies on its side (CEL-00088). TODO(CEL-00067-06): a real fallen pose comes with the
-        // model.
-        rlPushMatrix();
-        rlTranslatef(x, body_depth / 2.0f, 0.0f);
-        rlRotatef(90.0f, 1.0f, 0.0f, 0.0f);
-        draw_model(model, Vector3{}, Vector3{}, 0.0f, fallen_color);
-        rlPopMatrix();
-        draw_tears(Vector3{x + half + 0.2f, 0.45f, body_depth / 2.0f + 0.01f}, seconds);
+    {
+        const Vector3 lying{x, -fallen_sink, 0.0f};
+        draw_model(model, lying, lying, fallen_tilt, model_fallen_tint);
+        draw_tears(Vector3{x + fallen_model_eye.x, fallen_model_eye.y, fallen_model_eye.z},
+                   seconds);
         break;
+    }
     case core::circus::ElephantState::Greeting:
         // TODO(CEL-00067-06): the model turns and bows; waving needs a model with legs.
         push_greeting(elephant, greeting_pose(elephant.greeting));
