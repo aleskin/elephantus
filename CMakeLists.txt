@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
 
+# Downloads get the time of extraction (CMake 3.24+). Older CMake (3.22 on Ubuntu 22.04) does
+# this anyway and does not know the DOWNLOAD_EXTRACT_TIMESTAMP keyword.
+if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+endif()
+
 # Makefile.version is the single source of truth for the version (make bump-version).
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/Makefile.version" CE_VERSION)
 # Re-run configure when the bump rewrites the file, or the game keeps the old version.

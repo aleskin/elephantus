@@ -5,7 +5,6 @@ if(EXISTS /usr/src/googletest/CMakeLists.txt)
 else()
     include(FetchContent)
     FetchContent_Declare(googletest
-        URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.tar.gz
-        DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+        URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.tar.gz)
     FetchContent_MakeAvailable(googletest)
 endif()

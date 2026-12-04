@@ -8,10 +8,11 @@ JOBS      ?= $(shell nproc 2>/dev/null || echo 4)
 
 all: build
 
-$(BUILD_DIR)/CMakeCache.txt:
+# build/Makefile appears only after a configure that worked, so a failed one is run again.
+$(BUILD_DIR)/Makefile:
 	$(CMAKE) -S . -B $(BUILD_DIR)
 
-build: $(BUILD_DIR)/CMakeCache.txt
+build: $(BUILD_DIR)/Makefile
 	$(CMAKE) --build $(BUILD_DIR) -j $(JOBS)
 
 test: build

@@ -16,7 +16,7 @@ Version: see `Makefile.version`, history — `CHANGELOG.md`.
 
 ## Build (Ubuntu)
 
-Requirements: a C++20 compiler (g++ 13+), CMake 3.20+, git, X11/OpenGL/Wayland headers for raylib.
+Requirements: a C++20 compiler (g++ 11+), CMake 3.20+ (Ubuntu 22.04 and 24.04 both work), git, X11/OpenGL/Wayland headers for raylib.
 
 ```bash
 sudo apt install build-essential cmake git \
