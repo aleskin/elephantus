@@ -166,3 +166,11 @@ Where models come from — `art/README.md`.
 - **`SPEC.md`** — what Polina came up with: agreed rules and open questions (in Russian).
 - **`TODO.md`**, **`TODO-next-sprint.md`** — tasks (in Russian).
 - **`AGENTS.md`** — how the AI agent works on the game: rules, architecture, build (in Russian).
+
+## License
+
+Elephantus is free and open: the code, the game data and the art in this repository are under the
+[MIT license](LICENSE) — use, change and share it, keeping the copyright notice. The font is under
+the SIL Open Font License 1.1 (`assets/fonts/OFL.txt`). raylib and the libraries inside it are
+listed with their licenses in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); both files go into
+every release archive.

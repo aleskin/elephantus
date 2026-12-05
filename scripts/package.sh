@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packs a release build into dist/: the game, assets/, README.md and CHANGELOG.md.
+# Packs a release build into dist/: the game, assets/, README.md, CHANGELOG.md and the licenses.
 #
 #   scripts/package.sh BUILD_DIR PLATFORM
 #
@@ -36,7 +36,7 @@ rm -rf "${dist:?}/$name" "$dist/$name.tar.gz" "$dist/$name.zip"
 mkdir -p "$dist/$name"
 cp "$build/$exe" "$dist/$name/"
 cp -r "$root/assets" "$dist/$name/"
-cp "$root/README.md" "$root/CHANGELOG.md" "$dist/$name/"
+cp "$root/README.md" "$root/CHANGELOG.md" "$root/LICENSE" "$root/THIRD_PARTY_NOTICES.md" "$dist/$name/"
 
 cd "$dist"
 case "$platform" in
