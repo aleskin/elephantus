@@ -14,20 +14,31 @@ now).
 
 Version: see `Makefile.version`, history — `CHANGELOG.md`.
 
-## Build (Ubuntu)
+## Build (Linux)
 
-Requirements: a C++20 compiler (g++ 11+), CMake 3.20+ (Ubuntu 22.04 and 24.04 both work), git, X11/OpenGL/Wayland headers for raylib.
+Requirements: a C++20 compiler (g++ 11+), CMake 3.20+, git, make, X11/OpenGL headers for raylib.
+`make deps` (or `./scripts/install-deps.sh`) installs all of them with the system package manager;
+it asks for sudo when not run as root. `./scripts/install-deps.sh --dry-run` only prints the commands.
 
-```bash
-sudo apt install build-essential cmake git \
-    libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
-    libgl1-mesa-dev libwayland-dev libxkbcommon-dev
-```
+| Family | Releases | Package manager |
+|---|---|---|
+| Ubuntu | 22.04, 24.04, 26.04 | apt |
+| Debian | 12, 13 | apt |
+| RHEL / Rocky / AlmaLinux | 8, 9, 10 | dnf |
+| Fedora | current releases | dnf |
+| openSUSE | Leap 15.6, Leap 16.0, Tumbleweed | zypper |
+| Arch Linux | rolling | pacman |
+
+Derivatives (Linux Mint, Pop!_OS, Manjaro, …) are detected by their parent and tried with a warning.
+RHEL 8 and openSUSE Leap 15.6 ship g++ older than 11: the script installs g++ 13 next to it and
+prints the command to build with it, e.g. `CC=gcc-13 CXX=g++-13 make build` (first build only;
+after switching compilers run `make clean`).
 
 raylib 6.2 is downloaded and built automatically on the first build (internet needed).
 GoogleTest is taken from `/usr/src/googletest`; if it is missing, it is downloaded too.
 
 ```bash
+make deps     # install the packages for the build (sudo)
 make build    # build into build/
 make run      # build and run the game (LEVEL=3 starts the elephant at level 3)
 make run-dev  # debug build: in a mini-game keys 1..9 jump to that level, R restarts it

@@ -4,9 +4,13 @@ CTEST     ?= $(patsubst %cmake,%ctest,$(CMAKE))
 BUILD_DIR ?= build
 JOBS      ?= $(shell nproc 2>/dev/null || echo 4)
 
-.PHONY: all build test run run-dev shots perf clean format bump-dry bump-version
+.PHONY: all deps build test run run-dev shots perf clean format bump-dry bump-version
 
 all: build
+
+# Packages for the build (asks for sudo): Ubuntu, Debian, RHEL/Rocky/Alma, Fedora, openSUSE, Arch.
+deps:
+	./scripts/install-deps.sh
 
 # build/Makefile appears only after a configure that worked, so a failed one is run again.
 $(BUILD_DIR)/Makefile:
