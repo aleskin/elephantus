@@ -5,7 +5,7 @@
 
 ---
 
-## ⚡ Next Task ID: CEL-00102
+## ⚡ Next Task ID: CEL-00103
 
 > Единственный счётчик задач. Берём это число как номер новой задачи и сразу инкрементируем.
 > Номер никогда не используется повторно.
@@ -48,7 +48,7 @@
 - **Complexity:** 1
 - **Description:** Владелец (2026-12-05): проект открытый — нужна свободная лицензия, и надо
   честно указать чужой код, который в игре.
-- **Сделано:** `LICENSE` — MIT (Aleksandr Leskin and Polina) на код, данные игры и рисунки.
+- **Сделано:** `LICENSE` — MIT (Aleksandr Leskin and Polina Leskina) на код, данные игры и рисунки.
   `THIRD_PARTY_NOTICES.md` — raylib (zlib) и библиотеки внутри него (GLFW, miniaudio, stb, cgltf и
   др.) с лицензиями и авторами, шрифт Nunito (OFL), GoogleTest (только тесты). Оба файла кладутся в
   архив релиза (`scripts/package.sh`). README — раздел «License», AGENTS — новая зависимость
