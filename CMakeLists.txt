@@ -26,9 +26,19 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Debug)
 endif()
 
+# Windows (MinGW): the C++ runtime goes into the .exe, so it starts without extra DLLs.
+if(MINGW)
+    add_link_options(-static)
+endif()
+
 # Strict warnings for our own targets only: raylib and GoogleTest are built as is.
+# CE_WERROR=OFF keeps the warnings but does not stop the build (a newer compiler at home).
+option(CE_WERROR "Treat warnings in our code as errors" ON)
 function(ce_strict target)
-    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    if(CE_WERROR)
+        target_compile_options(${target} PRIVATE -Werror)
+    endif()
 endfunction()
 
 # Game core: rules, physics, levels. Pure C++, no raylib, no output.

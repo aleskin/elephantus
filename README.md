@@ -58,8 +58,38 @@ runs silently. Scripts and shots (`--script`, `--screens`) do not turn the sound
 Text is drawn with `assets/fonts/Nunito-ExtraBold.ttf` (SIL OFL 1.1 license, text in
 `assets/fonts/OFL.txt`); the game does not start without it.
 
-The game looks for the `assets/` folder next to itself; run it from the repository root or pass
-`--assets DIR`.
+The game looks for the `assets/` folder in the current folder, then next to its own folder
+(`build/../assets`); run it from the repository root or pass `--assets DIR`.
+
+## Build (Windows 11)
+
+The toolchain is MSYS2 with MinGW-w64 (UCRT64): g++, CMake and Ninja. Both helper scripts use
+`winget`, which comes with Windows 11.
+
+1. Install Git (in PowerShell or cmd): `winget install --id Git.Git -e`, then open a new window.
+2. Get the code: `git clone https://github.com/aleskin/elephantus.git` and `cd elephantus`.
+   For a private repository Git asks you to sign in to GitHub in the browser.
+   Updates later: `git pull`.
+3. Install the build tools (once): `scripts\windows\install-deps.cmd`. It installs Git (if
+   missing) and MSYS2 into `C:\msys64`, updates MSYS2 and installs g++, CMake and Ninja.
+   Another MSYS2 folder: `install-deps.cmd -Msys2 D:\msys64`.
+4. Build and play:
+
+```bat
+scripts\windows\build.cmd            :: build into build\
+scripts\windows\build.cmd -Run       :: build and play (-Level 3 starts the elephant at level 3)
+scripts\windows\build.cmd -Dev       :: dev build: keys 1..9 jump to that level, R restarts it
+scripts\windows\build.cmd -Test      :: build and run the core tests
+scripts\windows\build.cmd -Clean     :: delete build\ first
+```
+
+Both `.cmd` files can also be started with a double click in Explorer; the window stays open at the
+end. After the build `build\circus_elephant.exe` starts with a double click too (a console window
+opens next to the game, that is fine). The `.exe` is linked statically and needs no extra DLLs.
+
+On Windows the build does not stop on compiler warnings (`-DCE_WERROR=OFF`): MSYS2 brings a newer
+g++ than the Linux one, and it may warn about new things. Settings and records are kept in
+`%APPDATA%\elephantus`.
 
 ## Command line
 
