@@ -5,6 +5,13 @@ Format: `## [version] — YYYY-MM-DD` followed by grouped changes. Written by `m
 
 ---
 
+## [0.1.0] — 2026-12-05
+
+### Added
+- **[CEL-00100]** build: publish Linux and Windows builds on GitHub Releases from a tag
+
+---
+
 ## [0.0.2] — 2026-12-05
 
 ### Fixed
