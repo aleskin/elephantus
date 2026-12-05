@@ -43,6 +43,19 @@
 
 ### 🔧 Build & Docs
 
+### [CEL-00065] build: сборка под Windows и проверка
+- **Status:** Закрыта (сделано в CEL-00099 и CEL-00100)
+- **Complexity:** 5
+- **Description:** Владелец (2026-11-29): отдельной задачей, не сейчас. Код почти переносимый
+  (`user_files.cpp` уже знает `%APPDATA%`); мешают флаги GCC в `CMakeLists.txt`
+  (`-Wall -Wextra -Wpedantic -Werror`) — для MSVC нужны `/W4 /WX`. Варианты: сборка на Windows
+  (Visual Studio + CMake) или кросс-сборка MinGW с Linux (`make windows` → zip с exe и
+  `assets/`). Проверка — под wine и на настоящем компьютере с Windows (джойстик тоже). На машине
+  сейчас нет MinGW, у агента нет sudo — что ставить, решает владелец.
+- **Закрыта:** владельцем 2026-12-05 — сборка на Windows 11 через MSYS2/MinGW и скрипты
+  (CEL-00099), архив под Windows собирает GitHub на каждый тег (CEL-00100, v0.1.0). Проверить на
+  настоящем Windows и джойстик — при первом запуске у владельца.
+
 ### [CEL-00101] docs: лицензия MIT и список чужих библиотек
 - **Status:** ✅ Выполнена
 - **Complexity:** 1
