@@ -5,6 +5,69 @@ Format: `## [version] — YYYY-MM-DD` followed by grouped changes. Written by `m
 
 ---
 
+## [0.0.2] — 2026-12-05
+
+### Fixed
+- **[CEL-00097]** build: build with CMake 3.22 and g++ 11, rerun failed configure
+- **[CEL-00089]** ui: keep the cursor on the letter after three typed letters
+- **[CEL-00069-03]** camera: draw the elephant between logic steps, enable VSync
+- **[CEL-00069-02]** hoop: draw hoops cheaply and skip objects out of sight
+- **[CEL-00068]** player: start walking only on a fresh A press
+
+### Added
+- **[CEL-00099]** build: build on Windows 11 with MSYS2 MinGW, helper scripts
+- **[CEL-00098]** build: add make deps to install packages on popular distros
+- **[CEL-00093-02]** art: draw models made of parts, reload on edit; blocky elephant
+- **[CEL-00093-01]** art: read models made of simple parts from a text file
+- **[CEL-00096]** player: elephant cries when it falls
+- **[CEL-00095]** party: parrot falls off when A is let go while crawling
+- **[CEL-00058-02]** party: add snake and parrot view, HUD and scripted shots
+- **[CEL-00058-01]** party: add snake and parrot core with levels and tests
+- **[CEL-00091]** party: share campaign, level run and HUD parts between mini-games
+- **[CEL-00090]** input: add Up and Down game buttons
+- **[CEL-00036]** ui: add credits screen and main menu item
+- **[CEL-00088]** player: draw the fallen elephant lying flat
+- **[CEL-00087]** player: lower the elephant smoothly when A is let go while rising
+- **[CEL-00084]** party: allow only Latin letters and digits in record names
+- **[CEL-00082]** player: slow down by one speed-up after a backward salto
+- **[CEL-00079-03]** ui: show the records table and whose record it is
+- **[CEL-00079-02]** ui: write the record holder's name like an arcade machine
+- **[CEL-00079-01]** party: keep the ten best results with names
+- **[CEL-00076]** level: give each hoop a look, random from the level seed
+- **[CEL-00077]** hoop: draw a circus drum under every hoop
+- **[CEL-00074]** docs: rewrite the README in English
+- **[CEL-00073]** player: rise onto the hind legs before walking
+- **[CEL-00072]** party: give more salto points after every speed-up
+- **[CEL-00071]** player: make the backward salto a jump in place
+- **[CEL-00070]** player: greet the audience on the podium - turn, bow and wave
+- **[CEL-00069-01]** build: measure frame times with make perf
+- **[CEL-00067-02]** art: draw elephant from assets/models when present
+- **[CEL-00067-01]** art: add art folder with style guide and elephant brief
+- **[CEL-00066]** build: add dev build with level warp and --level option
+- **[CEL-00064]** party: score every salto and double it through a hoop
+- **[CEL-00063]** player: add the backward salto on B then X
+- **[CEL-00062]** party: keep the points on a fall
+- **[CEL-00057-02]** level: add level 3 where every hoop speeds the elephant up
+- **[CEL-00057-01]** level: add level 2 with ten hoops closer together
+- **[CEL-00061]** sound: play a sad tune on a fall and applause on the podium
+- **[CEL-00060]** party: restart the fallen level and carry points to the next
+- **[CEL-00054]** party: score hoops, three attempts and keep the record
+- **[CEL-00053]** level: finish the level by landing on a podium
+- **[CEL-00052]** level: put three hoops on the first level
+- **[CEL-00051]** ui: show the bound keys in the elephant hints
+- **[CEL-00050]** ui: add settings screen to rebind keys and gamepad buttons
+- **[CEL-00049]** input: add named actions and rebindable keyboard and gamepad controls
+- **[CEL-00034]** ui: add a Cyrillic font and show all game text in Russian
+- **[CEL-00048]** sound: add simple sounds made in code for menus and the circus
+- **[CEL-00047]** ui: show button hints and level messages in the circus
+- **[CEL-00032-01]** party: add title screen, main menu and mini-game list
+- **[CEL-00033]** (8) party: make mini-games modules, move circus elephant into the first one
+- **[CEL-00028]** input: gamepad support with nintendo or xbox layout from game config
+- **[CEL-00021]** ui: game config file with live reload and on-screen errors
+- **[CEL-00013]** player: walk on two legs with A, salto jump with X then B, hoop and fall rules
+
+---
+
 ## [0.0.1] — 2026-11-14
 
 ### Added
