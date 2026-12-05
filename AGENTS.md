@@ -93,7 +93,9 @@
    `Makefile.version` — единственный источник версии, руками не править. Владелец говорит
    «бамп» / «версию» → сразу `make bump-version` (без dry-run и лишних подтверждений), в отчёте —
    новая версия и раздел `CHANGELOG.md`. `TYPE=minor` / `TYPE=major` — только если владелец так и
-   сказал. Перед бампом всё закоммичено.
+   сказал. Перед бампом всё закоммичено. Бамп ставит тег `vX.Y.Z`; владелец пушит
+   `git push --follow-tags`, тег запускает `.github/workflows/release.yml` — сборка под Linux и
+   Windows, тесты, архивы на странице GitHub Releases (CEL-00100).
 5. **ДЕЛАЙ РОВНО ТО, ЧТО ПРОСИЛИ.** Маленькие законченные шаги, без «улучшений» и абстракций
    «на будущее». Перед крупным шагом — короткий план и список затрагиваемых файлов.
 6. **Не утверждай, что игра запускается, если не запускал.** После каждого шага — сообщить, что
@@ -232,7 +234,8 @@ make shots        # прогон сценариев → PNG в build/shots/ (CEL
 make perf         # время кадра по сценарию level_3, порог PERF_BUDGET=10 мс (CEL-00069)
 make format       # clang-format (Allman, 4 пробела)
 make bump-dry     # что сделает бамп, ничего не меняя
-make bump-version # версия +1 (TYPE=patch|minor|major) + CHANGELOG.md + чистка TODO.md + коммит
+make bump-version # версия +1 (TYPE=patch|minor|major) + CHANGELOG.md + чистка TODO.md + коммит + тег vX.Y.Z
+make package      # релизная сборка → dist/elephantus-<версия>-linux-x86_64.tar.gz (CEL-00100)
 make clean
 ```
 
@@ -351,7 +354,10 @@ Elephantus — **сборник мини-игр** (`SPEC.md` → «Рамка и
 
 ```
 CMakeLists.txt, Makefile, Makefile.version, .clang-format
-scripts/                   bump.py — бамп версии
+scripts/                   bump.py — бамп версии и тег; install-deps.sh — пакеты Linux (make deps);
+                           windows/ — сборка на Windows (MSYS2); package.sh, release-notes.sh — архив и
+                           текст релиза
+.github/workflows/         release.yml — тег vX.Y.Z → сборка Linux и Windows → GitHub Releases
 cmake/                     зависимости (raylib, GoogleTest)
 src/core/                  elephant_core — чистый C++20, без raylib, без вывода на экран
   text/                    один текстовый формат для настроек и уровней (kv_file)

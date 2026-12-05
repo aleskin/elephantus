@@ -117,7 +117,8 @@ Options parse_options(int argc, char** argv)
     return options;
 }
 
-// --assets DIR, otherwise ./assets, otherwise assets next to the build folder.
+// --assets DIR, otherwise ./assets, otherwise assets next to the game (release archive),
+// otherwise assets next to the build folder.
 fs::path find_assets(const Options& options)
 {
     if (options.assets)
@@ -128,7 +129,12 @@ fs::path find_assets(const Options& options)
     {
         return "assets";
     }
-    return fs::path{GetApplicationDirectory()} / ".." / "assets";
+    const fs::path exe_dir{GetApplicationDirectory()};
+    if (fs::is_directory(exe_dir / "assets"))
+    {
+        return exe_dir / "assets";
+    }
+    return exe_dir / ".." / "assets";
 }
 
 // How long "config reloaded" stays on the screen, seconds.

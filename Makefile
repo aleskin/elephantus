@@ -4,7 +4,7 @@ CTEST     ?= $(patsubst %cmake,%ctest,$(CMAKE))
 BUILD_DIR ?= build
 JOBS      ?= $(shell nproc 2>/dev/null || echo 4)
 
-.PHONY: all deps build test run run-dev shots perf clean format bump-dry bump-version
+.PHONY: all deps build test run run-dev shots perf package clean format bump-dry bump-version
 
 all: build
 
@@ -57,8 +57,16 @@ perf: build
 			--perf-budget $(PERF_BUDGET) || exit 1; \
 	done
 
+# Release archive like the one on GitHub Releases (CEL-00100): optimized build in
+# $(RELEASE_DIR)/ -> dist/elephantus-<version>-linux-x86_64.tar.gz.
+RELEASE_DIR ?= build-release
+package:
+	$(CMAKE) -S . -B $(RELEASE_DIR) -DCMAKE_BUILD_TYPE=Release
+	$(CMAKE) --build $(RELEASE_DIR) -j $(JOBS)
+	./scripts/package.sh $(RELEASE_DIR) linux-x86_64
+
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -rf $(BUILD_DIR) $(RELEASE_DIR) dist
 
 # Version bump: Makefile.version + CHANGELOG.md + TODO.md, one commit. TYPE=patch|minor|major.
 bump-dry:

@@ -45,6 +45,7 @@ make run-dev  # debug build: in a mini-game keys 1..9 jump to that level, R rest
 make test     # core tests
 make shots    # play the scripts and save shots to build/shots/<minigame>/ and menu screens to build/shots/screens/
 make perf     # smoothness check: frame time over all levels; fails if 95 % of frames take over 10 ms
+make package  # optimized build packed into dist/elephantus-<version>-linux-x86_64.tar.gz
 ```
 
 Smoothness (`make perf`): the `level_3` script plays through all levels in a hidden window, every
@@ -58,8 +59,8 @@ runs silently. Scripts and shots (`--script`, `--screens`) do not turn the sound
 Text is drawn with `assets/fonts/Nunito-ExtraBold.ttf` (SIL OFL 1.1 license, text in
 `assets/fonts/OFL.txt`); the game does not start without it.
 
-The game looks for the `assets/` folder in the current folder, then next to its own folder
-(`build/../assets`); run it from the repository root or pass `--assets DIR`.
+The game looks for the `assets/` folder in the current folder, then next to itself (release
+archive), then next to its own folder (`build/../assets`); or pass `--assets DIR`.
 
 ## Build (Windows 11)
 
@@ -90,6 +91,23 @@ opens next to the game, that is fine). The `.exe` is linked statically and needs
 On Windows the build does not stop on compiler warnings (`-DCE_WERROR=OFF`): MSYS2 brings a newer
 g++ than the Linux one, and it may warn about new things. Settings and records are kept in
 `%APPDATA%\elephantus`.
+
+## Releases
+
+Ready-to-play archives for Windows and Linux are on the GitHub **Releases** page: unpack and
+start `circus_elephant.exe` (Windows) or `./circus_elephant` (Linux), keeping `assets/` next to it.
+No compiler is needed.
+
+They are made by GitHub Actions (`.github/workflows/release.yml`):
+
+1. `make bump-version` raises the version, writes `CHANGELOG.md`, commits and tags `vX.Y.Z`.
+2. `git push --follow-tags` sends the commit and the tag.
+3. The tag starts the workflow: Linux (Ubuntu 22.04) and Windows (MSYS2) builds, the tests, then a
+   release named after the tag with both archives and the `CHANGELOG.md` section as its text.
+   The tag must match `Makefile.version`.
+
+Without a tag nothing is published. "Run workflow" on the Actions page builds the same archives
+on demand; they stay under that run's artifacts for 14 days.
 
 ## Command line
 

@@ -1,0 +1,114 @@
+# Release (CEL-00100): a pushed tag vX.Y.Z builds the game for Linux and Windows, runs the
+# tests and publishes the archives on the GitHub Releases page.
+# "Run workflow" on the Actions page builds the same archives without a release; they are
+# kept as workflow artifacts for 14 days.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    # The oldest supported Ubuntu: a binary built against its libc runs on newer systems too.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag matches Makefile.version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          want="v$(tr -d '[:space:]' < Makefile.version)"
+          if [ "$GITHUB_REF_NAME" != "$want" ]; then
+            echo "tag $GITHUB_REF_NAME, but Makefile.version says $want" >&2
+            exit 1
+          fi
+
+      - name: Packages
+        run: ./scripts/install-deps.sh
+
+      - name: Build
+        run: |
+          cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-release -j "$(nproc)"
+
+      - name: Test
+        run: ctest --test-dir build-release --output-on-failure
+
+      - name: Package
+        run: |
+          strip build-release/circus_elephant
+          ./scripts/package.sh build-release linux-x86_64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*.tar.gz
+          retention-days: 14
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      # Keep LF in the checkout: bash scripts break on CRLF.
+      - name: No CRLF conversion
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            zip
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+
+      - name: Build
+        run: |
+          cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCE_WERROR=OFF
+          cmake --build build-release
+
+      - name: Test
+        run: ctest --test-dir build-release --output-on-failure
+
+      - name: Package
+        run: |
+          strip build-release/circus_elephant.exe
+          ./scripts/package.sh build-release windows-x86_64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.zip
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          ./scripts/release-notes.sh "$version" > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "Elephantus $version" --notes-file notes.md

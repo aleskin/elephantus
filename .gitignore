@@ -4,6 +4,8 @@ inbox/
 
 # Build output
 build/
+build-release/
+dist/
 
 # Eclipse CDT: local per-machine settings
 .cproject

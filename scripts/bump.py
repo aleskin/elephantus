@@ -15,7 +15,8 @@ Steps:
   4. Stamp "✅ Выполнена" tasks in TODO.md with "(vX.Y.Z, YYYY-MM-DD)", then delete
      stamped and closed task blocks.
   5. Regenerate the board table in TODO.md.
-  6. git commit "chore: bump version to vX.Y.Z".
+  6. git commit "chore: bump version to vX.Y.Z" and tag it vX.Y.Z (annotated).
+     The owner pushes with `git push --follow-tags`; the tag starts the GitHub release.
 
 Commit classification (AGENTS.md → COMMIT CONVENTION):
   [CEL-XXXXX] BF module: description → ### Fixed
@@ -291,6 +292,8 @@ def main() -> None:
     git("add", "--", "Makefile.version", "CHANGELOG.md", "TODO.md")
     git("commit", "-q", "-m", f"chore: bump version to v{new}")
     print(f"✓ git commit → chore: bump version to v{new}")
+    git("tag", "-a", f"v{new}", "-m", f"Elephantus v{new}")
+    print(f"✓ git tag → v{new}  (publish: git push --follow-tags)")
 
 
 if __name__ == "__main__":
