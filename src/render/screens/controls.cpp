@@ -4,6 +4,7 @@
 #include <raylib.h>
 
 #include <string>
+#include <string_view>
 
 namespace ce::render
 {
@@ -31,6 +32,27 @@ constexpr int first_row_y = 185;
 constexpr int row_step = 62;
 constexpr int text_size = 34;
 constexpr int cell_height = 52;
+
+// The gamepad name cut to the width of its column.
+std::string fit(std::string text, int size)
+{
+    if (measure_text(text, size) <= cell_width)
+    {
+        return text;
+    }
+    while (!text.empty() && measure_text(text + "…", size) > cell_width)
+    {
+        while (!text.empty() && (static_cast<unsigned char>(text.back()) & 0xC0) == 0x80)
+        {
+            text.pop_back();
+        }
+        if (!text.empty())
+        {
+            text.pop_back();
+        }
+    }
+    return text + "…";
+}
 
 void draw_cell(const std::string& text, int x, int y, bool chosen)
 {
@@ -64,7 +86,8 @@ void draw_waiting(const core::ControlsMenu& menu)
 
 } // namespace
 
-void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout)
+void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout,
+                   const std::string& gamepad_name)
 {
     const int width = GetScreenWidth();
     const int height = GetScreenHeight();
@@ -74,8 +97,9 @@ void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout)
     const int header_y = first_row_y - 55;
     draw_text("Клавиатура", keyboard_x + (cell_width - measure_text("Клавиатура", 30)) / 2,
               header_y, 30, column_colour);
-    draw_text("Джойстик", gamepad_x + (cell_width - measure_text("Джойстик", 30)) / 2, header_y, 30,
-              column_colour);
+    const std::string pad_header = menu.gamepad() ? fit(gamepad_name, 30) : "Джойстик";
+    draw_text(pad_header, gamepad_x + (cell_width - measure_text(pad_header, 30)) / 2, header_y, 30,
+              menu.gamepad() ? heading_colour : column_colour);
 
     const core::Controls& controls = menu.controls();
     int y = first_row_y;
@@ -87,9 +111,24 @@ void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout)
                   chosen_row ? heading_colour : item_colour);
         draw_cell(core::key_label(controls[button].key), keyboard_x, y,
                   chosen_row && menu.column() == core::ControlsColumn::Keyboard);
-        draw_cell(core::pad_button_label(controls[button].pad, layout), gamepad_x, y,
-                  chosen_row && menu.column() == core::ControlsColumn::Gamepad);
+        if (menu.gamepad())
+        {
+            draw_cell(core::pad_button_label(controls[button].pad, layout), gamepad_x, y,
+                      chosen_row && menu.column() == core::ControlsColumn::Gamepad);
+        }
         y += row_step;
+    }
+
+    if (!menu.gamepad())
+    {
+        int line_y = first_row_y + row_step;
+        for (const std::string_view line :
+             {"не подключён", "подключи и включи —", "он появится тут"})
+        {
+            draw_text(line, gamepad_x + (cell_width - measure_text(line, 28)) / 2, line_y, 28,
+                      column_colour);
+            line_y += 44;
+        }
     }
 
     y += 10;

@@ -77,19 +77,31 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
 
         core::ControlsMenu controls{core::default_controls(core::PadLayout::Nintendo),
                                     core::PadLayout::Nintendo};
+        const std::string pad_name = "Xtrike Me GP-43";
         save(
             target,
             [&]
             {
-                render::draw_controls(controls, core::PadLayout::Nintendo);
+                render::draw_controls(controls, core::PadLayout::Nintendo, pad_name);
+                render::draw_gamepad_note("Джойстик «" + pad_name +
+                                          "» подключён — можно играть на нём");
             },
             dir / "controls.png");
+        controls.set_gamepad(false);
+        save(
+            target,
+            [&]
+            {
+                render::draw_controls(controls, core::PadLayout::Nintendo, "");
+            },
+            dir / "controls_no_gamepad.png");
+        controls.set_gamepad(true);
         controls.input(confirm);
         save(
             target,
             [&]
             {
-                render::draw_controls(controls, core::PadLayout::Nintendo);
+                render::draw_controls(controls, core::PadLayout::Nintendo, pad_name);
             },
             dir / "controls_waiting.png");
 

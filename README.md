@@ -140,6 +140,21 @@ buttons) and the gamepad layout. Edit and save — the game picks it up by itsel
 An error in the file is shown as a red line at the bottom of the screen, and the game keeps the old
 numbers. The comments in the file are in Russian, for Polina and her dad.
 
+## Gamepad
+
+The game finds a gamepad by itself, also when it is plugged in while the game runs: a note at the
+bottom of the screen gives its name, and the hints switch to its buttons. The console shows
+`circus_elephant: gamepads: ...`.
+
+- **Nothing in the list:** the system does not show the gamepad as a gamepad. Check
+  `cat /proc/bus/input/devices` — the gamepad should have a `js0` handler. Many gamepads have
+  modes (X-Input, D-Input, Android, iOS), chosen by a button combination when they are switched on;
+  an iOS or Android mode often shows up as a mouse or touch screen, not a gamepad. Use the PC
+  mode (X-Input), over USB if Bluetooth does not give one.
+- **"no button map, GUID ...":** the game sees the gamepad but does not know its buttons. Add a
+  line for it in the SDL format (`gamecontrollerdb.txt`, for example made with an SDL gamepad
+  tool) to `~/.config/elephantus/gamepads.txt` (Windows: `%APPDATA%\elephantus\gamepads.txt`).
+
 ## Models (3D)
 
 A model is a list of simple parts — boxes, spheres, cylinders, cones — in a text file,

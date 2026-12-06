@@ -24,10 +24,10 @@ enum class ControlsColumn
 };
 
 // "Settings" -> "Controls": a table of actions and their keys and gamepad buttons.
-// Up and down choose the row, left and right the column; A on a cell waits for the new
-// key or button, A on "reset" brings back the defaults. A key that another action already
-// has is swapped with it, so every action keeps a key. Escape is not given away: it leaves
-// the mini-game and cancels the waiting.
+// Up and down choose the row, left and right the column; the gamepad column only while a
+// gamepad is connected. A on a cell waits for the new key or button, A on "reset" brings back the
+// defaults. A key that another action already has is swapped with it, so every action keeps a key.
+// Escape is not given away: it leaves the mini-game and cancels the waiting.
 class ControlsMenu
 {
 public:
@@ -41,6 +41,10 @@ public:
     bool on_reset() const;
     // Waiting for the new key or gamepad button of the highlighted cell.
     bool waiting() const;
+    // A gamepad is connected: its column can be chosen. Without one the cursor stays on the
+    // keyboard column and waiting for a gamepad button stops.
+    bool gamepad() const;
+    void set_gamepad(bool connected);
 
     // Menu buttons while not waiting; "back" is for PartyFlow.
     void input(const MenuInput& input);
@@ -57,6 +61,7 @@ private:
     std::size_t row_ = 0;
     ControlsColumn column_ = ControlsColumn::Keyboard;
     bool waiting_ = false;
+    bool gamepad_ = true;
     bool changed_ = false;
 };
 

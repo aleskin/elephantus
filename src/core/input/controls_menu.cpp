@@ -45,6 +45,21 @@ bool ControlsMenu::waiting() const
     return waiting_;
 }
 
+bool ControlsMenu::gamepad() const
+{
+    return gamepad_;
+}
+
+void ControlsMenu::set_gamepad(bool connected)
+{
+    gamepad_ = connected;
+    if (!connected && column_ == ControlsColumn::Gamepad)
+    {
+        column_ = ControlsColumn::Keyboard;
+        waiting_ = false;
+    }
+}
+
 void ControlsMenu::input(const MenuInput& input)
 {
     if (waiting_)
@@ -63,7 +78,7 @@ void ControlsMenu::input(const MenuInput& input)
     {
         column_ = ControlsColumn::Keyboard;
     }
-    if (input.right)
+    if (input.right && gamepad_)
     {
         column_ = ControlsColumn::Gamepad;
     }

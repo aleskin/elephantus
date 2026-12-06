@@ -5,6 +5,7 @@
 #include "core/game_info.hpp"
 #include "core/input/controls.hpp"
 #include "core/input/controls_menu.hpp"
+#include "core/input/gamepad_watch.hpp"
 #include "core/input/input_frame.hpp"
 #include "core/party/flow.hpp"
 #include "core/party/name_entry.hpp"
@@ -33,6 +34,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace
 {
@@ -158,14 +160,16 @@ void draw_config_note(const ce::core::ConfigWatcher& config, double since_reload
     }
 }
 
-void log_gamepads(std::optional<std::string>& pads)
+// Follows the gamepads; prints them to the console when they change, unknown ones with the
+// GUID for a button map in gamepads.txt.
+void watch_gamepads(ce::core::GamepadWatch& watch, double frame, bool& logged)
 {
-    const std::string now_pads = ce::input::gamepad_names();
-    if (!pads || now_pads != *pads)
+    const std::vector<ce::core::PadInfo> before = watch.pads();
+    watch.update(ce::input::connected_gamepads(), frame);
+    if (!logged || watch.pads() != before)
     {
-        pads = now_pads;
-        std::cout << "circus_elephant: gamepads: " << (now_pads.empty() ? "none" : now_pads)
-                  << std::endl;
+        logged = true;
+        std::cout << "circus_elephant: gamepads: " << ce::input::gamepad_report() << std::endl;
     }
 }
 
@@ -407,7 +411,12 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
     double title_time = 0.0;
     double credits_time = 0.0;
     double since_reload = reloaded_note_time;
-    std::optional<std::string> pads;
+    ce::core::GamepadWatch gamepads;
+    bool gamepads_logged = false;
+    if (const fs::path dir = ce::core::user_config_dir(); !dir.empty())
+    {
+        ce::input::load_gamepad_maps(dir / "gamepads.txt");
+    }
     std::optional<ce::core::Controls> saved_controls =
         load_saved_controls(config.config().pad_layout);
     std::optional<ce::core::ControlsMenu> controls_menu;
@@ -415,7 +424,8 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
     std::optional<PendingRecord> pending_record;
     // The result just written: highlighted on the records screen.
     std::optional<std::pair<std::string, std::size_t>> fresh_record;
-    // The hints show gamepad buttons after a gamepad button, keys after a key.
+    // The hints show gamepad buttons after a gamepad button or when a gamepad comes, keys
+    // after a key.
     bool hint_gamepad = false;
     ce::core::FrameMeter frames;
     while (!WindowShouldClose() && flow.screen() != Screen::Quit)
@@ -431,7 +441,11 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             }
             since_reload = 0.0;
         }
-        log_gamepads(pads);
+        watch_gamepads(gamepads, frame, gamepads_logged);
+        if (gamepads.take_arrived())
+        {
+            hint_gamepad = true;
+        }
 
         const ce::core::Controls controls =
             saved_controls.value_or(ce::core::default_controls(config.config().pad_layout));
@@ -442,7 +456,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
         {
             hint_gamepad = true;
         }
-        else if (any_down(down) || (pads && pads->empty()))
+        else if (any_down(down) || !gamepads.connected())
         {
             hint_gamepad = false;
         }
@@ -528,6 +542,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
         }
         else if (flow.screen() == Screen::Controls && controls_menu)
         {
+            controls_menu->set_gamepad(gamepads.connected());
             if (!wait_for_binding(*controls_menu, sounds))
             {
                 const std::size_t row = controls_menu->row();
@@ -576,6 +591,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
         if (flow.screen() == Screen::Controls && !controls_menu)
         {
             controls_menu.emplace(controls, config.config().pad_layout);
+            controls_menu->set_gamepad(gamepads.connected());
         }
 
         BeginDrawing();
@@ -609,7 +625,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             break;
         }
         case Screen::Controls:
-            ce::render::draw_controls(*controls_menu, config.config().pad_layout);
+            ce::render::draw_controls(*controls_menu, config.config().pad_layout, gamepads.name());
             break;
         case Screen::Minigame:
             if (running)
@@ -626,6 +642,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             ClearBackground(BLACK);
             break;
         }
+        ce::render::draw_gamepad_note(gamepads.note());
         draw_config_note(config, since_reload);
         ce::app::draw_dev_strip(running ? &running->game() : nullptr, window_width, frames);
         EndDrawing();

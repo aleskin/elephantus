@@ -178,3 +178,27 @@ TEST(ControlsMenu, ResetBringsBackTheDefaults)
     menu.input(confirm());
     EXPECT_FALSE(menu.take_changed());
 }
+
+TEST(ControlsMenu, NoGamepadKeepsTheKeyboardColumn)
+{
+    ControlsMenu menu = fresh();
+    menu.set_gamepad(false);
+    menu.input(right());
+    EXPECT_EQ(menu.column(), ControlsColumn::Keyboard);
+    menu.set_gamepad(true);
+    menu.input(right());
+    EXPECT_EQ(menu.column(), ControlsColumn::Gamepad);
+}
+
+TEST(ControlsMenu, GamepadGoneStopsWaitingForItsButton)
+{
+    ControlsMenu menu = fresh();
+    menu.input(right());
+    menu.input(confirm());
+    EXPECT_TRUE(menu.waiting());
+    menu.set_gamepad(false);
+    EXPECT_FALSE(menu.waiting());
+    EXPECT_EQ(menu.column(), ControlsColumn::Keyboard);
+    menu.assign_pad(PadButton::R1);
+    EXPECT_EQ(menu.controls(), default_controls(PadLayout::Nintendo));
+}

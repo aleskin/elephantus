@@ -1,5 +1,6 @@
 #include "render/screens/menu.hpp"
 
+#include "render/screens/screens.hpp"
 #include "render/text.hpp"
 
 #include <raylib.h>
@@ -17,8 +18,26 @@ constexpr Color item_colour{200, 200, 215, 255};
 constexpr Color chosen_colour{20, 20, 30, 255};
 constexpr Color chosen_box{250, 204, 80, 255};
 constexpr Color hint_colour{150, 150, 170, 255};
+constexpr Color note_box{40, 46, 80, 235};
 
 } // namespace
+
+void draw_gamepad_note(const std::string& note)
+{
+    if (note.empty())
+    {
+        return;
+    }
+    const int size = 30;
+    const int padding = 24;
+    const int width = measure_text(note, size) + 2 * padding;
+    const int height = size + padding;
+    const Rectangle box{static_cast<float>((GetScreenWidth() - width) / 2),
+                        static_cast<float>(GetScreenHeight() - height - 40),
+                        static_cast<float>(width), static_cast<float>(height)};
+    DrawRectangleRounded(box, 0.4F, 8, note_box);
+    draw_text_centred(note, static_cast<int>(box.y) + padding / 2, size, heading_colour);
+}
 
 void draw_menu(const std::string& heading, const std::vector<std::string>& items,
                std::size_t cursor, const std::string& hint)

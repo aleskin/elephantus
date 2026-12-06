@@ -4,6 +4,16 @@
 
 #include <array>
 #include <cstddef>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+
+// raylib plays through GLFW on the desktop and has no call for these two.
+extern "C"
+{
+    int glfwJoystickIsGamepad(int jid);
+    const char* glfwGetJoystickGUID(int jid);
+}
 
 namespace ce::input
 {
@@ -63,22 +73,56 @@ std::optional<core::PadButton> pressed_pad_button()
     return std::nullopt;
 }
 
-std::string gamepad_names()
+std::vector<core::PadInfo> connected_gamepads()
 {
-    std::string names;
+    std::vector<core::PadInfo> pads;
+    for (int pad = 0; pad < max_gamepads; ++pad)
+    {
+        if (IsGamepadAvailable(pad))
+        {
+            pads.push_back({GetGamepadName(pad), glfwJoystickIsGamepad(pad) != 0});
+        }
+    }
+    return pads;
+}
+
+std::string gamepad_report()
+{
+    std::string report;
     for (int pad = 0; pad < max_gamepads; ++pad)
     {
         if (!IsGamepadAvailable(pad))
         {
             continue;
         }
-        if (!names.empty())
+        if (!report.empty())
         {
-            names += ", ";
+            report += ", ";
         }
-        names += std::to_string(pad) + ": " + GetGamepadName(pad);
+        report += std::to_string(pad) + ": " + GetGamepadName(pad);
+        if (glfwJoystickIsGamepad(pad) == 0)
+        {
+            const char* guid = glfwGetJoystickGUID(pad);
+            report += std::string{" (no button map, GUID "} + (guid != nullptr ? guid : "?") + ")";
+        }
     }
-    return names;
+    return report.empty() ? "none" : report;
+}
+
+void load_gamepad_maps(const std::filesystem::path& file)
+{
+    std::ifstream in{file};
+    if (!in)
+    {
+        return;
+    }
+    std::stringstream text;
+    text << in.rdbuf();
+    if (SetGamepadMappings(text.str().c_str()) == 0)
+    {
+        std::cerr << "circus_elephant: gamepads: no button map taken from " << file.string()
+                  << "\n";
+    }
 }
 
 } // namespace ce::input
