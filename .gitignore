@@ -10,3 +10,10 @@ dist/
 # Eclipse CDT: local per-machine settings
 .cproject
 .settings/language.settings.xml
+
+# Art: drawings for style only (not published) and AI drafts not chosen
+art/private/
+art/*/candidates/
+
+# Secrets: API keys (template is .env.example)
+.env

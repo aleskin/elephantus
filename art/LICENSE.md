@@ -1,0 +1,12 @@
+Copyright (c) 2026 Polina Leskina
+
+The drawings in `art/original/` and the pictures made from them in `art/*/out/` are licensed under
+the **Creative Commons Attribution 4.0 International License (CC BY 4.0)**:
+https://creativecommons.org/licenses/by/4.0/
+
+You may share and adapt them for any purpose, as long as you give credit:
+"Drawings by Polina Leskina, Elephantus (https://github.com/aleskin/elephantus)", link the license
+and say if you changed them.
+
+Everything else in the repository — code, game data, models in `assets/models/`, texts in `art/`
+— is under the MIT license (`../LICENSE`).
