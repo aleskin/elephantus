@@ -1,0 +1,332 @@
+#!/usr/bin/env python3
+"""Child's drawing + brief -> Together AI -> candidate pictures (CEL-00067-03).
+
+  art.py models                         image models in Together with prices
+  art.py gen OBJ [--model M] [--n N]    one model, N pictures
+  art.py compare OBJ [--models a,b]     the same drawing through several models + contact sheet
+  art.py sheet OBJ                      contact sheet again from what is in candidates/
+
+Inputs:  art/original/<OBJ>.jpg (or --src), art/<OBJ>/brief.md (prompt), art/style.md (rules),
+         art/models.txt (how each model takes the drawing), .env (TOGETHER_API_KEY).
+Outputs: art/<OBJ>/candidates/<model>/*.png, art/<OBJ>/candidates/index.html (+ sheet.png),
+         art/<OBJ>/prompts/<date>.txt (what was asked, kept in git).
+Only the standard library is needed; Pillow, if present, also makes sheet.png.
+"""
+
+import argparse
+import base64
+import datetime
+import html
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ART = os.path.join(ROOT, "art")
+API = "https://api.together.xyz/v1"
+
+
+def read_kv(path):
+    sections = []
+    current = None
+    with open(path, encoding="utf-8") as f:
+        for raw in f:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("[") and line.endswith("]"):
+                current = {"id": line[1:-1]}
+                sections.append(current)
+            elif current is not None and "=" in line:
+                key, value = line.split("=", 1)
+                current[key.strip()] = value.strip()
+    return sections
+
+
+def api_key():
+    key = os.environ.get("TOGETHER_API_KEY", "")
+    env = os.path.join(ROOT, ".env")
+    if not key and os.path.exists(env):
+        with open(env, encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("TOGETHER_API_KEY="):
+                    key = line.split("=", 1)[1].strip().strip('"').strip("'")
+    if not key:
+        sys.exit("art: no TOGETHER_API_KEY - copy .env.example to .env and put the key there")
+    return key
+
+
+def request(method, path, body=None, timeout=300):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(
+        API + path,
+        data=data,
+        method=method,
+        headers={
+            "Authorization": "Bearer " + api_key(),
+            "Content-Type": "application/json",
+            "User-Agent": "elephantus-art/1",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.load(resp)
+
+
+def slug(model_id):
+    return re.sub(r"[^A-Za-z0-9.-]+", "_", model_id.split("/")[-1])
+
+
+def brief_prompt(obj):
+    path = os.path.join(ART, obj, "brief.md")
+    if not os.path.exists(path):
+        sys.exit(f"art: no {os.path.relpath(path, ROOT)} - write the brief first")
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    section = re.search(r"^## Prompt.*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not section:
+        sys.exit(f"art: {os.path.relpath(path, ROOT)} has no '## Prompt' section")
+    lines = [l[1:].strip() for l in section.group(1).splitlines() if l.startswith(">")]
+    return " ".join(l for l in lines if l)
+
+
+def style_rules():
+    path = os.path.join(ART, "style.md")
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    section = re.search(r"^## Правила для ИИ-художника.*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not section:
+        return ""
+    lines = [l.strip()[1:].strip() for l in section.group(1).splitlines() if l.strip().startswith("-")]
+    return " ".join(lines)
+
+
+def data_uri(path):
+    ext = os.path.splitext(path)[1].lower().lstrip(".")
+    mime = "image/png" if ext == "png" else "image/jpeg"
+    with open(path, "rb") as f:
+        return f"data:{mime};base64," + base64.b64encode(f.read()).decode()
+
+
+def model_table():
+    return {m["id"]: m for m in read_kv(os.path.join(ART, "models.txt"))}
+
+
+def generate(model, prompt, src, out_dir, n, seed):
+    width, height = (int(v) for v in model.get("size", "1024x1024").split("x"))
+    body = {
+        "model": model["id"],
+        "prompt": prompt,
+        "width": width,
+        "height": height,
+        "n": 1,
+        "response_format": "base64",
+        "output_format": "png",
+    }
+    image = data_uri(src)
+    if model.get("input", "reference_images") == "image_url":
+        body["image_url"] = image
+    else:
+        body["reference_images"] = [image]
+    os.makedirs(out_dir, exist_ok=True)
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    files = []
+    started = time.time()
+    for i in range(n):
+        if seed is not None:
+            body["seed"] = seed + i
+        try:
+            result = request("POST", "/images/generations", body)
+        except urllib.error.HTTPError as e:
+            return files, f"HTTP {e.code}: {e.read().decode(errors='replace')[:300]}", 0.0
+        except (urllib.error.URLError, TimeoutError) as e:
+            return files, f"network: {e}", 0.0
+        for item in result.get("data", []):
+            path = os.path.join(out_dir, f"{stamp}-{i + 1}.png")
+            if "b64_json" in item:
+                with open(path, "wb") as f:
+                    f.write(base64.b64decode(item["b64_json"]))
+            elif "url" in item:
+                urllib.request.urlretrieve(item["url"], path)
+            else:
+                continue
+            files.append(path)
+    return files, None, time.time() - started
+
+
+def log_prompt(obj, src, prompt, runs):
+    folder = os.path.join(ART, obj, "prompts")
+    os.makedirs(folder, exist_ok=True)
+    now = datetime.datetime.now()
+    path = os.path.join(folder, now.strftime("%Y-%m-%d") + ".txt")
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(f"[{now.strftime('%Y-%m-%d %H:%M')}]\n")
+        f.write(f"source = {os.path.relpath(src, ROOT)}\n")
+        f.write(f"prompt = {prompt}\n")
+        for model_id, count, error in runs:
+            f.write(f"model = {model_id}: {error if error else str(count) + ' picture(s)'}\n")
+        f.write("\n")
+    return path
+
+
+def contact_sheet(obj, src, results):
+    folder = os.path.join(ART, obj, "candidates")
+    os.makedirs(folder, exist_ok=True)
+    cells = [("drawing", os.path.relpath(src, folder), os.path.relpath(src, ROOT))]
+    for model_id, files, error, seconds in results:
+        if error:
+            cells.append((model_id, None, error))
+    for name in sorted(os.listdir(folder)):
+        sub = os.path.join(folder, name)
+        if not os.path.isdir(sub):
+            continue
+        for picture in sorted(os.listdir(sub)):
+            if picture.endswith(".png"):
+                cells.append((name, os.path.join(name, picture), picture[:-4]))
+    rows = []
+    for title, image, note in cells:
+        img = f'<img src="{html.escape(image)}">' if image else ""
+        rows.append(
+            f'<figure>{img}<figcaption><b>{html.escape(title)}</b><br>'
+            f"{html.escape(note)}</figcaption></figure>"
+        )
+    page = (
+        "<!doctype html><meta charset=utf-8><title>" + html.escape(obj) + "</title>"
+        "<style>body{font-family:sans-serif;background:#eee;display:flex;flex-wrap:wrap;gap:12px}"
+        "figure{background:#fff;margin:0;padding:8px;width:360px}"
+        "img{width:360px;height:360px;object-fit:contain}figcaption{font-size:13px}</style>"
+        + "".join(rows)
+    )
+    index = os.path.join(folder, "index.html")
+    with open(index, "w", encoding="utf-8") as f:
+        f.write(page)
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        return index, None
+    pictures = [(t, os.path.join(folder, i)) for t, i, _ in cells if i]
+    size, label, cols = 360, 28, 4
+    rows_n = (len(pictures) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * size, rows_n * (size + label)), "white")
+    draw = ImageDraw.Draw(sheet)
+    for k, (title, path) in enumerate(pictures):
+        picture = Image.open(path).convert("RGB")
+        picture.thumbnail((size, size))
+        x, y = (k % cols) * size, (k // cols) * (size + label)
+        sheet.paste(picture, (x + (size - picture.width) // 2, y))
+        draw.text((x + 6, y + size + 6), title.split("/")[-1], fill="black")
+    png = os.path.join(folder, "sheet.png")
+    sheet.save(png)
+    return index, png
+
+
+def cmd_models(_args):
+    known = model_table()
+    models = request("GET", "/models")
+    models = models if isinstance(models, list) else models.get("data", [])
+    for m in sorted((m for m in models if m.get("type") == "image"), key=lambda m: m["id"]):
+        pricing = m.get("pricing", {})
+        pixel, image = pricing.get("image_pixel"), pricing.get("image")
+        if isinstance(pixel, dict):
+            price = f"${pixel.get('price_per_megapixel')}/Mpx"
+        elif isinstance(image, dict):
+            price = f"${image.get('example_price')}"
+        else:
+            price = "?"
+        mark = "*" if m["id"] in known else " "
+        print(f"{mark} {m['id']:<45} {price}")
+    print("\n* - described in art/models.txt")
+
+
+def resolve(obj, src):
+    src = src or os.path.join(ART, "original", obj + ".jpg")
+    if not os.path.exists(src):
+        sys.exit(f"art: no drawing {os.path.relpath(src, ROOT)} - pass --src")
+    prompt = brief_prompt(obj)
+    rules = style_rules()
+    return src, (prompt + " " + rules).strip()
+
+
+def run(obj, src, model_ids, n, seed):
+    src, prompt = resolve(obj, src)
+    table = model_table()
+    models = [table.get(m, {"id": m}) for m in model_ids]
+    cost = sum(float(m.get("price", 0.05)) for m in models) * n
+    print(f"art: {obj} <- {os.path.relpath(src, ROOT)}, {len(models)} model(s) x {n}, ~${cost:.2f}")
+    print(f"art: prompt: {prompt}")
+    out = os.path.join(ART, obj, "candidates")
+
+    def one(model):
+        files, error, seconds = generate(model, prompt, src, os.path.join(out, slug(model["id"])), n, seed)
+        status = error if error else f"{len(files)} picture(s), {seconds:.0f} s"
+        print(f"  {model['id']}: {status}", flush=True)
+        return model["id"], files, error, seconds
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(one, models))
+    log = log_prompt(obj, src, prompt, [(m, len(f), e) for m, f, e, _ in results])
+    index, png = contact_sheet(obj, src, results)
+    print(f"art: prompt log  {os.path.relpath(log, ROOT)}")
+    print(f"art: open        {os.path.relpath(index, ROOT)}")
+    if png:
+        print(f"art: sheet       {os.path.relpath(png, ROOT)}")
+    return 0 if any(f for _, f, _, _ in results) else 1
+
+
+def cmd_sheet(args):
+    src, _ = resolve(args.obj, args.src)
+    index, png = contact_sheet(args.obj, src, [])
+    print(f"art: open        {os.path.relpath(index, ROOT)}")
+    if png:
+        print(f"art: sheet       {os.path.relpath(png, ROOT)}")
+
+
+def cmd_gen(args):
+    model = args.model
+    if not model:
+        defaults = [m["id"] for m in read_kv(os.path.join(ART, "models.txt")) if m.get("default") == "yes"]
+        if not defaults:
+            sys.exit("art: no MODEL= and no 'default = yes' in art/models.txt")
+        model = defaults[0]
+    return run(args.obj, args.src, [model], args.n, args.seed)
+
+
+def cmd_compare(args):
+    if args.models:
+        ids = [m.strip() for m in args.models.split(",") if m.strip()]
+    else:
+        ids = [m["id"] for m in read_kv(os.path.join(ART, "models.txt")) if m.get("compare") == "yes"]
+    return run(args.obj, args.src, ids, args.n, args.seed)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("models").set_defaults(func=cmd_models)
+    p = sub.add_parser("sheet")
+    p.add_argument("obj")
+    p.add_argument("--src")
+    p.set_defaults(func=cmd_sheet)
+    for name, func in (("gen", cmd_gen), ("compare", cmd_compare)):
+        p = sub.add_parser(name)
+        p.add_argument("obj")
+        p.add_argument("--src")
+        p.add_argument("--n", type=int, default=1)
+        p.add_argument("--seed", type=int)
+        if name == "gen":
+            p.add_argument("--model")
+        else:
+            p.add_argument("--models")
+        p.set_defaults(func=func)
+    args = parser.parse_args()
+    sys.exit(args.func(args) or 0)
+
+
+if __name__ == "__main__":
+    main()

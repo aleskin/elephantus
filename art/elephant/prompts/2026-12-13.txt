@@ -1,0 +1,18 @@
+[2026-12-13 08:29]
+source = art/original/elephant.jpg
+prompt = A circus elephant character sheet based on the attached child's drawing. Keep the child's design exactly: grey elephant, red party hat with a yellow-and-blue flower on top, big ear with a red inside, one big round black eye, raised trunk with a red tip, yellow feet. Turn it into a friendly 3D toy-like character. Show side view, front view, back view and three-quarter view in one row, standing on four legs, legs and trunk clearly separated from the body. Plain light background, no text. Keep the child's design: shapes, colours, proportions and the face come from the drawing. Make it a clean, friendly 3D toy-like character, as if the drawing came to life. Imagine the parts the drawing does not show (back, other side) in the same style. Plain single-colour background, no text, no extra objects, whole body in frame. Game camera looks from the side: the side view matters most.
+model = black-forest-labs/FLUX.1-kontext-pro: 1 picture(s)
+model = black-forest-labs/FLUX.2-pro: 1 picture(s)
+model = black-forest-labs/FLUX.2-flex: 1 picture(s)
+model = google/flash-image-3.1: 1 picture(s)
+model = openai/gpt-image-1.5: HTTP 400: {"id":"d4f4442856fd4f86882b1f76b600bcbd-aws_ec1","error":{"message":"Invalid value for 'model' parameter. Model must be a string value representing a valid AIR identifier.","type":"invalid_request_error","param":null,"code":null}}
+model = ByteDance-Seed/Seedream-4.0: 1 picture(s)
+model = ByteDance/Seedream-5.0-lite: HTTP 400: {"id":"9974115b98b740d5aa3e70d6cf61c0a3-aws_ec1","error":{"message":"Invalid image pixels. Total pixels (width x height) must be between 3686400 and 10404496.","type":"invalid_request_error","param":null,"code":null}}
+model = Qwen/Qwen-Image-2.0: 1 picture(s)
+
+[2026-12-13 08:31]
+source = art/original/elephant.jpg
+prompt = A circus elephant character sheet based on the attached child's drawing. Keep the child's design exactly: grey elephant, red party hat with a yellow-and-blue flower on top, big ear with a red inside, one big round black eye, raised trunk with a red tip, yellow feet. Turn it into a friendly 3D toy-like character. Show side view, front view, back view and three-quarter view in one row, standing on four legs, legs and trunk clearly separated from the body. Plain light background, no text. Keep the child's design: shapes, colours, proportions and the face come from the drawing. Make it a clean, friendly 3D toy-like character, as if the drawing came to life. Imagine the parts the drawing does not show (back, other side) in the same style. Plain single-colour background, no text, no extra objects, whole body in frame. Game camera looks from the side: the side view matters most.
+model = openai/gpt-image-2: 1 picture(s)
+model = ByteDance/Seedream-5.0-lite: 1 picture(s)
+

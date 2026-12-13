@@ -70,8 +70,14 @@ flowchart LR
 ```
 
 1. Агент по рисункам пишет `style.md` (линии, цвета, глаза, пропорции) и `brief.md` объекта.
-2. `make art OBJ=elephant` (CEL-00067-03) отправляет рисунок и задание в Together и кладёт 3–4
-   варианта в `candidates/`. Точный промпт сохраняется в `prompts/`.
+2. `make art OBJ=elephant` (CEL-00067-03) отправляет рисунок и задание в Together и кладёт
+   варианты в `candidates/`. Точный промпт сохраняется в `prompts/`.
+   - `make art-models` — какие модели картинок есть по ключу и сколько стоят.
+   - `make art-compare OBJ=elephant` — тот же рисунок через все модели с `compare = yes` в
+     `models.txt`; итог — `candidates/index.html` и `candidates/sheet.png`, удобно показать Полине.
+   - `make art OBJ=elephant MODEL=openai/gpt-image-2 N=3` — одна модель, несколько вариантов.
+     Без `MODEL=` берётся модель с `default = yes` в `models.txt`.
+   - `models.txt` — какие модели знаем и как они берут рисунок; лежит в git.
 3. Полина выбирает, выбранный вариант переносится в `out/`, `candidates/` можно удалить.
 4. По выбранной картинке агент собирает модель из простых частей — `assets/models/<имя>.parts.txt`
    (CEL-00093), сверяет снимок из игры с рисунком и правит. Глаза и рот — наклейки на частях

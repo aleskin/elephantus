@@ -1,0 +1,72 @@
+# Модели Together AI для `make art` и `make art-compare` (CEL-00067-03).
+#
+# Одна секция — одна модель, имя секции — id модели в Together.
+#   input   — как модель получает рисунок: image_url (одна картинка) или reference_images (список);
+#   price   — примерная цена одной картинки в долларах (для оценки перед запуском);
+#   compare — yes: модель участвует в `make art-compare` по умолчанию;
+#   size    — размер картинки ШИРИНАxВЫСОТА, если модели нужен не 1024x1024;
+#   note    — что про неё известно.
+# Весь список моделей и цены: `make art-models`.
+# Модель по умолчанию для `make art` — секция с default = yes.
+
+[black-forest-labs/FLUX.1-kontext-pro]
+input = image_url
+price = 0.04
+compare = yes
+note = правка по картинке; держит рисунок близко
+
+[black-forest-labs/FLUX.1-kontext-max]
+input = image_url
+price = 0.08
+compare = no
+note = то же, что Kontext pro, качественнее и дороже
+
+[black-forest-labs/FLUX.2-pro]
+input = reference_images
+price = 0.03
+compare = yes
+
+[black-forest-labs/FLUX.2-flex]
+input = reference_images
+price = 0.03
+compare = yes
+
+[google/flash-image-3.1]
+input = reference_images
+price = 0.047
+compare = yes
+note = Nano Banana 2
+
+[google/flash-image-2.5]
+input = reference_images
+price = 0.039
+compare = no
+note = Nano Banana
+
+[openai/gpt-image-1.5]
+input = reference_images
+price = 0.034
+compare = no
+note = 2026-12-13: Together отвечает 400 «valid AIR identifier» даже без рисунка — не работает
+
+[openai/gpt-image-2]
+input = reference_images
+price = 0.053
+compare = yes
+
+[ByteDance-Seed/Seedream-4.0]
+input = reference_images
+price = 0.03
+compare = yes
+
+[ByteDance/Seedream-5.0-lite]
+input = reference_images
+price = 0.035
+compare = yes
+size = 2048x2048
+note = требует от 3.7 до 10.4 Мп
+
+[Qwen/Qwen-Image-2.0]
+input = reference_images
+price = 0.035
+compare = yes

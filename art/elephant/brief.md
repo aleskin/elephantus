@@ -20,11 +20,11 @@
 ## Prompt (English, for the AI artist)
 
 > A circus elephant character sheet based on the attached child's drawing. Keep the child's
-> design exactly: shapes, colours, proportions, face. Turn it into a friendly 3D toy-like
-> character. Show side view, front view, back view and three-quarter view, standing on four
-> legs, legs and trunk clearly separated from the body. Plain light background, no text.
-
-_(Уточняется по рисунку: цвета, костюм, что у него на голове и т.п.)_
+> design exactly: grey elephant, red party hat with a yellow-and-blue flower on top, big ear
+> with a red inside, one big round black eye, raised trunk with a red tip, yellow feet.
+> Turn it into a friendly 3D toy-like character. Show side view, front view, back view and
+> three-quarter view in one row, standing on four legs, legs and trunk clearly separated from
+> the body. Plain light background, no text.
 
 ## Готовая модель
 

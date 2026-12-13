@@ -4,7 +4,7 @@ CTEST     ?= $(patsubst %cmake,%ctest,$(CMAKE))
 BUILD_DIR ?= build
 JOBS      ?= $(shell nproc 2>/dev/null || echo 4)
 
-.PHONY: all deps build test run run-dev shots perf package clean format bump-dry bump-version
+.PHONY: all deps build test run run-dev shots perf package clean format bump-dry bump-version art art-models art-compare
 
 all: build
 
@@ -74,6 +74,19 @@ bump-dry:
 
 bump-version:
 	python3 scripts/bump.py $(or $(TYPE),patch)
+
+# Art (CEL-00067-03): drawing + brief -> Together AI -> art/$(OBJ)/candidates/. Key in .env.
+#   make art-models                         image models and prices
+#   make art OBJ=elephant [MODEL=...] [N=3]   one model (default one in art/models.txt)
+#   make art-compare OBJ=elephant [MODELS=a,b]  same drawing through several models + sheet
+art-models:
+	python3 scripts/art.py models
+
+art:
+	python3 scripts/art.py gen $(OBJ) $(if $(MODEL),--model $(MODEL)) $(if $(N),--n $(N)) $(if $(SRC),--src $(SRC))
+
+art-compare:
+	python3 scripts/art.py compare $(OBJ) $(if $(MODELS),--models $(MODELS)) $(if $(N),--n $(N)) $(if $(SRC),--src $(SRC))
 
 # Code style (.clang-format: Allman, 4 spaces). Override the binary with CLANG_FORMAT=...
 CLANG_FORMAT ?= clang-format
