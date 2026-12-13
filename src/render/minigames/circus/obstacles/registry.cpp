@@ -8,9 +8,10 @@ namespace ce::render::circus
 namespace
 {
 
-constexpr std::array<HoopLook, 2> looks = {{
+constexpr std::array<HoopLook, 3> looks = {{
     {"stand", &draw_hoop_on_stand},
     {"drum", &draw_hoop_on_drum},
+    {core::circus::Hoop::feather_look, &draw_hoop_with_feather},
 }};
 
 } // namespace

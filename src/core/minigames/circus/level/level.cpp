@@ -65,6 +65,7 @@ LevelData parse_level(const KvDocument& document)
     level.seed = static_cast<std::uint64_t>(seed);
 
     bool has_podium = false;
+    bool has_feather = false;
     for (const KvSection& section : document.sections)
     {
         if (section.name().empty() || &section == &header)
@@ -92,6 +93,15 @@ LevelData parse_level(const KvDocument& document)
             {
                 throw KvError(section.find("x")->line, "podium goes past the level end");
             }
+        }
+        const Hoop* hoop = std::get_if<Hoop>(&*object);
+        if (hoop && hoop->look == Hoop::feather_look)
+        {
+            if (has_feather)
+            {
+                throw KvError(section.find("look")->line, "only one feather per level");
+            }
+            has_feather = true;
         }
         level.objects.push_back(std::move(*object));
     }

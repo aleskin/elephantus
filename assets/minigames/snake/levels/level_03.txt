@@ -26,6 +26,8 @@ x = 31
 [obstacle]
 place = top
 x = 38
+# Polina (2026-12-13): the magic feather floats high - down, down and crawl under it.
+look = feather
 
 [obstacle]
 place = middle

@@ -110,6 +110,7 @@ set(CE_GAME_SOURCES
     src/render/screens/credits.cpp
     # Mini-game "circus".
     src/render/minigames/common/hud_parts.cpp
+    src/render/minigames/common/feather.cpp
     src/render/minigames/circus/circus_play.cpp
     src/render/minigames/circus/elephant_view.cpp
     src/render/minigames/circus/scene.cpp
@@ -121,6 +122,7 @@ set(CE_GAME_SOURCES
     src/render/minigames/circus/obstacles/hoop_parts.cpp
     src/render/minigames/circus/obstacles/stand.cpp
     src/render/minigames/circus/obstacles/drum.cpp
+    src/render/minigames/circus/obstacles/feather.cpp
     # Mini-game "snake".
     src/render/minigames/snake/snake_play.cpp
     src/render/minigames/snake/pair_view.cpp

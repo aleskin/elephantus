@@ -26,6 +26,7 @@ using ce::core::snake::EventKind;
 using ce::core::snake::Game;
 using ce::core::snake::GamePhase;
 using ce::core::snake::LevelData;
+using ce::core::snake::Look;
 using ce::core::snake::Obstacle;
 using ce::core::snake::Pair;
 using ce::core::snake::PairState;
@@ -197,6 +198,27 @@ TEST(SnakeLevel, MistakesAreErrors)
                  KvError);
 }
 
+TEST(SnakeLevel, FeatherFloatsHighOncePerLevel)
+{
+    const LevelData level = parse_level(parse_kv("[level]\nlength = 40\n"
+                                                 "[obstacle]\nplace = top\nx = 20\nlook = feather\n"
+                                                 "[obstacle]\nplace = top\nx = 30\n"));
+    EXPECT_EQ(level.obstacles[0].look, Look::Feather);
+    EXPECT_EQ(level.obstacles[1].look, Look::Plain);
+    EXPECT_TRUE(level.obstacles[0].blocks({0.7, 1.0}));
+    EXPECT_FALSE(level.obstacles[0].blocks({0.0, 0.5}));
+    EXPECT_THROW(parse_level(parse_kv("[level]\nlength = 40\n"
+                                      "[obstacle]\nplace = low\nx = 20\nlook = feather\n")),
+                 KvError);
+    EXPECT_THROW(parse_level(parse_kv("[level]\nlength = 40\n"
+                                      "[obstacle]\nplace = top\nx = 20\nlook = lion\n")),
+                 KvError);
+    EXPECT_THROW(parse_level(parse_kv("[level]\nlength = 40\n"
+                                      "[obstacle]\nplace = top\nx = 20\nlook = feather\n"
+                                      "[obstacle]\nplace = top\nx = 30\nlook = feather\n")),
+                 KvError);
+}
+
 TEST(SnakeLevel, TheLevelFilesLoad)
 {
     const Campaign campaign =
@@ -207,6 +229,16 @@ TEST(SnakeLevel, TheLevelFilesLoad)
     const LevelData third = ce::core::snake::load_level(campaign.levels[2]);
     EXPECT_EQ(third.obstacles.size(), 10U);
     EXPECT_GT(third.speed_up, 0.0);
+    for (const auto& path : campaign.levels)
+    {
+        SCOPED_TRACE(path.string());
+        int feathers = 0;
+        for (const Obstacle& obstacle : ce::core::snake::load_level(path).obstacles)
+        {
+            feathers += obstacle.look == Look::Feather ? 1 : 0;
+        }
+        EXPECT_EQ(feathers, 1);
+    }
 }
 
 TEST(SnakeWorld, AJoinsThePairAndLettingGoSplitsItAgain)

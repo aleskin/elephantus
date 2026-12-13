@@ -1,5 +1,6 @@
 #include "render/minigames/snake/scene.hpp"
 
+#include "render/minigames/common/feather.hpp"
 #include "render/minigames/snake/pair_view.hpp"
 
 #include <raylib.h>
@@ -12,6 +13,7 @@ namespace ce::render::snake
 namespace
 {
 
+using core::snake::Look;
 using core::snake::Obstacle;
 using core::snake::Place;
 
@@ -39,6 +41,8 @@ constexpr float obstacle_depth = 1.2f;
 constexpr float post_size = 0.08f;
 constexpr float margin = 8.0f;
 constexpr float marker_step = 5.0f;
+constexpr float feather_height = 0.62f;
+constexpr float feather_gap = 0.03f;
 
 Camera3D camera_at(float focus_x)
 {
@@ -102,8 +106,17 @@ void draw_obstacle(const Obstacle& obstacle)
               curtain_colour);
         return;
     case Place::Top:
-        // A curtain hanging low: duck under it.
         posts(x, ceiling);
+        if (obstacle.look == Look::Feather)
+        {
+            // The magic feather floats low (CEL-00110); above it the gate is closed.
+            const float bottom = static_cast<float>(Obstacle::top_bottom) + feather_gap;
+            draw_magic_feather(Vector3{x, bottom, 0.0f}, feather_height);
+            block(x, bottom + feather_height + feather_gap, ceiling, width, obstacle_depth,
+                  curtain_colour);
+            return;
+        }
+        // A curtain hanging low: duck under it.
         block(x, static_cast<float>(Obstacle::top_bottom), ceiling, width, obstacle_depth,
               curtain_colour);
         return;

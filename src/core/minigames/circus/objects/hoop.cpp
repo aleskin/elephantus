@@ -12,6 +12,8 @@ namespace
 // Owner (2026-11-30): obstacles differ only in how they look; more looks come later
 // (CEL-00078). A new look = a name here + a file in render/minigames/circus/obstacles/.
 constexpr std::array<std::string_view, 2> hoop_looks = {"stand", "drum"};
+// Looks that are never picked for "random": only where the level file asks for them.
+constexpr std::array<std::string_view, 1> placed_looks = {Hoop::feather_look};
 
 // SplitMix64: the same numbers on every machine, so the game and the shots repeat.
 std::uint64_t mix(std::uint64_t value)
@@ -26,7 +28,8 @@ std::uint64_t mix(std::uint64_t value)
 
 bool is_known_hoop_look(std::string_view name)
 {
-    return std::find(hoop_looks.begin(), hoop_looks.end(), name) != hoop_looks.end();
+    return std::find(hoop_looks.begin(), hoop_looks.end(), name) != hoop_looks.end() ||
+           std::find(placed_looks.begin(), placed_looks.end(), name) != placed_looks.end();
 }
 
 std::string_view pick_hoop_look(std::uint64_t seed, std::size_t index)

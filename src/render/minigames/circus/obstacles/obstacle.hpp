@@ -26,5 +26,6 @@ void draw_pole(const core::circus::Hoop& hoop);
 
 void draw_hoop_on_stand(const core::circus::Hoop& hoop);
 void draw_hoop_on_drum(const core::circus::Hoop& hoop);
+void draw_hoop_with_feather(const core::circus::Hoop& hoop);
 
 } // namespace ce::render::circus

@@ -27,6 +27,25 @@ Place parse_place(const KvSection& section)
                   "unknown place '" + place + "', use low, middle or top");
 }
 
+Look parse_look(const KvSection& section, Place place)
+{
+    const std::string look = section.text("look", "plain");
+    if (look == "plain")
+    {
+        return Look::Plain;
+    }
+    if (look != "feather")
+    {
+        throw KvError(section.find("look")->line, "unknown look '" + look + "', use feather");
+    }
+    if (place != Place::Top)
+    {
+        throw KvError(section.find("look")->line,
+                      "the feather floats high: use it with place = top");
+    }
+    return Look::Feather;
+}
+
 void check_inside(const KvSection& section, double x, double length)
 {
     if (x < 0.0 || x > length)
@@ -140,6 +159,7 @@ LevelData parse_level(const KvDocument& document)
         throw KvError(header.find("speed_up")->line, "speed_up must not be below zero");
     }
 
+    bool has_feather = false;
     for (const KvSection& section : document.sections)
     {
         if (section.name().empty() || &section == &header)
@@ -150,6 +170,15 @@ LevelData parse_level(const KvDocument& document)
         {
             Obstacle obstacle;
             obstacle.place = parse_place(section);
+            obstacle.look = parse_look(section, obstacle.place);
+            if (obstacle.look == Look::Feather)
+            {
+                if (has_feather)
+                {
+                    throw KvError(section.find("look")->line, "only one feather per level");
+                }
+                has_feather = true;
+            }
             obstacle.x = section.require_number("x");
             check_inside(section, obstacle.x, level.length);
             level.obstacles.push_back(obstacle);

@@ -20,6 +20,15 @@ enum class Place
     Top,
 };
 
+// How an obstacle looks; the rule stays the one of its place.
+enum class Look
+{
+    Plain,
+    // Polina (2026-12-13): the magic witch feather floats high - duck under it (down, down).
+    // Only for place = top, at most one per level (CEL-00110).
+    Feather,
+};
+
 // Up the height of the side view, metres.
 struct Span
 {
@@ -46,6 +55,7 @@ struct Obstacle
 
     Place place = Place::Low;
     double x = 0.0; // middle of the obstacle along the path
+    Look look = Look::Plain;
 
     double width() const;
     double left() const;
@@ -82,7 +92,8 @@ struct LevelData
 };
 
 // Level file: one [level] section (title, length, start, speed_up), one [obstacle] section
-// per obstacle (place = low | middle | top, x) and at most one [podium] (x, width, height).
+// per obstacle (place = low | middle | top, x, look = feather for one top obstacle) and at
+// most one [podium] (x, width, height).
 LevelData parse_level(const KvDocument& document);
 LevelData load_level(const std::filesystem::path& path);
 

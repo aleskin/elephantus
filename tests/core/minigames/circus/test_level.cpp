@@ -160,6 +160,38 @@ TEST(Level, HoopLookAndSeedErrors)
     EXPECT_FALSE(ce::core::circus::is_known_hoop_look("random"));
 }
 
+TEST(Level, FeatherIsPlacedByHandOncePerLevel)
+{
+    const LevelData level = level_from("[level]\nlocation = arena\nlength = 50\n"
+                                       "[hoop]\nx = 10\nlook = feather\n[hoop]\nx = 20\n");
+    EXPECT_EQ(std::get<Hoop>(level.objects[0]).look, Hoop::feather_look);
+    EXPECT_TRUE(ce::core::circus::is_known_hoop_look(Hoop::feather_look));
+    for (std::size_t i = 0; i < 64; ++i)
+    {
+        EXPECT_NE(ce::core::circus::pick_hoop_look(5, i), Hoop::feather_look);
+    }
+    EXPECT_EQ(error_line("[level]\nlocation = arena\nlength = 50\n"
+                         "[hoop]\nx = 10\nlook = feather\n[hoop]\nx = 20\nlook = feather\n"),
+              9);
+}
+
+TEST(Assets, EveryLevelHasOneFeather)
+{
+    const auto campaign = ce::core::circus::load_campaign(levels_dir / "campaign.txt");
+    for (const auto& path : campaign.levels)
+    {
+        SCOPED_TRACE(path.string());
+        const LevelData level = ce::core::circus::load_level(path);
+        int feathers = 0;
+        for (const auto& object : level.objects)
+        {
+            const Hoop* hoop = std::get_if<Hoop>(&object);
+            feathers += hoop && hoop->look == Hoop::feather_look ? 1 : 0;
+        }
+        EXPECT_EQ(feathers, 1);
+    }
+}
+
 TEST(Level, KnownLocations)
 {
     EXPECT_TRUE(ce::core::circus::is_known_location("arena"));

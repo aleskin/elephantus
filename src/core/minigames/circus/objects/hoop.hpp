@@ -26,6 +26,9 @@ struct Hoop
     std::string look{random_look};
 
     static constexpr std::string_view random_look = "random";
+    // Polina (2026-12-13): the magic witch feather floats under the ring in one place of the
+    // level - jump over it. Never picked by "random"; at most one per level (CEL-00110).
+    static constexpr std::string_view feather_look = "feather";
 
     double bottom() const;
     double top() const;
