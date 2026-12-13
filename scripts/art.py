@@ -5,8 +5,10 @@
   art.py gen OBJ [--model M] [--n N]    one model, N pictures
   art.py compare OBJ [--models a,b]     the same drawing through several models + contact sheet
   art.py sheet OBJ                      contact sheet again from what is in candidates/
+  art.py all [--only a,b] [--n N]       default model, every object that has a brief
 
-Inputs:  art/original/<OBJ>.jpg (or --src), art/<OBJ>/brief.md (prompt), art/style.md (rules),
+Inputs:  drawings from the '## Source' list of art/<OBJ>/brief.md, else art/original/<OBJ>.jpg,
+         else none (text only); --src overrides. art/<OBJ>/brief.md (prompt), art/style.md (rules),
          art/models.txt (how each model takes the drawing), .env (TOGETHER_API_KEY).
 Outputs: art/<OBJ>/candidates/<model>/*.png, art/<OBJ>/candidates/index.html (+ sheet.png),
          art/<OBJ>/prompts/<date>.txt (what was asked, kept in git).
@@ -94,6 +96,27 @@ def brief_prompt(obj):
     return " ".join(l for l in lines if l)
 
 
+def brief_sources(obj):
+    with open(os.path.join(ART, obj, "brief.md"), encoding="utf-8") as f:
+        text = f.read()
+    section = re.search(r"^## Source.*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not section:
+        return None
+    sources = []
+    for line in section.group(1).splitlines():
+        found = re.match(r"\s*-\s*`([^`]+)`", line)
+        if not found:
+            continue
+        path = os.path.join(ART, found.group(1))
+        if os.path.exists(path):
+            sources.append(path)
+        elif found.group(1).startswith("private/"):
+            print(f"art: {found.group(1)} is not on this computer - skipped")
+        else:
+            sys.exit(f"art: {obj}/brief.md lists {found.group(1)}, but there is no such file")
+    return sources
+
+
 def style_rules():
     path = os.path.join(ART, "style.md")
     if not os.path.exists(path):
@@ -118,7 +141,7 @@ def model_table():
     return {m["id"]: m for m in read_kv(os.path.join(ART, "models.txt"))}
 
 
-def generate(model, prompt, src, out_dir, n, seed):
+def generate(model, prompt, srcs, out_dir, n, seed):
     width, height = (int(v) for v in model.get("size", "1024x1024").split("x"))
     body = {
         "model": model["id"],
@@ -129,11 +152,13 @@ def generate(model, prompt, src, out_dir, n, seed):
         "response_format": "base64",
         "output_format": "png",
     }
-    image = data_uri(src)
-    if model.get("input", "reference_images") == "image_url":
-        body["image_url"] = image
-    else:
-        body["reference_images"] = [image]
+    if srcs and model.get("input", "reference_images") == "image_url":
+        body["image_url"] = data_uri(srcs[0])
+    elif srcs:
+        limit = int(model.get("refs", len(srcs)))
+        if len(srcs) > limit:
+            print(f"art: {model['id']} takes at most {limit} drawings - the rest are skipped")
+        body["reference_images"] = [data_uri(src) for src in srcs[:limit]]
     os.makedirs(out_dir, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     files = []
@@ -160,14 +185,18 @@ def generate(model, prompt, src, out_dir, n, seed):
     return files, None, time.time() - started
 
 
-def log_prompt(obj, src, prompt, runs):
+def show_sources(srcs):
+    return ", ".join(os.path.relpath(src, ROOT) for src in srcs) if srcs else "none (text only)"
+
+
+def log_prompt(obj, srcs, prompt, runs):
     folder = os.path.join(ART, obj, "prompts")
     os.makedirs(folder, exist_ok=True)
     now = datetime.datetime.now()
     path = os.path.join(folder, now.strftime("%Y-%m-%d") + ".txt")
     with open(path, "a", encoding="utf-8") as f:
         f.write(f"[{now.strftime('%Y-%m-%d %H:%M')}]\n")
-        f.write(f"source = {os.path.relpath(src, ROOT)}\n")
+        f.write(f"source = {show_sources(srcs)}\n")
         f.write(f"prompt = {prompt}\n")
         for model_id, count, error in runs:
             f.write(f"model = {model_id}: {error if error else str(count) + ' picture(s)'}\n")
@@ -175,10 +204,10 @@ def log_prompt(obj, src, prompt, runs):
     return path
 
 
-def contact_sheet(obj, src, results):
+def contact_sheet(obj, srcs, results):
     folder = os.path.join(ART, obj, "candidates")
     os.makedirs(folder, exist_ok=True)
-    cells = [("drawing", os.path.relpath(src, folder), os.path.relpath(src, ROOT))]
+    cells = [("drawing", os.path.relpath(src, folder), os.path.relpath(src, ROOT)) for src in srcs]
     for model_id, files, error, seconds in results:
         if error:
             cells.append((model_id, None, error))
@@ -245,33 +274,38 @@ def cmd_models(_args):
 
 
 def resolve(obj, src):
-    src = src or os.path.join(ART, "original", obj + ".jpg")
-    if not os.path.exists(src):
-        sys.exit(f"art: no drawing {os.path.relpath(src, ROOT)} - pass --src")
     prompt = brief_prompt(obj)
-    rules = style_rules()
-    return src, (prompt + " " + rules).strip()
+    if src:
+        if not os.path.exists(src):
+            sys.exit(f"art: no drawing {src}")
+        srcs = [src]
+    else:
+        srcs = brief_sources(obj)
+        if srcs is None:
+            default = os.path.join(ART, "original", obj + ".jpg")
+            srcs = [default] if os.path.exists(default) else []
+    return srcs, (prompt + " " + style_rules()).strip()
 
 
 def run(obj, src, model_ids, n, seed):
-    src, prompt = resolve(obj, src)
+    srcs, prompt = resolve(obj, src)
     table = model_table()
     models = [table.get(m, {"id": m}) for m in model_ids]
     cost = sum(float(m.get("price", 0.05)) for m in models) * n
-    print(f"art: {obj} <- {os.path.relpath(src, ROOT)}, {len(models)} model(s) x {n}, ~${cost:.2f}")
+    print(f"art: {obj} <- {show_sources(srcs)}, {len(models)} model(s) x {n}, ~${cost:.2f}")
     print(f"art: prompt: {prompt}")
     out = os.path.join(ART, obj, "candidates")
 
     def one(model):
-        files, error, seconds = generate(model, prompt, src, os.path.join(out, slug(model["id"])), n, seed)
+        files, error, seconds = generate(model, prompt, srcs, os.path.join(out, slug(model["id"])), n, seed)
         status = error if error else f"{len(files)} picture(s), {seconds:.0f} s"
-        print(f"  {model['id']}: {status}", flush=True)
+        print(f"  {obj} / {model['id']}: {status}", flush=True)
         return model["id"], files, error, seconds
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(one, models))
-    log = log_prompt(obj, src, prompt, [(m, len(f), e) for m, f, e, _ in results])
-    index, png = contact_sheet(obj, src, results)
+    log = log_prompt(obj, srcs, prompt, [(m, len(f), e) for m, f, e, _ in results])
+    index, png = contact_sheet(obj, srcs, results)
     print(f"art: prompt log  {os.path.relpath(log, ROOT)}")
     print(f"art: open        {os.path.relpath(index, ROOT)}")
     if png:
@@ -280,21 +314,40 @@ def run(obj, src, model_ids, n, seed):
 
 
 def cmd_sheet(args):
-    src, _ = resolve(args.obj, args.src)
-    index, png = contact_sheet(args.obj, src, [])
+    srcs, _ = resolve(args.obj, args.src)
+    index, png = contact_sheet(args.obj, srcs, [])
     print(f"art: open        {os.path.relpath(index, ROOT)}")
     if png:
         print(f"art: sheet       {os.path.relpath(png, ROOT)}")
 
 
+def default_model():
+    defaults = [m["id"] for m in read_kv(os.path.join(ART, "models.txt")) if m.get("default") == "yes"]
+    if not defaults:
+        sys.exit("art: no MODEL= and no 'default = yes' in art/models.txt")
+    return defaults[0]
+
+
 def cmd_gen(args):
-    model = args.model
-    if not model:
-        defaults = [m["id"] for m in read_kv(os.path.join(ART, "models.txt")) if m.get("default") == "yes"]
-        if not defaults:
-            sys.exit("art: no MODEL= and no 'default = yes' in art/models.txt")
-        model = defaults[0]
-    return run(args.obj, args.src, [model], args.n, args.seed)
+    return run(args.obj, args.src, [args.model or default_model()], args.n, args.seed)
+
+
+def cmd_all(args):
+    objs = sorted(d for d in os.listdir(ART) if os.path.exists(os.path.join(ART, d, "brief.md")))
+    if args.only:
+        wanted = [o.strip() for o in args.only.split(",") if o.strip()]
+        missing = [o for o in wanted if o not in objs]
+        if missing:
+            sys.exit(f"art: no brief for {', '.join(missing)}")
+        objs = wanted
+    model = args.model or default_model()
+    print(f"art: {len(objs)} object(s) through {model}: {', '.join(objs)}")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        codes = list(pool.map(lambda o: run(o, None, [model], args.n, args.seed), objs))
+    failed = [o for o, code in zip(objs, codes) if code]
+    if failed:
+        print(f"art: no pictures for {', '.join(failed)}")
+    return 1 if failed else 0
 
 
 def cmd_compare(args):
@@ -313,16 +366,19 @@ def main():
     p.add_argument("obj")
     p.add_argument("--src")
     p.set_defaults(func=cmd_sheet)
-    for name, func in (("gen", cmd_gen), ("compare", cmd_compare)):
+    for name, func in (("gen", cmd_gen), ("compare", cmd_compare), ("all", cmd_all)):
         p = sub.add_parser(name)
-        p.add_argument("obj")
-        p.add_argument("--src")
+        if name == "all":
+            p.add_argument("--only")
+        else:
+            p.add_argument("obj")
+            p.add_argument("--src")
         p.add_argument("--n", type=int, default=1)
         p.add_argument("--seed", type=int)
-        if name == "gen":
-            p.add_argument("--model")
-        else:
+        if name == "compare":
             p.add_argument("--models")
+        else:
+            p.add_argument("--model")
         p.set_defaults(func=func)
     args = parser.parse_args()
     sys.exit(args.func(args) or 0)
