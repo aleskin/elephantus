@@ -1,0 +1,27 @@
+#pragma once
+
+#include "render/sprites.hpp"
+
+namespace ce::render
+{
+
+// Where and how big the hall is drawn: the elephant's arena is 1, the small snake and parrot
+// get a smaller hall closer to the camera.
+struct HallView
+{
+    float scale = 1.0f;
+    // The path runs along z = 0; the hall goes from `from_x` to `to_x`.
+    float from_x = 0.0f;
+    float to_x = 0.0f;
+    // Only what is near the camera is drawn.
+    float focus_x = 0.0f;
+    double time = 0.0;
+};
+
+// The circus around a mini-game (CEL-00113, SPEC «Мир и графика», palette art/style.md): sand
+// floor, red barrier with yellow stars, wooden stands full of spectators, the red-and-white
+// tent wall with flags. Spectators are the pictures of `audience`; seats are the same every
+// run. Drawn first, inside BeginMode3D.
+void draw_circus_hall(SpriteSet& audience, const HallView& view);
+
+} // namespace ce::render

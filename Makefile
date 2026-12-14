@@ -4,7 +4,7 @@ CTEST     ?= $(patsubst %cmake,%ctest,$(CMAKE))
 BUILD_DIR ?= build
 JOBS      ?= $(shell nproc 2>/dev/null || echo 4)
 
-.PHONY: all deps build test run run-dev shots perf package clean format bump-dry bump-version art art-models art-compare art-all
+.PHONY: all deps build test run run-dev shots perf package clean format bump-dry bump-version art art-models art-compare art-all art-pick art-cut
 
 all: build
 
@@ -91,6 +91,12 @@ art-compare:
 
 art-all:
 	python3 scripts/art.py all $(if $(ONLY),--only $(ONLY)) $(if $(MODEL),--model $(MODEL)) $(if $(N),--n $(N))
+
+art-pick:
+	python3 scripts/art.py pick $(OBJ) $(FILE)
+
+art-cut:
+	python3 scripts/art.py cut $(OBJ) $(if $(SRC),--src $(SRC))
 
 # Code style (.clang-format: Allman, 4 spaces). Override the binary with CLANG_FORMAT=...
 CLANG_FORMAT ?= clang-format

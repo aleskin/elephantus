@@ -44,6 +44,7 @@ public:
               core::MinigameSetup setup)
         : game_(core::snake::load_campaign(core::snake::campaign_path(assets)),
                 core::snake::load_level, config, setup)
+        , audience_(assets / "sprites" / "audience")
         , record_(setup.record)
         , record_holder_(setup.record_holder)
     {
@@ -56,7 +57,7 @@ public:
 
     void draw(const core::ButtonLabels& labels, double alpha) const override
     {
-        draw_scene(game_.game().world(), alpha);
+        draw_scene(game_.game().world(), audience_, alpha);
         const bool beaten = game_.game().score() > record_;
         draw_hud(game_.game(), labels, beaten ? std::string_view{} : record_holder_);
     }
@@ -76,6 +77,8 @@ public:
 
 private:
     core::snake::SnakeMinigame game_;
+    // Loaded on the first frame: a script starts the game before the window opens.
+    mutable SpriteSet audience_;
     int record_;
     std::string record_holder_;
 };

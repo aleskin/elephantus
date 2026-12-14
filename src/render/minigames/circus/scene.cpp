@@ -17,13 +17,15 @@ namespace
 
 // The camera looks a little ahead of the elephant, so the next hoop comes into view early.
 constexpr float look_ahead = 6.0f;
-constexpr Color background{40, 40, 48, 255};
+// Above the tent wall: the dark top of the tent.
+constexpr Color background{70, 24, 30, 255};
 // Objects farther than this from the middle of the screen are out of sight and not drawn.
 constexpr double visible_half_width = 16.0;
 
 } // namespace
 
-void draw_scene(const core::circus::World& world, const GameModel* elephant, double alpha)
+void draw_scene(const core::circus::World& world, const GameModel* elephant, SpriteSet& audience,
+                double alpha)
 {
     const core::circus::LevelData& level = world.level();
     const core::circus::Elephant shown =
@@ -35,7 +37,7 @@ void draw_scene(const core::circus::World& world, const GameModel* elephant, dou
     BeginMode3D(camera);
     if (const LocationView* location = find_location(level.location))
     {
-        location->draw(level);
+        location->draw(level, PlaceContext{audience, static_cast<float>(focus_x), world.time()});
     }
     for (const core::circus::LevelObject& object : level.objects)
     {

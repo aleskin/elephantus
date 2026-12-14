@@ -16,8 +16,8 @@ constexpr int ring_segments = 48;
 constexpr int tube_sides = 6;
 constexpr float ring_thickness = 0.06f;
 constexpr float pole_radius = 0.04f;
-constexpr Color hoop_color{200, 200, 200, 255};
-constexpr Color pole_color{120, 120, 120, 255};
+constexpr Color hoop_color{226, 50, 43, 255};
+constexpr Color pole_color{251, 248, 240, 255};
 
 // A point of the tube: angle a around the ring, angle b around the tube.
 Vector3 ring_point(float x, float cy, float r, float a, float b)

@@ -71,6 +71,7 @@ public:
         : game_(core::circus::load_campaign(core::circus::campaign_path(assets)),
                 load_drawable_level, config, setup)
         , models_(assets / "models")
+        , audience_(assets / "sprites" / "audience")
         , record_(setup.record)
         , record_holder_(setup.record_holder)
     {
@@ -83,7 +84,7 @@ public:
 
     void draw(const core::ButtonLabels& labels, double alpha) const override
     {
-        draw_scene(game_.game().world(), models_.find("elephant"), alpha);
+        draw_scene(game_.game().world(), models_.find("elephant"), audience_, alpha);
         const bool beaten = game_.game().score() > record_;
         draw_hud(game_.game(), labels, beaten ? std::string_view{} : record_holder_);
     }
@@ -105,6 +106,7 @@ private:
     core::circus::CircusMinigame game_;
     // Loaded on the first frame: a script starts the game before the window opens.
     mutable Models models_;
+    mutable SpriteSet audience_;
     int record_;
     std::string record_holder_;
 };

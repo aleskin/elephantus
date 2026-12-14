@@ -22,16 +22,18 @@
 
 ## Что нужно от ИИ-художника
 
-1. Ряд семей, вид спереди по пояс — из такой картинки нарезаются картонки.
-2. Каждый персонаж отдельно, не перекрывают друг друга.
+1. Лист-сетка 4×5: каждый зритель отдельно, по пояс, вокруг пустое место — `make art-cut`
+   нарезает их на картонки (первый прогон «рядом в ряд» слипся в одну картинку).
+2. Никто не касается и не перекрывает соседа.
 3. Ровный однотонный фон.
 
 ## Prompt (English, for the AI artist)
 
-> A row of happy circus spectators seen from the front, waist-up, sitting side by side, in the style
-> of the attached child's drawings: round faces, big shiny eyes, rosy cheeks, simple hair. Several
-> families, each clearly together: a red-haired freckled family, a blond family, a dark-haired
-> family, an Asian family, a Black family; children with a dad, children with grandma and grandpa,
-> brothers and sisters. Among them a few of the child's characters from the drawings: the girl with
-> the squirrel, the little witch girl with her black cat and a rabbit. Everyone smiling or
-> clapping, nobody overlapping, plain light background, no text.
+> A sprite sheet of happy circus spectators for a game: 20 separate figures in a neat grid of 4 rows
+> and 5 columns, each figure seen from the front, waist-up, with a wide empty gap around it, nobody
+> touching or overlapping, in the style of the attached child's drawings: round faces, big shiny
+> eyes, rosy cheeks, simple hair. Families: a red-haired freckled family, a blond family, a
+> dark-haired family, an Asian family, a Black family; dads, mums, grandmas, grandpas, brothers and
+> sisters. Among them a few of the child's characters from the drawings: the girl with the squirrel,
+> the little witch girl with her black cat and a rabbit. Everyone smiling or clapping. Plain flat
+> white background, no shadows on the floor, no text.

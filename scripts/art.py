@@ -6,6 +6,8 @@
   art.py compare OBJ [--models a,b]     the same drawing through several models + contact sheet
   art.py sheet OBJ                      contact sheet again from what is in candidates/
   art.py all [--only a,b] [--n N]       default model, every object that has a brief
+  art.py pick OBJ FILE                  the chosen candidate -> art/<OBJ>/out/<OBJ>.jpg (in git)
+  art.py cut OBJ [--src F]              figures on a plain background -> assets/sprites/<OBJ>/NN.png
 
 Inputs:  drawings from the '## Source' list of art/<OBJ>/brief.md, else art/original/<OBJ>.jpg,
          else none (text only); --src overrides. art/<OBJ>/brief.md (prompt), art/style.md (rules),
@@ -26,6 +28,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -358,10 +361,152 @@ def cmd_compare(args):
     return run(args.obj, args.src, ids, args.n, args.seed)
 
 
+def need_pillow():
+    try:
+        from PIL import Image  # noqa: F401
+    except ImportError:
+        sys.exit("art: this needs Pillow - pip install pillow (or apt install python3-pil)")
+
+
+def out_picture(obj):
+    out = os.path.join(ART, obj, "out")
+    files = sorted(f for f in os.listdir(out) if f.lower().endswith((".png", ".jpg"))) if os.path.isdir(out) else []
+    if not files:
+        sys.exit(f"art: nothing in art/{obj}/out/ - pick a picture first: make art-pick OBJ={obj} FILE=...")
+    return os.path.join(out, files[0])
+
+
+def cmd_pick(args):
+    need_pillow()
+    from PIL import Image
+
+    if not os.path.exists(args.file):
+        sys.exit(f"art: no {args.file}")
+    out = os.path.join(ART, args.obj, "out")
+    os.makedirs(out, exist_ok=True)
+    for old in os.listdir(out):
+        if old.lower().endswith((".png", ".jpg")):
+            os.remove(os.path.join(out, old))
+    picture = Image.open(args.file).convert("RGB")
+    picture.thumbnail((1536, 1536))
+    path = os.path.join(out, f"{args.obj}.jpg")
+    picture.save(path, quality=90)
+    print(f"art: picked      {os.path.relpath(path, ROOT)} (from {os.path.relpath(args.file, ROOT)})")
+
+
+def background_mask(picture, tolerance):
+    width, height = picture.size
+    pixels = picture.load()
+    border = [pixels[x, y] for x in range(0, width, 4) for y in (0, height - 1)]
+    border += [pixels[x, y] for y in range(0, height, 4) for x in (0, width - 1)]
+    back = tuple(sorted(c[i] for c in border)[len(border) // 2] for i in range(3))
+    limit = tolerance * tolerance
+
+    def is_back(c):
+        return sum((c[i] - back[i]) ** 2 for i in range(3)) <= limit
+
+    mask = bytearray(width * height)
+    queue = deque()
+    for x in range(width):
+        for y in (0, height - 1):
+            queue.append((x, y))
+    for y in range(height):
+        for x in (0, width - 1):
+            queue.append((x, y))
+    while queue:
+        x, y = queue.popleft()
+        i = y * width + x
+        if mask[i] or not is_back(pixels[x, y]):
+            continue
+        mask[i] = 1
+        if x > 0:
+            queue.append((x - 1, y))
+        if x < width - 1:
+            queue.append((x + 1, y))
+        if y > 0:
+            queue.append((x, y - 1))
+        if y < height - 1:
+            queue.append((x, y + 1))
+    return mask
+
+
+def figures(mask, width, height, min_area):
+    label = bytearray(width * height)
+    boxes = []
+    for start in range(width * height):
+        if mask[start] or label[start]:
+            continue
+        label[start] = 1
+        queue = deque([start])
+        area, x0, y0, x1, y1 = 0, width, height, 0, 0
+        while queue:
+            i = queue.popleft()
+            x, y = i % width, i // width
+            area += 1
+            x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x), max(y1, y)
+            for j in (i - 1 if x > 0 else -1, i + 1 if x < width - 1 else -1,
+                      i - width if y > 0 else -1, i + width if y < height - 1 else -1):
+                if j >= 0 and not mask[j] and not label[j]:
+                    label[j] = 1
+                    queue.append(j)
+        if area >= min_area:
+            boxes.append((x0, y0, x1 + 1, y1 + 1))
+    rows = []
+    for box in sorted(boxes, key=lambda b: (b[1] + b[3]) / 2):
+        middle = (box[1] + box[3]) / 2
+        if rows and abs(middle - rows[-1][0]) < (box[3] - box[1]) / 2:
+            rows[-1][1].append(box)
+        else:
+            rows.append([middle, [box]])
+    return [box for _, row in rows for box in sorted(row)]
+
+
+def cmd_cut(args):
+    need_pillow()
+    from PIL import Image, ImageFilter
+
+    src = args.src or out_picture(args.obj)
+    picture = Image.open(src).convert("RGB")
+    picture.thumbnail((1024, 1024))
+    width, height = picture.size
+    mask = background_mask(picture, args.tolerance)
+    boxes = figures(mask, width, height, int(width * height * args.min_area))
+    if not boxes:
+        sys.exit(f"art: no figures found in {os.path.relpath(src, ROOT)}")
+    alpha = Image.frombytes("L", (width, height), bytes(0 if m else 255 for m in mask))
+    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    cut = picture.convert("RGBA")
+    cut.putalpha(alpha)
+    out = os.path.join(ROOT, "assets", "sprites", args.obj)
+    os.makedirs(out, exist_ok=True)
+    for old in os.listdir(out):
+        if old.endswith(".png"):
+            os.remove(os.path.join(out, old))
+    for number, box in enumerate(boxes, 1):
+        figure = cut.crop(box)
+        scale = args.height / figure.height
+        if scale < 1:
+            figure = figure.resize((max(1, round(figure.width * scale)), args.height), Image.LANCZOS)
+        figure.save(os.path.join(out, f"{number:02d}.png"), optimize=True)
+    print(f"art: cut         {len(boxes)} figure(s) from {os.path.relpath(src, ROOT)} "
+          f"-> {os.path.relpath(out, ROOT)}/")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("models").set_defaults(func=cmd_models)
+    p = sub.add_parser("pick")
+    p.add_argument("obj")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_pick)
+    p = sub.add_parser("cut")
+    p.add_argument("obj")
+    p.add_argument("--src")
+    p.add_argument("--height", type=int, default=160)
+    p.add_argument("--tolerance", type=int, default=28)
+    p.add_argument("--min-area", type=float, default=0.004)
+    p.set_defaults(func=cmd_cut)
     p = sub.add_parser("sheet")
     p.add_argument("obj")
     p.add_argument("--src")

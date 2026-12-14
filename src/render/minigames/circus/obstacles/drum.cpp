@@ -16,8 +16,8 @@ constexpr float drum_radius = 0.4f;
 constexpr float drum_height = 0.55f;
 constexpr float drum_rim = 0.06f;
 constexpr int drum_slices = 16;
-constexpr Color drum_color{70, 110, 210, 255};
-constexpr Color drum_rim_color{250, 204, 80, 255};
+constexpr Color drum_color{63, 167, 214, 255};
+constexpr Color drum_rim_color{244, 210, 60, 255};
 
 } // namespace
 

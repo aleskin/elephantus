@@ -1,5 +1,6 @@
 #include "render/minigames/snake/scene.hpp"
 
+#include "render/minigames/common/circus_hall.hpp"
 #include "render/minigames/common/feather.hpp"
 #include "render/minigames/snake/pair_view.hpp"
 
@@ -25,21 +26,23 @@ constexpr float field_of_view = 45.0f;
 constexpr float look_ahead = 3.0f;
 constexpr double visible_half_width = 10.0;
 
-constexpr Color background{40, 48, 40, 255};
-constexpr Color floor_colour{150, 140, 110, 255};
-constexpr Color back_colour{110, 105, 85, 255};
-constexpr Color edge_colour{40, 40, 40, 255};
+// Above the tent wall: the dark top of the tent.
+constexpr Color background{70, 24, 30, 255};
+// The pair is small: so is its circus hall (CEL-00113).
+constexpr float hall_scale = 0.55f;
+constexpr Color marker_colour{214, 160, 92, 255};
+// Polina's palette (art/style.md); the black edge is her felt-tip contour.
+constexpr Color edge_colour{30, 30, 30, 255};
 // TODO(CEL-00092): how the obstacles look is Polina's call.
-constexpr Color box_colour{90, 150, 200, 255};
-constexpr Color post_colour{200, 200, 210, 255};
-constexpr Color bar_colour{250, 204, 80, 255};
+constexpr Color box_colour{63, 167, 214, 255};
+constexpr Color post_colour{251, 248, 240, 255};
+constexpr Color bar_colour{244, 210, 60, 255};
 // See-through, so the pair is seen when it goes under.
-constexpr Color curtain_colour{170, 60, 90, 170};
-constexpr Color podium_colour{200, 60, 70, 255};
-constexpr Color podium_top_colour{250, 204, 80, 255};
+constexpr Color curtain_colour{138, 79, 194, 170};
+constexpr Color podium_colour{226, 50, 43, 255};
+constexpr Color podium_top_colour{244, 210, 60, 255};
 constexpr float obstacle_depth = 1.2f;
 constexpr float post_size = 0.08f;
-constexpr float margin = 8.0f;
 constexpr float marker_step = 5.0f;
 constexpr float feather_height = 0.62f;
 constexpr float feather_gap = 0.03f;
@@ -71,15 +74,14 @@ void posts(float x, float top)
     }
 }
 
-void draw_floor(const core::snake::LevelData& level)
+void draw_floor(const core::snake::LevelData& level, SpriteSet& audience, float focus_x,
+                double time)
 {
     const float length = static_cast<float>(level.length);
-    const float total = length + 2.0f * margin;
-    DrawPlane(Vector3{length / 2.0f, 0.0f, 2.0f}, Vector2{total, 8.0f}, floor_colour);
-    DrawCube(Vector3{length / 2.0f, 2.0f, -2.5f}, total, 4.0f, 0.2f, back_colour);
+    draw_circus_hall(audience, HallView{hall_scale, 0.0f, length, focus_x, time});
     for (float x = 0.0f; x <= length + 0.01f; x += marker_step)
     {
-        DrawCube(Vector3{x, 0.005f, 1.0f}, 0.05f, 0.01f, 0.6f, edge_colour);
+        DrawCube(Vector3{x, 0.005f, 1.0f}, 0.05f, 0.01f, 0.6f, marker_colour);
     }
     if (!level.podium)
     {
@@ -135,7 +137,7 @@ void draw_podium(const core::snake::Podium& podium)
 
 } // namespace
 
-void draw_scene(const core::snake::World& world, double alpha)
+void draw_scene(const core::snake::World& world, SpriteSet& audience, double alpha)
 {
     const core::snake::LevelData& level = world.level();
     const core::snake::Pair shown = blend(world.previous_pair(), world.pair(), alpha);
@@ -143,7 +145,7 @@ void draw_scene(const core::snake::World& world, double alpha)
 
     ClearBackground(background);
     BeginMode3D(camera_at(static_cast<float>(focus_x)));
-    draw_floor(level);
+    draw_floor(level, audience, static_cast<float>(focus_x), world.time());
     if (level.podium)
     {
         draw_podium(*level.podium);

@@ -10,8 +10,8 @@ namespace ce::render::circus
 namespace
 {
 
-constexpr Color podium_color{200, 60, 70, 255};
-constexpr Color podium_top_color{250, 204, 80, 255};
+constexpr Color podium_color{226, 50, 43, 255};
+constexpr Color podium_top_color{244, 210, 60, 255};
 constexpr float podium_depth = 2.0f;
 constexpr float podium_top = 0.06f;
 

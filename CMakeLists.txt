@@ -99,6 +99,7 @@ set(CE_GAME_SOURCES
     src/render/camera.cpp
     src/render/text.cpp
     src/render/models.cpp
+    src/render/sprites.cpp
     # Screens around the mini-games.
     src/render/screens/menu.cpp
     src/render/screens/title.cpp
@@ -111,6 +112,7 @@ set(CE_GAME_SOURCES
     # Mini-game "circus".
     src/render/minigames/common/hud_parts.cpp
     src/render/minigames/common/feather.cpp
+    src/render/minigames/common/circus_hall.cpp
     src/render/minigames/circus/circus_play.cpp
     src/render/minigames/circus/elephant_view.cpp
     src/render/minigames/circus/scene.cpp
