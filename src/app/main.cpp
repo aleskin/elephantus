@@ -409,6 +409,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
     // buttons only after everything is let go.
     bool wait_for_release = false;
     double title_time = 0.0;
+    ce::render::ScreenArt screen_art{assets};
     double credits_time = 0.0;
     double since_reload = reloaded_note_time;
     ce::core::GamepadWatch gamepads;
@@ -598,13 +599,13 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
         switch (flow.screen())
         {
         case Screen::Title:
-            ce::render::draw_title(title_time);
+            ce::render::draw_title(screen_art, title_time);
             break;
         case Screen::MainMenu:
             ce::render::draw_main_menu(flow);
             break;
         case Screen::MinigameList:
-            ce::render::draw_minigame_list(flow);
+            ce::render::draw_minigame_list(flow, screen_art);
             break;
         case Screen::NameEntry:
             if (pending_record)
@@ -724,7 +725,7 @@ int main(int argc, char** argv)
             }
             else if (options.screens)
             {
-                ce::app::save_screens(ce::app::minigame_infos(), *options.screens);
+                ce::app::save_screens(ce::app::minigame_infos(), assets, *options.screens);
             }
             else
             {

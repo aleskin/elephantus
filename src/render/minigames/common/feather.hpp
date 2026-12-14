@@ -1,14 +1,16 @@
 #pragma once
 
+#include "render/sprites.hpp"
+
 #include <raylib.h>
 
 namespace ce::render
 {
 
-// The magic witch feather (CEL-00110), drawn inside BeginMode3D: a yellow feather lying along
-// the path, head to the left, with a gold band, a purple witch hat, a face and a broom. It fits
-// into `height` metres above `bottom` (the middle of its lowest point). Placeholder in code
-// until the picture by Polina's drawing is ready (CEL-00067).
-void draw_magic_feather(Vector3 bottom, float height);
+// The magic witch feather (CEL-00110), drawn inside BeginMode3D: the felt feather in a purple
+// witch hat with a broom from the picture Polina chose (CEL-00115), a little behind the path so
+// the heroes pass in front of it. Without `pictures` - a stand-in from shapes. It fits into
+// `height` metres above `bottom` (the middle of its lowest point).
+void draw_magic_feather(SpriteSet& pictures, Vector3 bottom, float height);
 
 } // namespace ce::render

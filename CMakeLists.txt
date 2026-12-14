@@ -112,6 +112,7 @@ set(CE_GAME_SOURCES
     # Mini-game "circus".
     src/render/minigames/common/hud_parts.cpp
     src/render/minigames/common/feather.cpp
+    src/render/minigames/common/felt.cpp
     src/render/minigames/common/circus_hall.cpp
     src/render/minigames/circus/circus_play.cpp
     src/render/minigames/circus/elephant_view.cpp

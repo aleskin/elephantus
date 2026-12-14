@@ -17,7 +17,7 @@ constexpr float gap_under_ring = 0.08f;
 
 // look = feather: the ring on its pole and the magic feather floating under it (CEL-00110).
 // Only the picture: the elephant jumps through the ring as over every other hoop.
-void draw_hoop_with_feather(const core::circus::Hoop& hoop)
+void draw_hoop_with_feather(const core::circus::Hoop& hoop, Props& props)
 {
     draw_ring(hoop);
     draw_pole(hoop);
@@ -28,7 +28,8 @@ void draw_hoop_with_feather(const core::circus::Hoop& hoop)
     {
         return;
     }
-    draw_magic_feather(Vector3{static_cast<float>(hoop.x), float_above_floor, 0.0f}, height);
+    const Vector3 bottom{static_cast<float>(hoop.x), float_above_floor, 0.0f};
+    draw_magic_feather(props.feather, bottom, height);
 }
 
 } // namespace ce::render::circus

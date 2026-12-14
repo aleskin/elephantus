@@ -41,8 +41,10 @@ void save(RenderTexture2D target, const std::function<void()>& draw,
 
 } // namespace
 
-void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesystem::path& dir)
+void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesystem::path& assets,
+                  const std::filesystem::path& dir)
 {
+    render::ScreenArt art{assets};
     std::filesystem::create_directories(dir);
     core::PartyFlow flow{std::move(minigames)};
     core::MenuInput confirm;
@@ -53,9 +55,9 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
     {
         save(
             target,
-            []
+            [&art]
             {
-                render::draw_title(0.0);
+                render::draw_title(art, 0.0);
             },
             dir / "title.png");
         flow.input(confirm);
@@ -71,7 +73,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             target,
             [&]
             {
-                render::draw_minigame_list(flow);
+                render::draw_minigame_list(flow, art);
             },
             dir / "minigame_list.png");
 

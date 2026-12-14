@@ -24,7 +24,7 @@ constexpr double visible_half_width = 16.0;
 
 } // namespace
 
-void draw_scene(const core::circus::World& world, const GameModel* elephant, SpriteSet& audience,
+void draw_scene(const core::circus::World& world, const GameModel* elephant, Props& props,
                 double alpha)
 {
     const core::circus::LevelData& level = world.level();
@@ -37,13 +37,14 @@ void draw_scene(const core::circus::World& world, const GameModel* elephant, Spr
     BeginMode3D(camera);
     if (const LocationView* location = find_location(level.location))
     {
-        location->draw(level, PlaceContext{audience, static_cast<float>(focus_x), world.time()});
+        const PlaceContext place{props.audience, static_cast<float>(focus_x), world.time()};
+        location->draw(level, place);
     }
     for (const core::circus::LevelObject& object : level.objects)
     {
         if (std::abs(core::circus::object_x(object) - focus_x) <= visible_half_width)
         {
-            draw_object(object);
+            draw_object(object, props);
         }
     }
     draw_elephant(shown, elephant, world.time());

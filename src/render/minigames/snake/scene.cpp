@@ -2,10 +2,12 @@
 
 #include "render/minigames/common/circus_hall.hpp"
 #include "render/minigames/common/feather.hpp"
+#include "render/minigames/common/felt.hpp"
 #include "render/minigames/snake/pair_view.hpp"
 
 #include <raylib.h>
 
+#include <algorithm>
 #include <cmath>
 
 namespace ce::render::snake
@@ -39,8 +41,12 @@ constexpr Color post_colour{251, 248, 240, 255};
 constexpr Color bar_colour{244, 210, 60, 255};
 // See-through, so the pair is seen when it goes under.
 constexpr Color curtain_colour{138, 79, 194, 170};
+// Red and white felt bands, a gold top and a yellow star, as in the picture (CEL-00115).
 constexpr Color podium_colour{226, 50, 43, 255};
+constexpr Color podium_white{251, 248, 240, 255};
 constexpr Color podium_top_colour{244, 210, 60, 255};
+constexpr Color star_colour{250, 214, 60, 255};
+constexpr int podium_bands = 5;
 constexpr float obstacle_depth = 1.2f;
 constexpr float post_size = 0.08f;
 constexpr float marker_step = 5.0f;
@@ -89,7 +95,7 @@ void draw_floor(const core::snake::LevelData& level, SpriteSet& audience, float 
     }
 }
 
-void draw_obstacle(const Obstacle& obstacle)
+void draw_obstacle(const Obstacle& obstacle, Props& props)
 {
     const float x = static_cast<float>(obstacle.x);
     const float width = static_cast<float>(obstacle.width());
@@ -113,7 +119,7 @@ void draw_obstacle(const Obstacle& obstacle)
         {
             // The magic feather floats low (CEL-00110); above it the gate is closed.
             const float bottom = static_cast<float>(Obstacle::top_bottom) + feather_gap;
-            draw_magic_feather(Vector3{x, bottom, 0.0f}, feather_height);
+            draw_magic_feather(props.feather, Vector3{x, bottom, 0.0f}, feather_height);
             block(x, bottom + feather_height + feather_gap, ceiling, width, obstacle_depth,
                   curtain_colour);
             return;
@@ -125,19 +131,23 @@ void draw_obstacle(const Obstacle& obstacle)
     }
 }
 
-void draw_podium(const core::snake::Podium& podium)
+void draw_podium(const core::snake::Podium& podium, Props& props)
 {
     constexpr float top = 0.06f;
     const float x = static_cast<float>(podium.x);
     const float w = static_cast<float>(podium.width);
     const float h = static_cast<float>(podium.height);
-    block(x, 0.0f, h - top, w, obstacle_depth, podium_colour);
+    draw_banded_box(Vector3{x, 0.0f, 0.0f}, Vector3{w, h - top, obstacle_depth}, podium_bands,
+                    podium_colour, podium_white);
     block(x, h - top, h, w + 0.1f, obstacle_depth + 0.1f, podium_top_colour);
+    draw_star(Vector3{x, h / 2.0f, obstacle_depth / 2.0f + 0.01f}, std::min(w, h) * 0.3f,
+              star_colour);
+    draw_cup(props, Vector3{x, h, 0.0f}, obstacle_depth);
 }
 
 } // namespace
 
-void draw_scene(const core::snake::World& world, SpriteSet& audience, double alpha)
+void draw_scene(const core::snake::World& world, Props& props, double alpha)
 {
     const core::snake::LevelData& level = world.level();
     const core::snake::Pair shown = blend(world.previous_pair(), world.pair(), alpha);
@@ -145,10 +155,10 @@ void draw_scene(const core::snake::World& world, SpriteSet& audience, double alp
 
     ClearBackground(background);
     BeginMode3D(camera_at(static_cast<float>(focus_x)));
-    draw_floor(level, audience, static_cast<float>(focus_x), world.time());
+    draw_floor(level, props.audience, static_cast<float>(focus_x), world.time());
     if (level.podium)
     {
-        draw_podium(*level.podium);
+        draw_podium(*level.podium, props);
     }
     // The pair before the obstacles: the curtains are see-through.
     draw_pair(shown, level.start_x, world.time(), world.tunables().join_time);
@@ -156,7 +166,7 @@ void draw_scene(const core::snake::World& world, SpriteSet& audience, double alp
     {
         if (std::abs(obstacle.x - focus_x) <= visible_half_width)
         {
-            draw_obstacle(obstacle);
+            draw_obstacle(obstacle, props);
         }
     }
     EndMode3D();

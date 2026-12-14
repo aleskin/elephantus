@@ -96,7 +96,7 @@ art-pick:
 	python3 scripts/art.py pick $(OBJ) $(FILE)
 
 art-cut:
-	python3 scripts/art.py cut $(OBJ) $(if $(SRC),--src $(SRC))
+	python3 scripts/art.py cut $(OBJ) $(if $(SRC),--src $(SRC)) $(ARGS)
 
 # Code style (.clang-format: Allman, 4 spaces). Override the binary with CLANG_FORMAT=...
 CLANG_FORMAT ?= clang-format

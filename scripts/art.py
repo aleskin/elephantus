@@ -8,6 +8,8 @@
   art.py all [--only a,b] [--n N]       default model, every object that has a brief
   art.py pick OBJ FILE                  the chosen candidate -> art/<OBJ>/out/<OBJ>.jpg (in git)
   art.py cut OBJ [--src F]              figures on a plain background -> assets/sprites/<OBJ>/NN.png
+         [--crop x0,y0,x1,y1] [--holes T]  only a part of the picture; clear closed gaps too
+         [--whole]                         the whole picture with its background -> 01.png
 
 Inputs:  drawings from the '## Source' list of art/<OBJ>/brief.md, else art/original/<OBJ>.jpg,
          else none (text only); --src overrides. art/<OBJ>/brief.md (prompt), art/style.md (rules),
@@ -394,40 +396,62 @@ def cmd_pick(args):
     print(f"art: picked      {os.path.relpath(path, ROOT)} (from {os.path.relpath(args.file, ROOT)})")
 
 
-def background_mask(picture, tolerance):
+def background_mask(picture, tolerance, step):
+    """The background grows in from the border while neighbours stay alike (`step`): soft
+    shadows and a vignette join it, the figure's edge stops it. `tolerance` keeps it near the
+    border colour."""
     width, height = picture.size
     pixels = picture.load()
     border = [pixels[x, y] for x in range(0, width, 4) for y in (0, height - 1)]
     border += [pixels[x, y] for y in range(0, height, 4) for x in (0, width - 1)]
     back = tuple(sorted(c[i] for c in border)[len(border) // 2] for i in range(3))
     limit = tolerance * tolerance
+    near = step * step
 
-    def is_back(c):
-        return sum((c[i] - back[i]) ** 2 for i in range(3)) <= limit
+    def alike(a, b, most):
+        return sum((a[i] - b[i]) ** 2 for i in range(3)) <= most
 
     mask = bytearray(width * height)
     queue = deque()
     for x in range(width):
         for y in (0, height - 1):
-            queue.append((x, y))
+            queue.append((x, y, pixels[x, y]))
     for y in range(height):
         for x in (0, width - 1):
-            queue.append((x, y))
+            queue.append((x, y, pixels[x, y]))
     while queue:
-        x, y = queue.popleft()
+        x, y, came = queue.popleft()
         i = y * width + x
-        if mask[i] or not is_back(pixels[x, y]):
+        if mask[i]:
+            continue
+        c = pixels[x, y]
+        if not alike(c, came, near) or not alike(c, back, limit):
             continue
         mask[i] = 1
         if x > 0:
-            queue.append((x - 1, y))
+            queue.append((x - 1, y, c))
         if x < width - 1:
-            queue.append((x + 1, y))
+            queue.append((x + 1, y, c))
         if y > 0:
-            queue.append((x, y - 1))
+            queue.append((x, y - 1, c))
         if y < height - 1:
-            queue.append((x, y + 1))
+            queue.append((x, y + 1, c))
     return mask
+
+
+def fill_holes(picture, mask, tolerance):
+    """Closed gaps the colour of the background (a cup handle) become background too."""
+    width, height = picture.size
+    pixels = picture.load()
+    back = [pixels[i % width, i // width] for i in range(0, width * height, 97) if mask[i]]
+    if not back:
+        return
+    back = tuple(sorted(c[k] for c in back)[len(back) // 2] for k in range(3))
+    limit = tolerance * tolerance
+    for i in range(width * height):
+        c = pixels[i % width, i // width]
+        if not mask[i] and sum((c[k] - back[k]) ** 2 for k in range(3)) <= limit:
+            mask[i] = 1
 
 
 def figures(mask, width, height, min_area):
@@ -467,9 +491,25 @@ def cmd_cut(args):
 
     src = args.src or out_picture(args.obj)
     picture = Image.open(src).convert("RGB")
+    if args.crop:
+        x0, y0, x1, y1 = (float(v) for v in args.crop.split(","))
+        w, h = picture.size
+        picture = picture.crop((round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h)))
+    out = os.path.join(ROOT, "assets", "sprites", args.obj)
+    if args.whole:
+        os.makedirs(out, exist_ok=True)
+        for old in os.listdir(out):
+            if old.endswith((".png", ".jpg")):
+                os.remove(os.path.join(out, old))
+        picture.thumbnail((args.height * 4, args.height))
+        picture.save(os.path.join(out, "01.png"), optimize=True)
+        print(f"art: whole       {os.path.relpath(src, ROOT)} -> {os.path.relpath(out, ROOT)}/01.png")
+        return
     picture.thumbnail((1024, 1024))
     width, height = picture.size
-    mask = background_mask(picture, args.tolerance)
+    mask = background_mask(picture, args.tolerance, args.step)
+    if args.holes:
+        fill_holes(picture, mask, args.holes)
     boxes = figures(mask, width, height, int(width * height * args.min_area))
     if not boxes:
         sys.exit(f"art: no figures found in {os.path.relpath(src, ROOT)}")
@@ -477,10 +517,9 @@ def cmd_cut(args):
     alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
     cut = picture.convert("RGBA")
     cut.putalpha(alpha)
-    out = os.path.join(ROOT, "assets", "sprites", args.obj)
     os.makedirs(out, exist_ok=True)
     for old in os.listdir(out):
-        if old.endswith(".png"):
+        if old.endswith((".png", ".jpg")):
             os.remove(os.path.join(out, old))
     for number, box in enumerate(boxes, 1):
         figure = cut.crop(box)
@@ -504,7 +543,11 @@ def main():
     p.add_argument("obj")
     p.add_argument("--src")
     p.add_argument("--height", type=int, default=160)
-    p.add_argument("--tolerance", type=int, default=28)
+    p.add_argument("--tolerance", type=int, default=120)
+    p.add_argument("--step", type=int, default=8)
+    p.add_argument("--crop", help="x0,y0,x1,y1 as parts of the picture, e.g. 0.5,0,1,1")
+    p.add_argument("--whole", action="store_true", help="keep the whole picture, background and all")
+    p.add_argument("--holes", type=int, default=0, help="also clear closed gaps this close to the background")
     p.add_argument("--min-area", type=float, default=0.004)
     p.set_defaults(func=cmd_cut)
     p = sub.add_parser("sheet")

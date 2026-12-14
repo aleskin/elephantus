@@ -5,8 +5,10 @@
 #include "core/party/flow.hpp"
 #include "core/party/name_entry.hpp"
 #include "core/party/records.hpp"
+#include "render/sprites.hpp"
 
 #include <cstddef>
+#include <filesystem>
 #include <optional>
 #include <span>
 #include <string>
@@ -16,11 +18,30 @@ namespace ce::render
 
 // The screens around the mini-games, one file each. They draw the whole frame.
 
-// TODO(CEL-00035): what Polina wants to see on the title; for now the name and a grey
-// elephant. `time` is seconds since the title appeared, for the blinking "press A".
-void draw_title(double time);
+// The pictures of the screens, cut out of the AI pictures Polina chose (CEL-00115). Loaded on
+// the first frame; a missing folder - the screen draws without that picture.
+struct ScreenArt
+{
+    explicit ScreenArt(const std::filesystem::path& assets)
+        : tent(assets / "sprites" / "tent")
+        , elephant(assets / "sprites" / "elephant")
+        , snake(assets / "sprites" / "snake")
+        , parrot(assets / "sprites" / "parrot")
+    {
+    }
+
+    SpriteSet tent;
+    SpriteSet elephant;
+    SpriteSet snake;
+    SpriteSet parrot;
+};
+
+// The circus tent under the night sky, the name and the felt elephant. `time` is seconds since
+// the title appeared, for the blinking "press A".
+void draw_title(ScreenArt& art, double time);
 void draw_main_menu(const core::PartyFlow& flow);
-void draw_minigame_list(const core::PartyFlow& flow);
+// The list with the heroes of the chosen mini-game beside it.
+void draw_minigame_list(const core::PartyFlow& flow, ScreenArt& art);
 // "Settings" -> "Controls": actions with their keys and gamepad buttons. The gamepad column
 // carries the name of the connected gamepad; without one it says so and shows no buttons.
 void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout,

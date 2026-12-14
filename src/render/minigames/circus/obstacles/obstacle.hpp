@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/minigames/circus/objects/hoop.hpp"
+#include "render/minigames/common/props.hpp"
 
 #include <string_view>
 
@@ -14,7 +15,7 @@ namespace ce::render::circus
 struct HoopLook
 {
     std::string_view name;
-    void (*draw)(const core::circus::Hoop& hoop);
+    void (*draw)(const core::circus::Hoop& hoop, Props& props);
 };
 
 // nullptr if there is no view for this look name.
@@ -24,8 +25,8 @@ const HoopLook* find_hoop_look(std::string_view name);
 void draw_ring(const core::circus::Hoop& hoop);
 void draw_pole(const core::circus::Hoop& hoop);
 
-void draw_hoop_on_stand(const core::circus::Hoop& hoop);
-void draw_hoop_on_drum(const core::circus::Hoop& hoop);
-void draw_hoop_with_feather(const core::circus::Hoop& hoop);
+void draw_hoop_on_stand(const core::circus::Hoop& hoop, Props& props);
+void draw_hoop_on_drum(const core::circus::Hoop& hoop, Props& props);
+void draw_hoop_with_feather(const core::circus::Hoop& hoop, Props& props);
 
 } // namespace ce::render::circus
