@@ -19,7 +19,7 @@ namespace fs = std::filesystem;
 
 constexpr std::array<std::string_view, 3> extensions = {".glb", ".gltf", ".obj"};
 constexpr std::chrono::seconds parts_check_interval{1};
-constexpr int round_slices = 12;
+constexpr int round_slices = 18;
 
 std::optional<fs::path> model_file(const fs::path& dir, std::string_view name)
 {
@@ -102,7 +102,6 @@ void draw_unit_shape(core::PartShape shape, Color colour)
         break;
     case core::PartShape::Cylinder:
         DrawCylinderEx(bottom, top, 0.5f, 0.5f, round_slices, colour);
-        DrawCylinderWiresEx(bottom, top, 0.5f, 0.5f, round_slices, darker(colour));
         break;
     case core::PartShape::Cone:
         DrawCylinderEx(bottom, top, 0.5f, 0.0f, round_slices, colour);

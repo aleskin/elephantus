@@ -19,16 +19,22 @@ using core::snake::Pose;
 using core::snake::Span;
 using core::snake::Who;
 
-// TODO(CEL-00067): the colours and shapes wait for Polina's drawings.
-constexpr Color snake_colour{110, 170, 90, 255};
-constexpr Color snake_belly{170, 210, 120, 255};
-constexpr Color parrot_colour{220, 70, 60, 255};
-constexpr Color wing_colour{60, 120, 210, 255};
-constexpr Color beak_colour{250, 204, 80, 255};
-constexpr Color perch_colour{140, 95, 55, 255};
-constexpr Color eye_colour{20, 20, 20, 255};
+// Soft felt toys after the trial AI pictures (art/snake, art/parrot candidates, CEL-00114) in
+// Polina's palette (art/style.md). TODO(CEL-00112): Polina's choice may change them.
+constexpr Color snake_colour{109, 190, 69, 255};
+constexpr Color snake_belly{140, 206, 96, 255};
+constexpr Color parrot_colour{226, 72, 58, 255};
+constexpr Color parrot_belly{242, 160, 180, 255};
+constexpr Color wing_colour{214, 52, 44, 255};
+constexpr Color wing_spot_colour{63, 167, 214, 255};
+constexpr Color beak_colour{244, 210, 60, 255};
+constexpr Color perch_colour{155, 106, 62, 255};
+constexpr Color eye_colour{30, 30, 30, 255};
+constexpr Color shine_colour{251, 248, 240, 255};
+constexpr Color cheek_colour{242, 160, 180, 255};
+constexpr Color tongue_colour{226, 50, 43, 255};
 constexpr Color tear_colour{120, 190, 255, 255};
-constexpr Color edge_colour{40, 40, 40, 255};
+constexpr int round_slices = 16;
 
 constexpr float snake_depth = 0.35f;
 constexpr int segment_count = 5;
@@ -41,10 +47,30 @@ constexpr float parrot_body = 0.32f;
 constexpr float parrot_head = 0.22f;
 constexpr float parrot_depth = 0.3f;
 
+// A round felt piece filling the box `size` around `centre`.
 void part(Vector3 centre, Vector3 size, Color colour)
 {
-    DrawCube(centre, size.x, size.y, size.z, colour);
-    DrawCubeWires(centre, size.x, size.y, size.z, edge_colour);
+    rlPushMatrix();
+    rlTranslatef(centre.x, centre.y, centre.z);
+    rlScalef(size.x, size.y, size.z);
+    DrawSphereEx(Vector3{}, 0.5f, round_slices / 2, round_slices, colour);
+    rlPopMatrix();
+}
+
+// A black bead eye with a white glint; squeezed when sad.
+void bead_eye(Vector3 centre, float size, bool sad_face)
+{
+    part(centre, Vector3{size, sad_face ? size * 0.45f : size, size * 0.5f}, eye_colour);
+    if (!sad_face)
+    {
+        part(Vector3{centre.x + size * 0.2f, centre.y + size * 0.2f, centre.z + size * 0.25f},
+             Vector3{size * 0.35f, size * 0.35f, size * 0.2f}, shine_colour);
+    }
+}
+
+void stick(Vector3 from, Vector3 to, float radius, Color colour)
+{
+    DrawCylinderEx(from, to, radius, radius, round_slices, colour);
 }
 
 Color sad(Color colour)
@@ -69,10 +95,17 @@ void draw_tear(Vector3 eye, double seconds)
 
 void draw_snake_head(Vector3 centre, Color colour, bool sad_face, double seconds)
 {
-    part(centre, Vector3{head_size, head_size, snake_depth}, colour);
-    const Vector3 eye{centre.x + head_size * 0.2f, centre.y + head_size * 0.15f,
-                      snake_depth / 2.0f + 0.01f};
-    part(eye, Vector3{0.06f, sad_face ? 0.03f : 0.06f, 0.02f}, eye_colour);
+    part(centre, Vector3{head_size * 1.15f, head_size * 1.1f, snake_depth * 1.05f}, colour);
+    const Vector3 eye{centre.x + head_size * 0.22f, centre.y + head_size * 0.15f,
+                      snake_depth / 2.0f - 0.01f};
+    bead_eye(eye, 0.07f, sad_face);
+    part(Vector3{centre.x + head_size * 0.3f, centre.y - head_size * 0.18f, eye.z - 0.01f},
+         Vector3{0.06f, 0.04f, 0.02f}, cheek_colour);
+    if (!sad_face)
+    {
+        part(Vector3{centre.x + head_size * 0.62f, centre.y - head_size * 0.2f, 0.0f},
+             Vector3{0.1f, 0.025f, 0.04f}, tongue_colour);
+    }
     if (sad_face)
     {
         draw_tear(eye, seconds);
@@ -89,7 +122,8 @@ void draw_coil(float x, float k, Color colour)
     {
         const float width = rings[i] + (length - rings[i]) * k;
         const float height = 0.16f * (1.0f - k) + body_height * k / rings.size();
-        part(Vector3{x, y + height / 2.0f, 0.0f}, Vector3{width, height, snake_depth},
+        part(Vector3{x, y + height / 2.0f, 0.0f},
+             Vector3{width, height * 1.3f, snake_depth + (width - snake_depth) * (1.0f - k)},
              i % 2 == 0 ? colour : snake_belly);
         y += height;
     }
@@ -123,7 +157,8 @@ void draw_snake(const Pair& pair, double time)
             const float top = static_cast<float>(span.top - span.bottom) - height;
             lift = from_hump == 0 ? top : (from_hump == 1 ? top / 2.0f : 0.0f);
         }
-        part(Vector3{sx, y + lift + height / 2.0f, 0.0f}, Vector3{segment, height, snake_depth},
+        part(Vector3{sx, y + lift + height / 2.0f, 0.0f},
+             Vector3{segment * 1.3f, height * 1.25f, snake_depth},
              i % 2 == 0 ? colour : snake_belly);
     }
     // Sad: the head lies on the floor.
@@ -142,16 +177,21 @@ void draw_parrot_at(Vector3 feet, float wings, float flap, float tilt, bool sad_
     rlPushMatrix();
     rlTranslatef(feet.x, feet.y, feet.z);
     rlRotatef(tilt, 0.0f, 0.0f, 1.0f);
+    const Color belly = sad_face ? sad(parrot_belly) : parrot_belly;
     part(Vector3{0.0f, parrot_body / 2.0f + 0.04f, 0.0f},
-         Vector3{parrot_body * 0.8f, parrot_body, parrot_depth}, body);
+         Vector3{parrot_body * 0.85f, parrot_body * 1.1f, parrot_depth}, body);
+    part(Vector3{parrot_body * 0.12f, parrot_body / 2.0f + 0.02f, parrot_depth * 0.2f},
+         Vector3{parrot_body * 0.55f, parrot_body * 0.8f, parrot_depth * 0.7f}, belly);
     const Vector3 head{parrot_body * 0.25f, parrot_body + parrot_head / 2.0f + 0.02f, 0.0f};
-    part(head, Vector3{parrot_head, parrot_head, parrot_depth * 0.9f}, body);
-    part(Vector3{head.x + parrot_head / 2.0f + 0.05f, head.y - 0.02f, 0.0f},
-         Vector3{0.1f, 0.07f, 0.08f}, beak_colour);
-    part(Vector3{-parrot_body * 0.5f, parrot_body * 0.3f, 0.0f}, Vector3{0.18f, 0.06f, 0.12f},
+    part(head, Vector3{parrot_head * 1.1f, parrot_head * 1.1f, parrot_depth * 0.95f}, body);
+    part(Vector3{head.x + parrot_head * 0.2f, head.y - 0.01f, parrot_depth * 0.2f},
+         Vector3{parrot_head * 0.6f, parrot_head * 0.65f, parrot_depth * 0.7f}, belly);
+    part(Vector3{head.x + parrot_head / 2.0f + 0.03f, head.y - 0.03f, 0.0f},
+         Vector3{0.11f, 0.09f, 0.08f}, beak_colour);
+    part(Vector3{-parrot_body * 0.5f, parrot_body * 0.25f, 0.0f}, Vector3{0.22f, 0.07f, 0.12f},
          wing);
-    const Vector3 eye{head.x + 0.04f, head.y + 0.03f, parrot_depth * 0.45f + 0.01f};
-    part(eye, Vector3{0.05f, sad_face ? 0.025f : 0.05f, 0.02f}, eye_colour);
+    const Vector3 eye{head.x + 0.04f, head.y + 0.03f, parrot_depth * 0.45f};
+    bead_eye(eye, 0.055f, sad_face);
     if (sad_face)
     {
         draw_tear(eye, seconds);
@@ -160,11 +200,16 @@ void draw_parrot_at(Vector3 feet, float wings, float flap, float tilt, bool sad_
     const float raise = wings * (0.28f + 0.1f * flap / 25.0f);
     for (const float side : {1.0f, -1.0f})
     {
-        part(Vector3{-0.04f * wings, parrot_body * 0.55f + raise,
-                     side * (parrot_depth / 2.0f + 0.03f)},
-             Vector3{0.24f + 0.08f * wings, 0.24f + 0.1f * wings, 0.04f}, wing);
+        const Vector3 centre{-0.04f * wings, parrot_body * 0.55f + raise,
+                             side * (parrot_depth / 2.0f + 0.03f)};
+        part(centre, Vector3{0.24f + 0.08f * wings, 0.24f + 0.1f * wings, 0.05f}, wing);
+        part(Vector3{centre.x + 0.02f, centre.y, centre.z + side * 0.025f},
+             Vector3{0.08f, 0.08f, 0.02f}, sad_face ? sad(wing_spot_colour) : wing_spot_colour);
     }
-    part(Vector3{-0.02f, 0.02f, 0.0f}, Vector3{0.04f, 0.04f, 0.16f}, beak_colour);
+    for (const float side : {1.0f, -1.0f})
+    {
+        part(Vector3{0.02f, 0.03f, side * 0.06f}, Vector3{0.08f, 0.06f, 0.07f}, parrot_belly);
+    }
     rlPopMatrix();
 }
 
@@ -224,9 +269,10 @@ void draw_parrot(const Pair& pair, double time)
 
 void draw_perch(float x)
 {
-    part(Vector3{x, perch_height / 2.0f, -0.2f}, Vector3{0.08f, perch_height, 0.08f}, perch_colour);
-    part(Vector3{x, perch_height, -0.2f}, Vector3{0.5f, 0.06f, 0.06f}, perch_colour);
-    part(Vector3{x, 0.03f, -0.2f}, Vector3{0.4f, 0.06f, 0.4f}, perch_colour);
+    stick(Vector3{x, 0.0f, -0.2f}, Vector3{x, perch_height, -0.2f}, 0.04f, perch_colour);
+    stick(Vector3{x - 0.25f, perch_height, -0.2f}, Vector3{x + 0.25f, perch_height, -0.2f}, 0.03f,
+          perch_colour);
+    stick(Vector3{x, 0.0f, -0.2f}, Vector3{x, 0.06f, -0.2f}, 0.2f, perch_colour);
 }
 
 } // namespace
