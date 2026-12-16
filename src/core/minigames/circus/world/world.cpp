@@ -51,7 +51,7 @@ bool touches_hoop(const Hoop& hoop, double x, double centre_y, double radius)
         return false;
     }
     const double half = std::sqrt(radius * radius - dx * dx);
-    return centre_y - half <= hoop.bottom() || centre_y + half >= hoop.top();
+    return centre_y - half <= hoop.bottom() || (hoop.ring && centre_y + half >= hoop.top());
 }
 
 World::World(LevelData level, Tunables tunables)

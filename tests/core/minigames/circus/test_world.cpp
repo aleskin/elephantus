@@ -205,6 +205,17 @@ TEST(TouchesHoop, OnlyTheOpeningIsFree)
     EXPECT_FALSE(touches_hoop(hoop, 10.5, r, r));
 }
 
+TEST(TouchesHoop, WithoutRingOnlyTheBottomCounts)
+{
+    Hoop hoop{10.0};
+    hoop.ring = false;
+    const double r = 0.45;
+    EXPECT_TRUE(touches_hoop(hoop, 10.0, r, r));
+    EXPECT_FALSE(touches_hoop(hoop, 10.0, hoop.height, r));
+    EXPECT_FALSE(touches_hoop(hoop, 10.0, hoop.top() - 0.2, r));
+    EXPECT_FALSE(touches_hoop(hoop, 10.0, hoop.top() + 1.0, r));
+}
+
 TEST(World, ElephantStartsAtTheLevelStart)
 {
     const World world{level(30.0, 2.0)};
@@ -528,6 +539,30 @@ TEST(World, JumpingThroughAHoopPassesIt)
     EXPECT_FALSE(player.saw(EventKind::HoopTouched));
     EXPECT_FALSE(world.failed());
     EXPECT_GT(world.elephant().x, 15.0);
+}
+
+// The big feather of level 1 stands without a ring (owner, 2026-12-15): a jump a little early
+// or late still clears it.
+TEST(World, TheBigFeatherWithoutARingIsClearedWithSomeSlack)
+{
+    for (const double off : {-0.06, 0.0, 0.06})
+    {
+        LevelData data = level(30.0, 2.0);
+        Hoop feather{14.0};
+        feather.height = 1.85;
+        feather.ring = false;
+        data.objects.push_back(feather);
+        World world{data};
+        Player player{world};
+        const Tunables& t = world.tunables();
+        const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
+        player.stand_up();
+        player.run((take_off - 2.0) / t.walk_speed + off, "a");
+        player.jump("a");
+        player.run(2.0, "a");
+        EXPECT_TRUE(player.saw(EventKind::HoopPassed)) << off;
+        EXPECT_FALSE(player.saw(EventKind::HoopTouched)) << off;
+    }
 }
 
 TEST(World, EveryHoopPassedSpeedsUpByTheLevelNumber)

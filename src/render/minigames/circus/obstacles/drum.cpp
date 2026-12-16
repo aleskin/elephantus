@@ -1,6 +1,7 @@
 #include "render/minigames/circus/obstacles/obstacle.hpp"
 
 #include "render/minigames/common/felt.hpp"
+#include "render/soft_shapes.hpp"
 
 #include <raylib.h>
 
@@ -27,24 +28,29 @@ constexpr Color star_color{63, 167, 214, 255};
 
 } // namespace
 
-// look = drum: the ring on its pole and a drum under it.
+// look = drum: the ring on its pole and a drum under it; without the ring the drum is as tall
+// as what the elephant jumps over (level 1, owner 2026-12-15).
 void draw_hoop_on_drum(const core::circus::Hoop& hoop, Props& /*props*/)
 {
-    draw_ring(hoop);
-    draw_pole(hoop);
-
+    float height = static_cast<float>(hoop.bottom());
+    if (hoop.ring)
+    {
+        draw_ring(hoop);
+        draw_pole(hoop);
+        height = std::min(drum_height, height - 0.05f);
+    }
     const float x = static_cast<float>(hoop.x);
-    const float height = std::min(drum_height, static_cast<float>(hoop.bottom()) - 0.05f);
     if (height <= 2.0f * drum_rim)
     {
         return;
     }
     draw_striped_drum(Vector3{x, 0.0f, 0.0f}, drum_radius, height, drum_stripes, drum_red,
                       drum_white);
-    DrawCylinder(Vector3{x, 0.0f, 0.0f}, drum_radius + 0.02f, drum_radius + 0.02f, drum_rim,
-                 drum_slices, drum_rim_color);
-    DrawCylinder(Vector3{x, height - drum_rim, 0.0f}, drum_radius + 0.02f, drum_radius + 0.02f,
-                 drum_rim, drum_slices, drum_rim_color);
+    const float rim = drum_radius + 0.02f;
+    soft_cylinder(Vector3{x, 0.0f, 0.0f}, Vector3{x, drum_rim, 0.0f}, rim, rim, drum_rim_color,
+                  drum_slices);
+    soft_cylinder(Vector3{x, height - drum_rim, 0.0f}, Vector3{x, height, 0.0f}, rim, rim,
+                  drum_rim_color, drum_slices);
     draw_star(Vector3{x, height / 2.0f, drum_radius + 0.01f}, height * 0.25f, star_color);
 }
 

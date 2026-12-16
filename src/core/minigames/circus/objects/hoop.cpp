@@ -58,6 +58,12 @@ Hoop parse_hoop(const KvSection& section)
     {
         throw KvError(section.find("look")->line, "unknown hoop look '" + hoop.look + "'");
     }
+    hoop.ring = section.flag("ring", true);
+    if (!hoop.ring && hoop.look != "drum" && hoop.look != Hoop::feather_look)
+    {
+        throw KvError(section.find("ring")->line, "a hoop without a ring needs look = drum or "
+                                                  "look = feather: there is nothing to jump over");
+    }
     if (hoop.radius <= 0.0)
     {
         throw KvError(section.find("radius")->line, "hoop radius must be above zero");
