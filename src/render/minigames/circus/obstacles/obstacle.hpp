@@ -8,8 +8,8 @@
 namespace ce::render::circus
 {
 
-// The look of a hoop obstacle, drawn inside BeginMode3D (CEL-00076). The rule is the same
-// for every look: jump through the ring. A new look = a new file in
+// The look of a hoop obstacle, drawn inside BeginMode3D (CEL-00076). The stand has a ring to
+// jump through; the drum and the feather have none - salto over them. A new look = a new file in
 // render/minigames/circus/obstacles/ + one line in the registry + its name in
 // core/minigames/circus/objects/hoop.cpp.
 struct HoopLook

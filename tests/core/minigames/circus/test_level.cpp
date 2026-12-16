@@ -175,21 +175,15 @@ TEST(Level, FeatherIsPlacedByHandOncePerLevel)
               9);
 }
 
-TEST(Level, HoopWithoutRingNeedsSomethingToJumpOver)
+TEST(Level, OnlyTheStandHasARing)
 {
     const LevelData level = level_from("[level]\nlocation = arena\nlength = 50\n"
-                                       "[hoop]\nx = 10\nlook = feather\nring = no\n"
-                                       "[hoop]\nx = 20\nlook = drum\nring = no\n"
-                                       "[hoop]\nx = 30\n");
-    EXPECT_FALSE(std::get<Hoop>(level.objects[0]).ring);
-    EXPECT_FALSE(std::get<Hoop>(level.objects[1]).ring);
-    EXPECT_TRUE(std::get<Hoop>(level.objects[2]).ring);
-    EXPECT_EQ(error_line("[level]\nlocation = arena\nlength = 50\n"
-                         "[hoop]\nx = 10\nlook = stand\nring = no\n"),
-              7);
-    EXPECT_EQ(error_line("[level]\nlocation = arena\nlength = 50\n"
-                         "[hoop]\nx = 10\nring = no\n"),
-              6);
+                                       "[hoop]\nx = 10\nlook = feather\n"
+                                       "[hoop]\nx = 20\nlook = drum\n"
+                                       "[hoop]\nx = 30\nlook = stand\n");
+    EXPECT_FALSE(std::get<Hoop>(level.objects[0]).has_ring());
+    EXPECT_FALSE(std::get<Hoop>(level.objects[1]).has_ring());
+    EXPECT_TRUE(std::get<Hoop>(level.objects[2]).has_ring());
 }
 
 TEST(Assets, EveryLevelHasOneFeather)

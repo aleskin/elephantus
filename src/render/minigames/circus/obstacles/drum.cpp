@@ -5,18 +5,14 @@
 
 #include <raylib.h>
 
-#include <algorithm>
-
 namespace ce::render::circus
 {
 
 namespace
 {
 
-// A circus drum on the floor under the ring, a stand-in for future obstacles (clown, lion,
-// CEL-00078). Only the picture: the elephant still has to jump through the ring (CEL-00077).
+// A circus drum on the floor, no ring (owner 2026-12-16): the elephant saltos over it.
 constexpr float drum_radius = 0.4f;
-constexpr float drum_height = 0.55f;
 constexpr float drum_rim = 0.06f;
 constexpr int drum_slices = 16;
 constexpr int drum_stripes = 8;
@@ -28,17 +24,10 @@ constexpr Color star_color{63, 167, 214, 255};
 
 } // namespace
 
-// look = drum: the ring on its pole and a drum under it; without the ring the drum is as tall
-// as what the elephant jumps over (level 1, owner 2026-12-15).
+// look = drum: the drum is as tall as what the elephant jumps over.
 void draw_hoop_on_drum(const core::circus::Hoop& hoop, Props& /*props*/)
 {
-    float height = static_cast<float>(hoop.bottom());
-    if (hoop.ring)
-    {
-        draw_ring(hoop);
-        draw_pole(hoop);
-        height = std::min(drum_height, height - 0.05f);
-    }
+    const float height = static_cast<float>(hoop.bottom());
     const float x = static_cast<float>(hoop.x);
     if (height <= 2.0f * drum_rim)
     {

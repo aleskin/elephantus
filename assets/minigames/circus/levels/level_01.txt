@@ -8,25 +8,27 @@ title = Circus Arena
 location = arena
 length = 44
 start = 2
-# Hoops without "look" (stand, drum) get a random look from this seed: change it to reshuffle.
+# Hoops without "look" get a random one from this seed (a ring on its stand or a drum):
+# change it to reshuffle.
 seed = 1
 
 [hoop]
 x = 14
+# Owner (2026-12-16): three different things to salto over - the ring on its stand, the
+# feather and the drum. Only the stand has a ring.
+look = stand
 
 [hoop]
 x = 24
-# Polina (2026-12-13): in one place the magic feather floats under the ring - jump over it.
-# Owner (2026-12-15): on level 1 without the ring and bigger - just jump over the feather.
+# Polina (2026-12-13): in one place of the level the magic feather - jump over it.
+# Owner (2026-12-15): without the ring and big - just jump over the feather.
 look = feather
-ring = no
 height = 1.85
 
 [hoop]
 x = 34
 # Owner (2026-12-15): a drum without the ring - just jump over it.
 look = drum
-ring = no
 
 [podium]
 x = 41

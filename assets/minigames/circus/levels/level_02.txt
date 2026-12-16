@@ -8,7 +8,8 @@ title = Ten Hoops
 location = arena
 length = 76
 start = 2
-# Hoops without "look" (stand, drum) get a random look from this seed: change it to reshuffle.
+# Hoops without "look" get a random one from this seed (a ring on its stand or a drum):
+# change it to reshuffle.
 seed = 2
 
 [hoop]
@@ -28,8 +29,10 @@ x = 36
 
 [hoop]
 x = 42
-# Polina (2026-12-13): in one place the magic feather floats under the ring - jump over it.
+# Polina (2026-12-13): in one place of the level the magic feather - jump over it.
+# Owner (2026-12-16): no ring, the same big feather as on level 1.
 look = feather
+height = 1.85
 
 [hoop]
 x = 48

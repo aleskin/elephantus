@@ -208,7 +208,7 @@ TEST(TouchesHoop, OnlyTheOpeningIsFree)
 TEST(TouchesHoop, WithoutRingOnlyTheBottomCounts)
 {
     Hoop hoop{10.0};
-    hoop.ring = false;
+    hoop.look = Hoop::drum_look;
     const double r = 0.45;
     EXPECT_TRUE(touches_hoop(hoop, 10.0, r, r));
     EXPECT_FALSE(touches_hoop(hoop, 10.0, hoop.height, r));
@@ -541,7 +541,7 @@ TEST(World, JumpingThroughAHoopPassesIt)
     EXPECT_GT(world.elephant().x, 15.0);
 }
 
-// The big feather of level 1 stands without a ring (owner, 2026-12-15): a jump a little early
+// The big feather stands without a ring (owner, 2026-12-15): a jump a little early
 // or late still clears it.
 TEST(World, TheBigFeatherWithoutARingIsClearedWithSomeSlack)
 {
@@ -550,7 +550,7 @@ TEST(World, TheBigFeatherWithoutARingIsClearedWithSomeSlack)
         LevelData data = level(30.0, 2.0);
         Hoop feather{14.0};
         feather.height = 1.85;
-        feather.ring = false;
+        feather.look = Hoop::feather_look;
         data.objects.push_back(feather);
         World world{data};
         Player player{world};
