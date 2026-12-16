@@ -43,6 +43,10 @@ constexpr int segment_count = 5;
 constexpr float body_height = 0.2f;
 constexpr float flat_height = 0.14f;
 constexpr float head_size = 0.26f;
+constexpr float head_length = head_size * 1.15f;
+// Owner (2026-12-16): the head went into the pedestal. The nose is where the snake really ends
+// (Pair::snake_length); the tail may stick out a little behind instead.
+constexpr float tail_behind = 0.1f;
 constexpr float hump_speed = 1.5f; // humps a second while crawling
 
 constexpr float parrot_body = 0.32f;
@@ -97,7 +101,7 @@ void draw_tear(Vector3 eye, double seconds)
 
 void draw_snake_head(Vector3 centre, Color colour, bool sad_face, double seconds)
 {
-    part(centre, Vector3{head_size * 1.15f, head_size * 1.1f, snake_depth * 1.05f}, colour);
+    part(centre, Vector3{head_length, head_size * 1.1f, snake_depth * 1.05f}, colour);
     const Vector3 eye{centre.x + head_size * 0.22f, centre.y + head_size * 0.15f,
                       snake_depth / 2.0f - 0.01f};
     bead_eye(eye, 0.07f, sad_face);
@@ -143,14 +147,16 @@ void draw_snake(const Pair& pair, double time)
     const Span span = core::snake::snake_span(pair);
     const bool flat = span.top - span.bottom < 0.25;
     const float height = flat ? flat_height : body_height;
-    const float segment = length / segment_count;
+    const float tail = x - length / 2.0f - tail_behind;
+    const float head_x = x + length / 2.0f - head_length / 2.0f;
+    const float segment = (head_x - tail) / segment_count;
 
     // The hump runs along the body while the pair crawls; pressed down it is gone.
     const float phase = static_cast<float>(std::fmod(time * hump_speed, 1.0));
     const int hump = pair.moving ? static_cast<int>(phase * (segment_count - 1)) : 2;
     for (int i = 0; i < segment_count; ++i)
     {
-        const float sx = x - length / 2.0f + segment * (i + 0.5f);
+        const float sx = tail + segment * (static_cast<float>(i) + 0.5f);
         // The hump: the segment arches up, its neighbours half as much.
         float lift = 0.0f;
         if (!flat && pair.pose != Pose::FlyTogether)
@@ -165,8 +171,7 @@ void draw_snake(const Pair& pair, double time)
     }
     // Sad: the head lies on the floor.
     const float head_y = sad_face ? head_size / 2.0f : y + std::max(height, head_size) / 2.0f;
-    draw_snake_head(Vector3{x + length / 2.0f + head_size / 2.0f, head_y, 0.0f}, colour, sad_face,
-                    pair.state_time);
+    draw_snake_head(Vector3{head_x, head_y, 0.0f}, colour, sad_face, pair.state_time);
 }
 
 // The parrot standing with its feet at `feet`. `wings` 0 - folded, 1 - wide open; `flap`
@@ -313,8 +318,17 @@ void draw_pair(const Pair& pair, double start_x, double time, double join_time)
                        0.0);
         return;
     }
-    draw_snake(pair, time);
-    draw_parrot(pair, time);
+    // Owner (2026-12-16): after a bump the pair bounces back a little, so the sad head lies in
+    // front of the thing it hit instead of inside it.
+    constexpr double recoil = 0.3;
+    constexpr double recoil_time = 0.15;
+    Pair shown = pair;
+    if (pair.state == PairState::Hit)
+    {
+        shown.x -= recoil * std::min(pair.state_time / recoil_time, 1.0);
+    }
+    draw_snake(shown, time);
+    draw_parrot(shown, time);
 }
 
 } // namespace ce::render::snake

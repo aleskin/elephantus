@@ -136,11 +136,16 @@ void draw_podium(const core::snake::Podium& podium, Props& props)
     const float x = static_cast<float>(podium.x);
     const float w = static_cast<float>(podium.width);
     const float h = static_cast<float>(podium.height);
-    draw_banded_box(Vector3{x, 0.0f, 0.0f}, Vector3{w, h - top, obstacle_depth}, podium_bands,
+    // Owner (2026-12-16): the snake lost its head on the podium. The camera looks from the
+    // right, so a front face far ahead of the path hid the head touching the left face. The
+    // podium grows backwards: its front face stands just in front of the pair.
+    constexpr float front = 0.25f;
+    const float z = front - obstacle_depth / 2.0f;
+    draw_banded_box(Vector3{x, 0.0f, z}, Vector3{w, h - top, obstacle_depth}, podium_bands,
                     podium_colour, podium_white);
-    block(x, h - top, h, w + 0.1f, obstacle_depth + 0.1f, podium_top_colour);
-    draw_star(Vector3{x, h / 2.0f, obstacle_depth / 2.0f + 0.01f}, std::min(w, h) * 0.3f,
-              star_colour);
+    soft_cube(Vector3{x, h - top / 2.0f, z}, Vector3{w + 0.1f, top, obstacle_depth + 0.1f},
+              podium_top_colour);
+    draw_star(Vector3{x, h / 2.0f, front + 0.01f}, std::min(w, h) * 0.3f, star_colour);
     draw_cup(props, Vector3{x, h, 0.0f}, obstacle_depth);
 }
 
