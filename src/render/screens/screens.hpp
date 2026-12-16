@@ -46,8 +46,9 @@ void draw_minigame_list(const core::PartyFlow& flow, ScreenArt& art);
 // carries the name of the connected gamepad; without one it says so and shows no buttons.
 void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout,
                    const std::string& gamepad_name);
-// "New record!": the points and the name being written; `time` blinks the cursor.
-void draw_name_entry(const core::NameEntry& entry, int points, double time);
+// "New record!" for `place` 0, otherwise the place in the table (0 is the first), the points
+// and the name being written; `time` blinks the cursor.
+void draw_name_entry(const core::NameEntry& entry, int points, std::size_t place, double time);
 // "Records": the table of flow.records_minigame(); the `fresh` place is highlighted.
 void draw_high_scores(const core::PartyFlow& flow, std::span<const core::RecordEntry> table,
                       std::optional<std::size_t> fresh);

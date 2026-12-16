@@ -50,13 +50,16 @@ void draw_arrows(Rectangle box, Color colour)
 
 } // namespace
 
-void draw_name_entry(const core::NameEntry& entry, int points, double time)
+void draw_name_entry(const core::NameEntry& entry, int points, std::size_t place, double time)
 {
     const int width = GetScreenWidth();
     const int height = GetScreenHeight();
     DrawRectangleGradientV(0, 0, width, height, background_top, background_bottom);
 
-    draw_text_centred("Новый рекорд!", 60, 64, heading_colour);
+    const std::string heading = place == 0
+                                    ? std::string{"Новый рекорд!"}
+                                    : "Место " + std::to_string(place + 1) + " в таблице!";
+    draw_text_centred(heading, 60, 64, heading_colour);
     draw_text_centred("Очки: " + std::to_string(points), 150, 44, text_colour);
     draw_text_centred("Напиши имя — от " + std::to_string(core::min_name_letters) + " до " +
                           std::to_string(core::max_name_letters) + " букв",

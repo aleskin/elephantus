@@ -117,7 +117,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             target,
             [&]
             {
-                render::draw_name_entry(entry, 420, 0.0);
+                render::draw_name_entry(entry, 420, 0, 0.0);
             },
             dir / "name_entry.png");
         entry.type(U'Y');
@@ -131,7 +131,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             target,
             [&]
             {
-                render::draw_name_entry(entry, 420, 0.0);
+                render::draw_name_entry(entry, 420, 2, 0.0);
             },
             dir / "name_entry_ok.png");
 

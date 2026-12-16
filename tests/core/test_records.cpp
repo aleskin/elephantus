@@ -38,6 +38,18 @@ TEST(Records, BestFirstAndEqualPointsGoBelowTheOlder)
     EXPECT_EQ(records.best("ball"), 0);
 }
 
+TEST(Records, PlaceIsZeroOnlyForANewBest)
+{
+    Records records;
+    EXPECT_EQ(records.place("circus", 5), 0U);
+    records.add("circus", "ПАПА", 30);
+    records.add("circus", "ПОЛИНА", 20);
+    EXPECT_EQ(records.place("circus", 31), 0U);
+    EXPECT_EQ(records.place("circus", 30), 1U);
+    EXPECT_EQ(records.place("circus", 25), 1U);
+    EXPECT_EQ(records.place("circus", 10), 2U);
+}
+
 TEST(Records, KeepsOnlyTheTenBest)
 {
     Records records;

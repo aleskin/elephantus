@@ -42,6 +42,9 @@ public:
     // True when these points would get into the table: above zero and either the table is
     // not full yet or they beat its last line.
     bool qualifies(std::string_view id, int points) const;
+    // The place these points would take, 0 is the first (a new record): below every line with
+    // as many points or more.
+    std::size_t place(std::string_view id, int points) const;
     // Puts the result into the table if it qualifies; its place, 0 is the first.
     std::optional<std::size_t> add(std::string_view id, std::string name, int points);
 

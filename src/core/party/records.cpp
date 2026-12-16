@@ -41,6 +41,13 @@ bool Records::qualifies(std::string_view id, int points) const
     return lines.size() < max_records || points > lines.back().points;
 }
 
+std::size_t Records::place(std::string_view id, int points) const
+{
+    const std::span<const RecordEntry> lines = table(id);
+    return static_cast<std::size_t>(std::ranges::count_if(
+        lines, [points](const RecordEntry& line) { return line.points >= points; }));
+}
+
 std::optional<std::size_t> Records::add(std::string_view id, std::string name, int points)
 {
     if (!qualifies(id, points))

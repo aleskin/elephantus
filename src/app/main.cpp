@@ -274,6 +274,7 @@ struct PendingRecord
 {
     std::string id;
     int points = 0;
+    std::size_t place = 0;
     ce::core::NameEntry entry;
     // The button that ended the run may still be held: no typing until everything is let go.
     bool wait_for_release = true;
@@ -292,6 +293,7 @@ std::optional<PendingRecord> record_to_write(const ce::core::Records& records,
     PendingRecord pending;
     pending.id = game.info().id;
     pending.points = points;
+    pending.place = records.place(pending.id, points);
     return pending;
 }
 
@@ -611,7 +613,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             if (pending_record)
             {
                 ce::render::draw_name_entry(pending_record->entry, pending_record->points,
-                                            GetTime());
+                                            pending_record->place, GetTime());
             }
             break;
         case Screen::HighScores:
