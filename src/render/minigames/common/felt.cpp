@@ -1,5 +1,7 @@
 #include "render/minigames/common/felt.hpp"
 
+#include "render/soft_shapes.hpp"
+
 #include <rlgl.h>
 
 #include <cmath>
@@ -13,34 +15,32 @@ namespace
 constexpr float cup_height = 0.75f;
 constexpr Color cup_tint{255, 255, 255, 255};
 
-void quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
-{
-    for (const Vector3& p : {a, b, c, a, c, d})
-    {
-        rlVertex3f(p.x, p.y, p.z);
-    }
-}
-
 } // namespace
 
 void draw_striped_drum(Vector3 bottom, float radius, float height, int stripes, Color first,
                        Color second)
 {
-    const int slices = stripes * 2;
+    const int slices = stripes * 4;
+    rlCheckRenderBatchLimit(slices * 6);
+    const SoftLight light;
     rlBegin(RL_TRIANGLES);
     for (int i = 0; i < slices; ++i)
     {
-        const Color colour = (i / 2) % 2 == 0 ? first : second;
-        rlColor4ub(colour.r, colour.g, colour.b, colour.a);
+        const Color colour = (i / 4) % 2 == 0 ? first : second;
         const float a0 = 2.0f * PI * static_cast<float>(i) / slices;
         const float a1 = 2.0f * PI * static_cast<float>(i + 1) / slices;
-        const Vector3 low0{bottom.x + radius * std::sin(a0), bottom.y,
-                           bottom.z + radius * std::cos(a0)};
-        const Vector3 low1{bottom.x + radius * std::sin(a1), bottom.y,
-                           bottom.z + radius * std::cos(a1)};
+        const Vector3 n0{std::sin(a0), 0.0f, std::cos(a0)};
+        const Vector3 n1{std::sin(a1), 0.0f, std::cos(a1)};
+        const Vector3 low0{bottom.x + radius * n0.x, bottom.y, bottom.z + radius * n0.z};
+        const Vector3 low1{bottom.x + radius * n1.x, bottom.y, bottom.z + radius * n1.z};
         const Vector3 high0{low0.x, bottom.y + height, low0.z};
         const Vector3 high1{low1.x, bottom.y + height, low1.z};
-        quad(low0, low1, high1, high0);
+        light.vertex(low0, n0, colour);
+        light.vertex(low1, n1, colour);
+        light.vertex(high1, n1, colour);
+        light.vertex(low0, n0, colour);
+        light.vertex(high1, n1, colour);
+        light.vertex(high0, n0, colour);
     }
     rlEnd();
 }
@@ -52,7 +52,7 @@ void draw_banded_box(Vector3 bottom, Vector3 size, int bands, Color first, Color
     {
         const Color colour = i % 2 == 0 ? first : second;
         const Vector3 centre{bottom.x, bottom.y + band * (static_cast<float>(i) + 0.5f), bottom.z};
-        DrawCube(centre, size.x, band, size.z, colour);
+        soft_cube(centre, Vector3{size.x, band, size.z}, colour);
     }
 }
 

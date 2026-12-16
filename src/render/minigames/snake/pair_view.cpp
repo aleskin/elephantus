@@ -1,5 +1,7 @@
 #include "render/minigames/snake/pair_view.hpp"
 
+#include "render/soft_shapes.hpp"
+
 #include <raylib.h>
 #include <rlgl.h>
 
@@ -53,7 +55,7 @@ void part(Vector3 centre, Vector3 size, Color colour)
     rlPushMatrix();
     rlTranslatef(centre.x, centre.y, centre.z);
     rlScalef(size.x, size.y, size.z);
-    DrawSphereEx(Vector3{}, 0.5f, round_slices / 2, round_slices, colour);
+    soft_sphere(Vector3{}, 0.5f, colour, round_slices);
     rlPopMatrix();
 }
 
@@ -70,7 +72,7 @@ void bead_eye(Vector3 centre, float size, bool sad_face)
 
 void stick(Vector3 from, Vector3 to, float radius, Color colour)
 {
-    DrawCylinderEx(from, to, radius, radius, round_slices, colour);
+    soft_cylinder(from, to, radius, radius, colour, round_slices);
 }
 
 Color sad(Color colour)

@@ -99,6 +99,7 @@ set(CE_GAME_SOURCES
     src/render/camera.cpp
     src/render/text.cpp
     src/render/models.cpp
+    src/render/soft_shapes.cpp
     src/render/sprites.cpp
     # Screens around the mini-games.
     src/render/screens/menu.cpp

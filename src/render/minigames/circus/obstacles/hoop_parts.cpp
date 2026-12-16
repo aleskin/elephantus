@@ -1,5 +1,7 @@
 #include "render/minigames/circus/obstacles/obstacle.hpp"
 
+#include "render/soft_shapes.hpp"
+
 #include <raylib.h>
 #include <rlgl.h>
 
@@ -33,6 +35,12 @@ Vector3 ring_point(float x, float cy, float r, float a, float b)
     return Vector3{x + ring_thickness * std::sin(b), cy + out * std::sin(a), out * std::cos(a)};
 }
 
+// Out of the tube at that point.
+Vector3 ring_normal(float a, float b)
+{
+    return Vector3{std::sin(b), std::cos(b) * std::sin(a), std::cos(b) * std::cos(a)};
+}
+
 } // namespace
 
 void draw_ring(const core::circus::Hoop& hoop)
@@ -41,25 +49,26 @@ void draw_ring(const core::circus::Hoop& hoop)
     const float x = static_cast<float>(hoop.x);
     const float cy = static_cast<float>(hoop.height);
     const float r = static_cast<float>(hoop.radius);
+    rlCheckRenderBatchLimit(ring_segments * tube_sides * 6);
+    const SoftLight light;
     rlBegin(RL_TRIANGLES);
     for (int i = 0; i < ring_segments; ++i)
     {
         const Color colour = (i / stripe_segments) % 2 == 0 ? hoop_color : stripe_color;
-        rlColor4ub(colour.r, colour.g, colour.b, colour.a);
         const float a0 = 2.0f * PI * static_cast<float>(i) / ring_segments;
         const float a1 = 2.0f * PI * static_cast<float>(i + 1) / ring_segments;
         for (int j = 0; j < tube_sides; ++j)
         {
             const float b0 = 2.0f * PI * static_cast<float>(j) / tube_sides;
             const float b1 = 2.0f * PI * static_cast<float>(j + 1) / tube_sides;
-            const Vector3 p00 = ring_point(x, cy, r, a0, b0);
-            const Vector3 p01 = ring_point(x, cy, r, a0, b1);
-            const Vector3 p10 = ring_point(x, cy, r, a1, b0);
-            const Vector3 p11 = ring_point(x, cy, r, a1, b1);
-            for (const Vector3& p : {p00, p10, p11, p00, p11, p01})
-            {
-                rlVertex3f(p.x, p.y, p.z);
-            }
+            const auto put = [&](float a, float b)
+            { light.vertex(ring_point(x, cy, r, a, b), ring_normal(a, b), colour); };
+            put(a0, b0);
+            put(a1, b0);
+            put(a1, b1);
+            put(a0, b0);
+            put(a1, b1);
+            put(a0, b1);
         }
     }
     rlEnd();
@@ -71,7 +80,7 @@ void draw_ring(const core::circus::Hoop& hoop)
                         ring_segments;
         for (const float side : {PI / 2.0f, -PI / 2.0f})
         {
-            DrawSphere(ring_point(x, cy, r, a, side), star_radius, star_color);
+            soft_sphere(ring_point(x, cy, r, a, side), star_radius, star_color, 8);
         }
     }
 }
@@ -82,11 +91,12 @@ void draw_pole(const core::circus::Hoop& hoop)
     const float cy = static_cast<float>(hoop.height);
     const float r = static_cast<float>(hoop.radius);
     const float pole_z = -(r + 0.3f);
-    DrawCylinderEx(Vector3{x, 0.0f, pole_z}, Vector3{x, cy, pole_z}, pole_radius, pole_radius, 8,
-                   pole_color);
-    DrawCylinderEx(Vector3{x, cy, pole_z}, Vector3{x, cy, -r}, pole_radius, pole_radius, 8,
-                   pole_color);
-    DrawCylinder(Vector3{x, 0.0f, pole_z}, 0.25f, 0.2f, 0.12f, 14, base_color);
+    soft_cylinder(Vector3{x, 0.0f, pole_z}, Vector3{x, cy, pole_z}, pole_radius, pole_radius,
+                  pole_color, 8);
+    soft_cylinder(Vector3{x, cy, pole_z}, Vector3{x, cy, -r}, pole_radius, pole_radius,
+                  pole_color, 8);
+    soft_cylinder(Vector3{x, 0.0f, pole_z}, Vector3{x, 0.12f, pole_z}, 0.25f, 0.2f, base_color,
+                  14);
 }
 
 } // namespace ce::render::circus

@@ -6,7 +6,7 @@ namespace ce::render
 namespace
 {
 
-constexpr float distance = 12.0f;
+constexpr float distance = 9.5f;
 constexpr float eye_height = 2.5f;
 constexpr float look_height = 1.2f;
 constexpr float field_of_view = 45.0f;

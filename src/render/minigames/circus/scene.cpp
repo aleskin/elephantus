@@ -16,7 +16,7 @@ namespace
 {
 
 // The camera looks a little ahead of the elephant, so the next hoop comes into view early.
-constexpr float look_ahead = 6.0f;
+constexpr float look_ahead = 3.0f;
 // Above the tent wall: the dark top of the tent.
 constexpr Color background{70, 24, 30, 255};
 // Objects farther than this from the middle of the screen are out of sight and not drawn.

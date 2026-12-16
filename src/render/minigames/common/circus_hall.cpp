@@ -33,14 +33,14 @@ constexpr std::array<Color, 6> flags = {{
 // Sizes for scale 1 (the elephant), metres.
 constexpr float margin = 10.0f;
 constexpr float floor_front_z = 11.0f;
-constexpr float barrier_z = -2.5f;
+constexpr float barrier_z = -4.0f;
 constexpr float barrier_height = 0.6f;
 constexpr float barrier_thickness = 0.3f;
 constexpr float trim_height = 0.08f;
 constexpr float star_step = 1.6f;
 constexpr float star_radius = 0.17f;
 constexpr int rows = 5;
-constexpr float first_row_z = -3.2f;
+constexpr float first_row_z = -4.7f;
 constexpr float row_depth = 1.15f;
 constexpr float first_row_top = 0.55f;
 constexpr float row_rise = 0.8f;

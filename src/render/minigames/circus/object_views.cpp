@@ -2,6 +2,7 @@
 
 #include "render/minigames/circus/obstacles/obstacle.hpp"
 #include "render/minigames/common/felt.hpp"
+#include "render/soft_shapes.hpp"
 
 #include <raylib.h>
 
@@ -63,8 +64,8 @@ void draw_podium(const core::circus::Podium& podium, Props& props)
     const float h = static_cast<float>(podium.height);
     draw_banded_box(Vector3{x, 0.0f, 0.0f}, Vector3{w, h - podium_top, podium_depth},
                     podium_bands, podium_red, podium_white);
-    DrawCube(Vector3{x, h - podium_top / 2.0f, 0.0f}, w + 0.1f, podium_top, podium_depth + 0.1f,
-             podium_top_color);
+    soft_cube(Vector3{x, h - podium_top / 2.0f, 0.0f},
+              Vector3{w + 0.1f, podium_top, podium_depth + 0.1f}, podium_top_color);
     const float star = std::min(w, h) * 0.3f;
     draw_star(Vector3{x, h / 2.0f, podium_depth / 2.0f + 0.01f}, star, star_color);
     draw_cup(props, Vector3{x, h, 0.0f}, podium_depth);

@@ -4,7 +4,10 @@
 #include <rlgl.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <span>
+#include <string_view>
 
 namespace ce::render::circus
 {
@@ -198,52 +201,137 @@ void draw_greeting(const core::circus::Elephant& elephant)
     rlPopMatrix();
 }
 
-// TODO(CEL-00067-06, CEL-00094): how the model walks on two legs and lies when it falls
-// comes with joints; for now the whole model leans back about the back of its hind feet, and
-// when fallen it lies on its belly - legs tucked under the floor, head down.
+// The model leans back about the back of its hind feet onto two legs; the hind legs turn back
+// to stand straight and step «топ-топ» as far as it walks (owner, 2026-12-15: it slid). Ears,
+// trunk and tail sway by themselves. When fallen it lies on its belly, legs spread out.
 constexpr float walk_lean = 60.0f;
 constexpr float hind_feet_back = 0.59f; // from the middle of the body
+// How much the straightened hind legs would sink into the floor; the model goes up by it.
+constexpr float upright_lift = 0.09f;
+constexpr float stride = 0.7f; // metres for a step of both hind legs
+constexpr float step_swing = 16.0f;
+constexpr float step_lift = 0.13f;
+constexpr float arm_swing = 22.0f;
+constexpr float salto_tuck = 45.0f;
+constexpr float fallen_spread = 75.0f;
 constexpr float fallen_sink = 0.38f;
 constexpr float fallen_tilt = -8.0f;
 constexpr Color model_fallen_tint{255, 185, 185, 255};
 // Where the eye of assets/models/elephant.parts.txt ends up in the fallen pose.
 constexpr Vector3 fallen_model_eye{1.04f, 0.54f, 0.33f};
 
+class Pose
+{
+public:
+    void add(std::string_view name, float swing, Vector3 shift = {})
+    {
+        if (count_ < moves_.size())
+        {
+            moves_[count_++] = PartMove{name, swing, shift};
+        }
+    }
+
+    std::span<const PartMove> moves() const
+    {
+        return std::span<const PartMove>{moves_.data(), count_};
+    }
+
+private:
+    std::array<PartMove, 16> moves_{};
+    std::size_t count_ = 0;
+};
+
+float wave(double seconds, double per_second, double offset = 0.0)
+{
+    return static_cast<float>(std::sin(2.0 * PI * (seconds * per_second + offset)));
+}
+
+void add_idle(Pose& pose, double seconds, float speed)
+{
+    pose.add("ear_near", 10.0f * wave(seconds, 0.7 * speed));
+    pose.add("ear_far", -10.0f * wave(seconds, 0.7 * speed));
+    pose.add("trunk_top", 6.0f * wave(seconds, 0.5 * speed, 0.2));
+    pose.add("trunk_tip", 14.0f * wave(seconds, 0.5 * speed, 0.45));
+    pose.add("tail", 18.0f * wave(seconds, 1.1 * speed));
+}
+
+// `up` 0 on four legs, 1 on two; `x` is how far it went, for the steps.
+void add_upright(Pose& pose, float up, float x)
+{
+    const float lean = walk_lean * up;
+    const float turn = lean * DEG2RAD;
+    const float phase = 2.0f * PI * x / stride;
+    const char* legs[] = {"leg_back_near", "leg_back_far"};
+    for (int i = 0; i < 2; ++i)
+    {
+        const float s = std::sin(phase + PI * static_cast<float>(i)) * up;
+        const float lift = step_lift * std::max(0.0f, s);
+        // Straight up in the world is this in the leaning body.
+        pose.add(legs[i], -lean + step_swing * s,
+                 Vector3{lift * std::sin(turn), lift * std::cos(turn), 0.0f});
+    }
+    pose.add("leg_front_near", arm_swing * std::sin(phase + PI) * up);
+    pose.add("leg_front_far", arm_swing * std::sin(phase) * up);
+}
+
 void draw_with_model(const core::circus::Elephant& elephant, const GameModel& model, double seconds)
 {
     const float x = static_cast<float>(elephant.x);
     const float y = static_cast<float>(elephant.y);
     const Vector3 feet{x, y, 0.0f};
-    const Vector3 hind_feet{x - hind_feet_back, y, 0.0f};
+    Pose pose;
     switch (elephant.state)
     {
     case core::circus::ElephantState::Standing:
-        draw_model(model, feet, feet, 0.0f, WHITE);
+        add_idle(pose, seconds, 1.0f);
+        draw_model(model, feet, feet, 0.0f, WHITE, pose.moves());
         break;
     case core::circus::ElephantState::Rising:
-        draw_model(model, feet, hind_feet, walk_lean * static_cast<float>(elephant.rise), WHITE);
-        break;
     case core::circus::ElephantState::Walking:
-        draw_model(model, feet, hind_feet, walk_lean, WHITE);
+    {
+        const bool walking = elephant.state == core::circus::ElephantState::Walking;
+        const float up = walking ? 1.0f : static_cast<float>(std::clamp(elephant.rise, 0.0, 1.0));
+        add_idle(pose, seconds, walking ? 2.0f : 1.0f);
+        add_upright(pose, up, x);
+        const Vector3 raised{x, y + upright_lift * up, 0.0f};
+        draw_model(model, raised, Vector3{x - hind_feet_back, raised.y, 0.0f}, walk_lean * up,
+                   WHITE, pose.moves());
         break;
+    }
     case core::circus::ElephantState::Jumping:
+        add_idle(pose, seconds, 2.5f);
+        pose.add("leg_front_near", -salto_tuck);
+        pose.add("leg_front_far", -salto_tuck);
+        pose.add("leg_back_near", salto_tuck);
+        pose.add("leg_back_far", salto_tuck);
         draw_model(model, feet, Vector3{x, static_cast<float>(elephant.centre_y()), 0.0f},
-                   salto_angle(elephant), WHITE);
+                   salto_angle(elephant), WHITE, pose.moves());
         break;
     case core::circus::ElephantState::Fallen:
     {
+        pose.add("leg_front_near", fallen_spread);
+        pose.add("leg_front_far", fallen_spread);
+        pose.add("leg_back_near", -fallen_spread);
+        pose.add("leg_back_far", -fallen_spread);
+        pose.add("tail", -40.0f);
+        pose.add("ear_near", -15.0f);
+        pose.add("ear_far", 15.0f);
         const Vector3 lying{x, -fallen_sink, 0.0f};
-        draw_model(model, lying, lying, fallen_tilt, model_fallen_tint);
+        draw_model(model, lying, lying, fallen_tilt, model_fallen_tint, pose.moves());
         draw_tears(Vector3{x + fallen_model_eye.x, fallen_model_eye.y, fallen_model_eye.z},
                    seconds);
         break;
     }
     case core::circus::ElephantState::Greeting:
-        // TODO(CEL-00067-06): the model turns and bows; waving needs a model with legs.
-        push_greeting(elephant, greeting_pose(elephant.greeting));
-        draw_model(model, Vector3{}, Vector3{}, 0.0f, WHITE);
+    {
+        const GreetingPose greeting = greeting_pose(elephant.greeting);
+        add_idle(pose, seconds, 1.5f);
+        pose.add("leg_front_near", greeting.wave);
+        push_greeting(elephant, greeting);
+        draw_model(model, Vector3{}, Vector3{}, 0.0f, WHITE, pose.moves());
         rlPopMatrix();
         break;
+    }
     }
 }
 

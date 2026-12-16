@@ -4,6 +4,7 @@
 #include "render/minigames/common/feather.hpp"
 #include "render/minigames/common/felt.hpp"
 #include "render/minigames/snake/pair_view.hpp"
+#include "render/soft_shapes.hpp"
 
 #include <raylib.h>
 
@@ -21,7 +22,7 @@ using core::snake::Obstacle;
 using core::snake::Place;
 
 // The pair is small: the camera comes closer than for the elephant.
-constexpr float distance = 7.0f;
+constexpr float distance = 5.6f;
 constexpr float eye_height = 1.6f;
 constexpr float look_height = 0.8f;
 constexpr float field_of_view = 45.0f;
@@ -34,7 +35,6 @@ constexpr Color background{70, 24, 30, 255};
 constexpr float hall_scale = 0.55f;
 constexpr Color marker_colour{214, 160, 92, 255};
 // Polina's palette (art/style.md); the black edge is her felt-tip contour.
-constexpr Color edge_colour{30, 30, 30, 255};
 // TODO(CEL-00092): how the obstacles look is Polina's call.
 constexpr Color box_colour{63, 167, 214, 255};
 constexpr Color post_colour{251, 248, 240, 255};
@@ -67,8 +67,7 @@ Camera3D camera_at(float focus_x)
 void block(float x, float bottom, float top, float width, float depth, Color colour)
 {
     const Vector3 centre{x, (bottom + top) / 2.0f, 0.0f};
-    DrawCube(centre, width, top - bottom, depth, colour);
-    DrawCubeWires(centre, width, top - bottom, depth, edge_colour);
+    soft_cube(centre, Vector3{width, top - bottom, depth}, colour);
 }
 
 void posts(float x, float top)
@@ -76,7 +75,7 @@ void posts(float x, float top)
     for (const float z : {obstacle_depth / 2.0f, -obstacle_depth / 2.0f})
     {
         const Vector3 centre{x, top / 2.0f, z};
-        DrawCube(centre, post_size, top, post_size, post_colour);
+        soft_cube(centre, Vector3{post_size, top, post_size}, post_colour);
     }
 }
 

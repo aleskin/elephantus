@@ -1,6 +1,7 @@
 #include "render/models.hpp"
 
 #include "core/text/kv_file.hpp"
+#include "render/soft_shapes.hpp"
 
 #include <rlgl.h>
 
@@ -81,11 +82,6 @@ Color part_colour(const core::PartColor& colour, Color tint)
     return Color{times(colour.r, tint.r), times(colour.g, tint.g), times(colour.b, tint.b), tint.a};
 }
 
-Color darker(Color colour)
-{
-    return Color{times(colour.r, 150), times(colour.g, 150), times(colour.b, 150), colour.a};
-}
-
 // A shape filling the box from -0.5 to 0.5 on every axis.
 void draw_unit_shape(core::PartShape shape, Color colour)
 {
@@ -94,30 +90,50 @@ void draw_unit_shape(core::PartShape shape, Color colour)
     switch (shape)
     {
     case core::PartShape::Box:
-        DrawCube(Vector3{}, 1.0f, 1.0f, 1.0f, colour);
-        DrawCubeWires(Vector3{}, 1.0f, 1.0f, 1.0f, darker(colour));
+        soft_cube(Vector3{}, Vector3{1.0f, 1.0f, 1.0f}, colour);
         break;
     case core::PartShape::Sphere:
-        DrawSphereEx(Vector3{}, 0.5f, round_slices / 2, round_slices, colour);
+        soft_sphere(Vector3{}, 0.5f, colour, round_slices);
         break;
     case core::PartShape::Cylinder:
-        DrawCylinderEx(bottom, top, 0.5f, 0.5f, round_slices, colour);
+        soft_cylinder(bottom, top, 0.5f, 0.5f, colour, round_slices);
         break;
     case core::PartShape::Cone:
-        DrawCylinderEx(bottom, top, 0.5f, 0.0f, round_slices, colour);
+        soft_cylinder(bottom, top, 0.5f, 0.0f, colour, round_slices);
         break;
     }
 }
 
-void draw_part(const core::PartModel& model, int index, Color tint)
+PartMove move_of(std::span<const PartMove> moves, std::string_view name)
+{
+    for (const PartMove& move : moves)
+    {
+        if (move.name == name)
+        {
+            return move;
+        }
+    }
+    return PartMove{};
+}
+
+void draw_part(const core::PartModel& model, int index, Color tint, std::span<const PartMove> moves)
 {
     const core::Part& part = model.parts[static_cast<std::size_t>(index)];
+    const PartMove move = move_of(moves, part.name);
     rlPushMatrix();
-    rlTranslatef(static_cast<float>(part.place.x), static_cast<float>(part.place.y),
-                 static_cast<float>(part.place.z));
+    rlTranslatef(static_cast<float>(part.place.x) + move.shift.x,
+                 static_cast<float>(part.place.y) + move.shift.y,
+                 static_cast<float>(part.place.z) + move.shift.z);
     rlRotatef(static_cast<float>(part.turn.x), 1.0f, 0.0f, 0.0f);
     rlRotatef(static_cast<float>(part.turn.y), 0.0f, 1.0f, 0.0f);
     rlRotatef(static_cast<float>(part.turn.z), 0.0f, 0.0f, 1.0f);
+    if (move.swing != 0.0f)
+    {
+        const float hang = static_cast<float>(part.size.y) / 2.0f;
+        rlTranslatef(0.0f, hang, 0.0f);
+        rlRotatef(move.swing, 0.0f, 0.0f, 1.0f);
+        rlTranslatef(0.0f, -hang, 0.0f);
+    }
     rlPushMatrix();
     rlScalef(static_cast<float>(part.size.x), static_cast<float>(part.size.y),
              static_cast<float>(part.size.z));
@@ -127,13 +143,14 @@ void draw_part(const core::PartModel& model, int index, Color tint)
     {
         if (model.parts[child].parent == index)
         {
-            draw_part(model, static_cast<int>(child), tint);
+            draw_part(model, static_cast<int>(child), tint, moves);
         }
     }
     rlPopMatrix();
 }
 
-void draw_parts(const core::PartModel& model, const core::ModelFit& fit, Color tint)
+void draw_parts(const core::PartModel& model, const core::ModelFit& fit, Color tint,
+                std::span<const PartMove> moves)
 {
     const auto scale = static_cast<float>(fit.scale);
     rlPushMatrix();
@@ -144,7 +161,7 @@ void draw_parts(const core::PartModel& model, const core::ModelFit& fit, Color t
     {
         if (model.parts[i].parent < 0)
         {
-            draw_part(model, static_cast<int>(i), tint);
+            draw_part(model, static_cast<int>(i), tint, moves);
         }
     }
     rlPopMatrix();
@@ -218,7 +235,8 @@ const GameModel* Models::find(std::string_view name)
     return it->second.model ? &*it->second.model : nullptr;
 }
 
-void draw_model(const GameModel& model, Vector3 feet, Vector3 pivot, float roll, Color tint)
+void draw_model(const GameModel& model, Vector3 feet, Vector3 pivot, float roll, Color tint,
+                std::span<const PartMove> moves)
 {
     const core::ModelFit& fit = model.fit;
     const auto scale = static_cast<float>(fit.scale);
@@ -236,7 +254,7 @@ void draw_model(const GameModel& model, Vector3 feet, Vector3 pivot, float roll,
     }
     else
     {
-        draw_parts(model.parts, fit, tint);
+        draw_parts(model.parts, fit, tint, moves);
     }
     rlPopMatrix();
 }
