@@ -28,19 +28,20 @@ constexpr Color star_color{63, 167, 214, 255};
 void draw_hoop_on_drum(const core::circus::Hoop& hoop, Props& /*props*/)
 {
     const float height = static_cast<float>(hoop.bottom());
+    const float z = behind_the_elephant - drum_radius;
     const float x = static_cast<float>(hoop.x);
     if (height <= 2.0f * drum_rim)
     {
         return;
     }
-    draw_striped_drum(Vector3{x, 0.0f, 0.0f}, drum_radius, height, drum_stripes, drum_red,
+    draw_striped_drum(Vector3{x, 0.0f, z}, drum_radius, height, drum_stripes, drum_red,
                       drum_white);
     const float rim = drum_radius + 0.02f;
-    soft_cylinder(Vector3{x, 0.0f, 0.0f}, Vector3{x, drum_rim, 0.0f}, rim, rim, drum_rim_color,
+    soft_cylinder(Vector3{x, 0.0f, z}, Vector3{x, drum_rim, z}, rim, rim, drum_rim_color,
                   drum_slices);
-    soft_cylinder(Vector3{x, height - drum_rim, 0.0f}, Vector3{x, height, 0.0f}, rim, rim,
+    soft_cylinder(Vector3{x, height - drum_rim, z}, Vector3{x, height, z}, rim, rim,
                   drum_rim_color, drum_slices);
-    draw_star(Vector3{x, height / 2.0f, drum_radius + 0.01f}, height * 0.25f, star_color);
+    draw_star(Vector3{x, height / 2.0f, z + drum_radius + 0.01f}, height * 0.25f, star_color);
 }
 
 } // namespace ce::render::circus

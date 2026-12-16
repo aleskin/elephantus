@@ -8,8 +8,6 @@ namespace
 {
 
 constexpr float float_above_floor = 0.05f;
-// The feather stands on the path, not behind it: closer and bigger.
-constexpr float on_the_path = 0.25f;
 // The soft hat tip may stick out above what the elephant really touches: kinder than the
 // other way round.
 constexpr float hat_above_bottom = 0.1f;
@@ -26,7 +24,7 @@ void draw_hoop_with_feather(const core::circus::Hoop& hoop, Props& props)
     {
         return;
     }
-    const Vector3 bottom{static_cast<float>(hoop.x), float_above_floor, on_the_path};
+    const Vector3 bottom{static_cast<float>(hoop.x), float_above_floor, behind_the_elephant};
     draw_magic_feather(props.feather, bottom, height);
 }
 
