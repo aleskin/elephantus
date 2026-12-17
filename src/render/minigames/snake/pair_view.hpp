@@ -6,7 +6,8 @@ namespace ce::render::snake
 {
 
 // Owner (2026-12-17): the perch stands near the audience, a little ahead of the coiled snake, so
-// the parrot is seen at the start and flies to the snake towards the screen.
+// the parrot is seen at the start and flies to the snake towards the screen. z - from the stage
+// line (stage.hpp).
 inline constexpr double perch_offset = -0.8;
 inline constexpr float perch_height = 1.0f;
 inline constexpr float perch_z = -1.4f;

@@ -8,9 +8,10 @@ namespace ce::render
 {
 
 // The magic witch feather (CEL-00110), drawn inside BeginMode3D: the felt feather in a purple
-// witch hat with a broom from the picture Polina chose (CEL-00115), a little behind the path so
-// the heroes pass in front of it. Without `pictures` - a stand-in from shapes. It fits into
-// `height` metres above `bottom` (the middle of its lowest point).
+// witch hat with a broom from the picture Polina chose (CEL-00115). The picture stands right at
+// `bottom` and writes no depth: draw it before the heroes, and they pass in front of it. Without
+// `pictures` - a stand-in from shapes. It fits into `height` metres above `bottom` (the middle of
+// its lowest point).
 void draw_magic_feather(SpriteSet& pictures, Vector3 bottom, float height);
 
 } // namespace ce::render

@@ -10,7 +10,7 @@ namespace ce::render
 struct HallView
 {
     float scale = 1.0f;
-    // The path runs along z = 0; the hall goes from `from_x` to `to_x`.
+    // The hall goes from `from_x` to `to_x` around the stage line at z = 0 (stage.hpp).
     float from_x = 0.0f;
     float to_x = 0.0f;
     // Only what is near the camera is drawn.

@@ -4,6 +4,7 @@
 #include "render/minigames/circus/elephant_view.hpp"
 #include "render/minigames/circus/locations/location.hpp"
 #include "render/minigames/circus/object_views.hpp"
+#include "render/minigames/common/stage.hpp"
 
 #include <raylib.h>
 
@@ -21,6 +22,8 @@ constexpr float look_ahead = 3.0f;
 constexpr Color background{70, 24, 30, 255};
 // Objects farther than this from the middle of the screen are out of sight and not drawn.
 constexpr double visible_half_width = 16.0;
+// The elephant and everything on its path stand on this line (CEL-00126).
+constexpr StageLine stage{0.0f};
 
 } // namespace
 
@@ -37,17 +40,21 @@ void draw_scene(const core::circus::World& world, const GameModel* elephant, Pro
     BeginMode3D(camera);
     if (const LocationView* location = find_location(level.location))
     {
-        const PlaceContext place{props.audience, static_cast<float>(focus_x), world.time()};
+        const PlaceContext place{props.audience, static_cast<float>(focus_x), world.time(), stage};
         location->draw(level, place);
     }
-    for (const core::circus::LevelObject& object : level.objects)
     {
-        if (std::abs(core::circus::object_x(object) - focus_x) <= visible_half_width)
+        const OnStageLine on_stage(stage);
+        // The obstacles first: the drum and the feather write no depth, the elephant is in front.
+        for (const core::circus::LevelObject& object : level.objects)
         {
-            draw_object(object, props);
+            if (std::abs(core::circus::object_x(object) - focus_x) <= visible_half_width)
+            {
+                draw_object(object, props);
+            }
         }
+        draw_elephant(shown, elephant, world.time());
     }
-    draw_elephant(shown, elephant, world.time());
     EndMode3D();
 }
 

@@ -116,6 +116,7 @@ set(CE_GAME_SOURCES
     src/render/minigames/common/felt.cpp
     src/render/minigames/common/hoop_parts.cpp
     src/render/minigames/common/circus_hall.cpp
+    src/render/minigames/common/stage.cpp
     src/render/minigames/circus/circus_play.cpp
     src/render/minigames/circus/elephant_view.cpp
     src/render/minigames/circus/scene.cpp

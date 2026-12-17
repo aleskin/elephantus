@@ -34,7 +34,6 @@ constexpr Color straw_colour{220, 180, 90, 255};
 
 // The side view with the witch in front, facing the heroes that come from the left.
 constexpr std::size_t side_view = 2;
-constexpr float behind_path = 0.25f;
 
 void ellipsoid(Vector3 centre, Vector3 radii, Color colour)
 {
@@ -54,7 +53,7 @@ void draw_magic_feather(SpriteSet& pictures, Vector3 bottom, float height)
     {
         const Texture2D& view = views.size() > side_view ? views[side_view] : views.front();
         const NoDepthWrites flat;
-        draw_picture(view, Vector3{bottom.x, bottom.y, bottom.z - behind_path}, height, WHITE);
+        draw_picture(view, bottom, height, WHITE);
         return;
     }
     const float l = height / tall;

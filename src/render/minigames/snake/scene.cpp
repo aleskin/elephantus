@@ -4,6 +4,7 @@
 #include "render/minigames/common/feather.hpp"
 #include "render/minigames/common/felt.hpp"
 #include "render/minigames/common/hoop_parts.hpp"
+#include "render/minigames/common/stage.hpp"
 #include "render/minigames/snake/pair_view.hpp"
 #include "render/soft_shapes.hpp"
 
@@ -34,22 +35,17 @@ constexpr double visible_half_width = 10.0;
 constexpr Color background{70, 24, 30, 255};
 // The pair is small: so is its circus hall (CEL-00113).
 constexpr float hall_scale = 0.55f;
-constexpr Color marker_colour{214, 160, 92, 255};
+// The pair and everything on its path stand on this line (CEL-00126).
+constexpr StageLine stage{0.0f};
 // Polina's palette (art/style.md); the black edge is her felt-tip contour.
 // TODO(CEL-00092): how the obstacles look is Polina's call.
 constexpr Color post_colour{251, 248, 240, 255};
 constexpr Color bar_colour{244, 210, 60, 255};
 // See-through, so the pair is seen when it goes under.
 constexpr Color curtain_colour{138, 79, 194, 170};
-// Red and white felt bands, a gold top and a yellow star, as in the picture (CEL-00115).
-constexpr Color podium_colour{226, 50, 43, 255};
-constexpr Color podium_white{251, 248, 240, 255};
-constexpr Color podium_top_colour{244, 210, 60, 255};
-constexpr Color star_colour{250, 214, 60, 255};
 constexpr int podium_bands = 5;
 constexpr float obstacle_depth = 1.2f;
 constexpr float post_size = 0.08f;
-constexpr float marker_step = 5.0f;
 constexpr float feather_height = 0.62f;
 constexpr float feather_gap = 0.03f;
 constexpr float feather_bob = 0.04f;
@@ -80,52 +76,52 @@ void posts(float x, float top)
     }
 }
 
-void draw_floor(const core::snake::LevelData& level, SpriteSet& audience, float focus_x,
-                double time)
+void draw_hall(const core::snake::LevelData& level, SpriteSet& audience, float focus_x,
+               double time)
 {
     const float length = static_cast<float>(level.length);
     draw_circus_hall(audience, HallView{hall_scale, 0.0f, length, focus_x, time});
-    for (float x = 0.0f; x <= length + 0.01f; x += marker_step)
-    {
-        DrawCube(Vector3{x, 0.005f, 1.0f}, 0.05f, 0.01f, 0.6f, marker_colour);
-    }
-    if (!level.podium)
-    {
-        DrawCube(Vector3{length, 0.01f, 0.0f}, 0.15f, 0.02f, 3.0f, WHITE);
-    }
 }
 
-// Owner (2026-12-16): what the elephant jumps over, the pair flies over too - the same circus
-// drum. Drawn before the pair and without depth: the pair is always seen in front of it.
-void draw_low_obstacle(const Obstacle& obstacle)
+// What the pair passes in front of, drawn before it: the drum and the feather write no depth
+// (the pair is always seen in front of them), the ring keeps depth - the pair flies through it.
+void draw_behind_pair(const Obstacle& obstacle, Props& props, double time)
 {
     const float x = static_cast<float>(obstacle.x);
-    if (obstacle.look == Look::Ring)
+    if (obstacle.place == Place::Low && obstacle.look == Look::Ring)
     {
-        // Owner (2026-12-17): the elephant's ring; the pair flies through it, so it keeps depth.
+        // Owner (2026-12-17): the elephant's ring.
         const float centre = static_cast<float>(Obstacle::ring_centre);
         const float radius = static_cast<float>(Obstacle::ring_radius);
         draw_circus_ring(x, centre, radius);
         draw_ring_pole(x, centre, radius);
         return;
     }
-    const NoDepthWrites flat;
-    draw_circus_drum(Vector3{x, 0.0f, 0.0f},
-                     static_cast<float>(obstacle.width()) / 2.0f,
-                     static_cast<float>(Obstacle::low_height));
+    if (obstacle.place == Place::Low)
+    {
+        // Owner (2026-12-16): what the elephant jumps over, the pair flies over too.
+        draw_drum_on_path(x, static_cast<float>(obstacle.width()) / 2.0f,
+                          static_cast<float>(Obstacle::low_height));
+        return;
+    }
+    if (obstacle.place == Place::Top && obstacle.look == Look::Feather)
+    {
+        // Owner (2026-12-16): the magic feather flies (CEL-00110) - no posts, no curtain; it
+        // bobs a little, never lower than where the pair ducks under it.
+        const float bob = feather_bob * (1.0f + std::sin(static_cast<float>(time) * 2.5f));
+        const float bottom = static_cast<float>(Obstacle::top_bottom) + feather_gap + bob;
+        draw_magic_feather(props.feather, Vector3{x, bottom, 0.0f}, feather_height);
+    }
 }
 
-void draw_obstacle(const Obstacle& obstacle, Props& props, double time)
+// What stands across the path, drawn after the pair: the curtains are see-through.
+void draw_over_pair(const Obstacle& obstacle)
 {
     const float x = static_cast<float>(obstacle.x);
     const float width = static_cast<float>(obstacle.width());
     const float ceiling = static_cast<float>(Obstacle::ceiling);
-    switch (obstacle.place)
+    if (obstacle.place == Place::Middle)
     {
-    case Place::Low:
-        // Drawn before the pair by draw_low_obstacle.
-        return;
-    case Place::Middle:
         // A bar between two posts; above it the gate is closed by a curtain.
         posts(x, ceiling);
         block(x, static_cast<float>(Obstacle::bar.bottom), static_cast<float>(Obstacle::bar.top),
@@ -133,41 +129,24 @@ void draw_obstacle(const Obstacle& obstacle, Props& props, double time)
         block(x, static_cast<float>(Obstacle::gate_top), ceiling, width, obstacle_depth,
               curtain_colour);
         return;
-    case Place::Top:
-        if (obstacle.look == Look::Feather)
-        {
-            // Owner (2026-12-16): the magic feather flies (CEL-00110) - no posts, no curtain;
-            // it bobs a little, never lower than where the pair ducks under it.
-            const float bob = feather_bob * (1.0f + std::sin(static_cast<float>(time) * 2.5f));
-            const float bottom = static_cast<float>(Obstacle::top_bottom) + feather_gap + bob;
-            draw_magic_feather(props.feather, Vector3{x, bottom, 0.0f}, feather_height);
-            return;
-        }
-        posts(x, ceiling);
+    }
+    if (obstacle.place == Place::Top && obstacle.look != Look::Feather)
+    {
         // A curtain hanging low: duck under it.
+        posts(x, ceiling);
         block(x, static_cast<float>(Obstacle::top_bottom), ceiling, width, obstacle_depth,
               curtain_colour);
-        return;
     }
 }
 
 void draw_podium(const core::snake::Podium& podium, Props& props)
 {
-    constexpr float top = 0.06f;
-    const float x = static_cast<float>(podium.x);
-    const float w = static_cast<float>(podium.width);
-    const float h = static_cast<float>(podium.height);
-    // Owner (2026-12-16): the snake lost its head on the podium. The camera looks from the
-    // right, so a front face far ahead of the path hid the head touching the left face. The
-    // podium grows backwards: its front face stands just in front of the pair.
-    constexpr float front = 0.25f;
-    const float z = front - obstacle_depth / 2.0f;
-    draw_banded_box(Vector3{x, 0.0f, z}, Vector3{w, h - top, obstacle_depth}, podium_bands,
-                    podium_colour, podium_white);
-    soft_cube(Vector3{x, h - top / 2.0f, z}, Vector3{w + 0.1f, top, obstacle_depth + 0.1f},
-              podium_top_colour);
-    draw_star(Vector3{x, h / 2.0f, front + 0.01f}, std::min(w, h) * 0.3f, star_colour);
-    draw_cup(props, Vector3{x, h, 0.0f}, obstacle_depth);
+    // Owner (2026-12-16): the snake lost its head on the podium - its front face must not stand
+    // far ahead of the path; draw_circus_podium puts it at path_front.
+    draw_circus_podium(props, static_cast<float>(podium.x),
+                       Vector3{static_cast<float>(podium.width),
+                               static_cast<float>(podium.height), obstacle_depth},
+                       podium_bands);
 }
 
 } // namespace
@@ -180,25 +159,30 @@ void draw_scene(const core::snake::World& world, Props& props, double alpha)
 
     ClearBackground(background);
     BeginMode3D(camera_at(static_cast<float>(focus_x)));
-    draw_floor(level, props.audience, static_cast<float>(focus_x), world.time());
-    if (level.podium)
+    draw_hall(level, props.audience, static_cast<float>(focus_x), world.time());
     {
-        draw_podium(*level.podium, props);
-    }
-    for (const Obstacle& obstacle : level.obstacles)
-    {
-        if (obstacle.place == Place::Low && std::abs(obstacle.x - focus_x) <= visible_half_width)
+        const OnStageLine on_stage(stage);
+        draw_distance_marks(static_cast<float>(level.length), !level.podium);
+        if (level.podium)
         {
-            draw_low_obstacle(obstacle);
+            draw_podium(*level.podium, props);
         }
-    }
-    // The pair before the other obstacles: the curtains are see-through.
-    draw_pair(shown, level.start_x, world.time(), world.tunables().join_time);
-    for (const Obstacle& obstacle : level.obstacles)
-    {
-        if (std::abs(obstacle.x - focus_x) <= visible_half_width)
+        const auto seen = [focus_x](const Obstacle& obstacle)
+        { return std::abs(obstacle.x - focus_x) <= visible_half_width; };
+        for (const Obstacle& obstacle : level.obstacles)
         {
-            draw_obstacle(obstacle, props, world.time());
+            if (seen(obstacle))
+            {
+                draw_behind_pair(obstacle, props, world.time());
+            }
+        }
+        draw_pair(shown, level.start_x, world.time(), world.tunables().join_time);
+        for (const Obstacle& obstacle : level.obstacles)
+        {
+            if (seen(obstacle))
+            {
+                draw_over_pair(obstacle);
+            }
         }
     }
     EndMode3D();

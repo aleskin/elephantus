@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/minigames/circus/level/level.hpp"
+#include "render/minigames/common/stage.hpp"
 #include "render/sprites.hpp"
 
 #include <string_view>
@@ -8,15 +9,18 @@
 namespace ce::render::circus
 {
 
-// What a place may need besides the level: the spectators' pictures, where the camera is, time.
+// What a place may need besides the level: the spectators' pictures, where the camera is, time,
+// where the elephant's line is.
 struct PlaceContext
 {
     SpriteSet& audience;
     float focus_x;
     double time;
+    StageLine stage;
 };
 
-// The look of a place: floor, walls, background. Drawn inside BeginMode3D.
+// The look of a place: floor, walls, background; what lies on the path - on `stage`. Drawn
+// inside BeginMode3D.
 // A new place = a new file in render/minigames/circus/locations/ + one line in the registry.
 struct LocationView
 {

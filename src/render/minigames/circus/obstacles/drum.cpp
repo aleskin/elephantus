@@ -1,9 +1,6 @@
 #include "render/minigames/circus/obstacles/obstacle.hpp"
 
 #include "render/minigames/common/felt.hpp"
-#include "render/soft_shapes.hpp"
-
-#include <raylib.h>
 
 namespace ce::render::circus
 {
@@ -16,13 +13,11 @@ constexpr float drum_radius = 0.4f;
 
 } // namespace
 
-// look = drum: the drum is as tall as what the elephant jumps over. It stands on the
-// elephant's line; the elephant is drawn after it and always in front (NoDepthWrites).
+// look = drum: the drum is as tall as what the elephant jumps over. It stands on the stage
+// line; the elephant is drawn after it and always in front.
 void draw_hoop_on_drum(const core::circus::Hoop& hoop, Props& /*props*/)
 {
-    const NoDepthWrites flat;
-    draw_circus_drum(Vector3{static_cast<float>(hoop.x), 0.0f, 0.0f}, drum_radius,
-                     static_cast<float>(hoop.bottom()));
+    draw_drum_on_path(static_cast<float>(hoop.x), drum_radius, static_cast<float>(hoop.bottom()));
 }
 
 } // namespace ce::render::circus

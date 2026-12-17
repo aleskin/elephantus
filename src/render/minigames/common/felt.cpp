@@ -1,9 +1,11 @@
 #include "render/minigames/common/felt.hpp"
 
+#include "render/minigames/common/stage.hpp"
 #include "render/soft_shapes.hpp"
 
 #include <rlgl.h>
 
+#include <algorithm>
 #include <cmath>
 
 namespace ce::render
@@ -21,6 +23,13 @@ constexpr Color drum_red{226, 50, 43, 255};
 constexpr Color drum_white{251, 248, 240, 255};
 constexpr Color drum_rim_colour{244, 210, 60, 255};
 constexpr Color drum_star_colour{63, 167, 214, 255};
+constexpr Color podium_red{226, 50, 43, 255};
+constexpr Color podium_white{251, 248, 240, 255};
+constexpr Color podium_top_colour{244, 210, 60, 255};
+constexpr Color podium_star_colour{250, 214, 60, 255};
+constexpr float podium_top = 0.06f;
+// Just behind the hero standing on the podium.
+constexpr float cup_z = -(path_front + 0.2f);
 
 } // namespace
 
@@ -100,15 +109,27 @@ void draw_star(Vector3 centre, float radius, Color colour)
     rlEnd();
 }
 
-void draw_cup(Props& props, Vector3 top, float depth)
+void draw_drum_on_path(float x, float radius, float height)
 {
+    const NoDepthWrites flat;
+    draw_circus_drum(Vector3{x, 0.0f, behind_path_front(2.0f * radius)}, radius, height);
+}
+
+void draw_circus_podium(Props& props, float x, Vector3 size, int bands)
+{
+    const float h = size.y;
+    const float z = behind_path_front(size.z);
+    draw_banded_box(Vector3{x, 0.0f, z}, Vector3{size.x, h - podium_top, size.z}, bands,
+                    podium_red, podium_white);
+    soft_cube(Vector3{x, h - podium_top / 2.0f, z},
+              Vector3{size.x + 0.1f, podium_top, size.z + 0.1f}, podium_top_colour);
+    draw_star(Vector3{x, h / 2.0f, path_front + 0.01f}, std::min(size.x, h) * 0.3f,
+              podium_star_colour);
     const auto& pictures = props.cup.textures();
-    if (pictures.empty())
+    if (!pictures.empty())
     {
-        return;
+        draw_picture(pictures.front(), Vector3{x, h, cup_z}, cup_height, cup_tint);
     }
-    draw_picture(pictures.front(), Vector3{top.x, top.y, top.z - depth * 0.35f}, cup_height,
-                 cup_tint);
 }
 
 } // namespace ce::render
