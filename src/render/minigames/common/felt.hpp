@@ -13,6 +13,9 @@ namespace ce::render
 // A standing drum with vertical stripes, two colours one after another.
 void draw_striped_drum(Vector3 bottom, float radius, float height, int stripes, Color first,
                        Color second);
+// The circus drum from the picture Polina chose (CEL-00115): red and white felt stripes, gold
+// rims and a blue star. The elephant saltos over it, the parrot carries the snake over it.
+void draw_circus_drum(Vector3 bottom, float radius, float height);
 // A box with horizontal bands from the floor up, two colours one after another.
 void draw_banded_box(Vector3 bottom, Vector3 size, int bands, Color first, Color second);
 // A flat five-pointed star facing the camera (+z).

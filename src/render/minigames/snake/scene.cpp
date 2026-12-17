@@ -36,7 +36,6 @@ constexpr float hall_scale = 0.55f;
 constexpr Color marker_colour{214, 160, 92, 255};
 // Polina's palette (art/style.md); the black edge is her felt-tip contour.
 // TODO(CEL-00092): how the obstacles look is Polina's call.
-constexpr Color box_colour{63, 167, 214, 255};
 constexpr Color post_colour{251, 248, 240, 255};
 constexpr Color bar_colour{244, 210, 60, 255};
 // See-through, so the pair is seen when it goes under.
@@ -52,6 +51,7 @@ constexpr float post_size = 0.08f;
 constexpr float marker_step = 5.0f;
 constexpr float feather_height = 0.62f;
 constexpr float feather_gap = 0.03f;
+constexpr float feather_bob = 0.04f;
 
 Camera3D camera_at(float focus_x)
 {
@@ -94,7 +94,17 @@ void draw_floor(const core::snake::LevelData& level, SpriteSet& audience, float 
     }
 }
 
-void draw_obstacle(const Obstacle& obstacle, Props& props)
+// Owner (2026-12-16): what the elephant jumps over, the pair flies over too - the same circus
+// drum. Drawn before the pair and without depth: the pair is always seen in front of it.
+void draw_low_obstacle(const Obstacle& obstacle)
+{
+    const NoDepthWrites flat;
+    draw_circus_drum(Vector3{static_cast<float>(obstacle.x), 0.0f, 0.0f},
+                     static_cast<float>(obstacle.width()) / 2.0f,
+                     static_cast<float>(Obstacle::low_height));
+}
+
+void draw_obstacle(const Obstacle& obstacle, Props& props, double time)
 {
     const float x = static_cast<float>(obstacle.x);
     const float width = static_cast<float>(obstacle.width());
@@ -102,7 +112,7 @@ void draw_obstacle(const Obstacle& obstacle, Props& props)
     switch (obstacle.place)
     {
     case Place::Low:
-        block(x, 0.0f, static_cast<float>(Obstacle::low_height), width, obstacle_depth, box_colour);
+        // Drawn before the pair by draw_low_obstacle.
         return;
     case Place::Middle:
         // A bar between two posts; above it the gate is closed by a curtain.
@@ -113,16 +123,16 @@ void draw_obstacle(const Obstacle& obstacle, Props& props)
               curtain_colour);
         return;
     case Place::Top:
-        posts(x, ceiling);
         if (obstacle.look == Look::Feather)
         {
-            // The magic feather floats low (CEL-00110); above it the gate is closed.
-            const float bottom = static_cast<float>(Obstacle::top_bottom) + feather_gap;
+            // Owner (2026-12-16): the magic feather flies (CEL-00110) - no posts, no curtain;
+            // it bobs a little, never lower than where the pair ducks under it.
+            const float bob = feather_bob * (1.0f + std::sin(static_cast<float>(time) * 2.5f));
+            const float bottom = static_cast<float>(Obstacle::top_bottom) + feather_gap + bob;
             draw_magic_feather(props.feather, Vector3{x, bottom, 0.0f}, feather_height);
-            block(x, bottom + feather_height + feather_gap, ceiling, width, obstacle_depth,
-                  curtain_colour);
             return;
         }
+        posts(x, ceiling);
         // A curtain hanging low: duck under it.
         block(x, static_cast<float>(Obstacle::top_bottom), ceiling, width, obstacle_depth,
               curtain_colour);
@@ -164,13 +174,20 @@ void draw_scene(const core::snake::World& world, Props& props, double alpha)
     {
         draw_podium(*level.podium, props);
     }
-    // The pair before the obstacles: the curtains are see-through.
+    for (const Obstacle& obstacle : level.obstacles)
+    {
+        if (obstacle.place == Place::Low && std::abs(obstacle.x - focus_x) <= visible_half_width)
+        {
+            draw_low_obstacle(obstacle);
+        }
+    }
+    // The pair before the other obstacles: the curtains are see-through.
     draw_pair(shown, level.start_x, world.time(), world.tunables().join_time);
     for (const Obstacle& obstacle : level.obstacles)
     {
         if (std::abs(obstacle.x - focus_x) <= visible_half_width)
         {
-            draw_obstacle(obstacle, props);
+            draw_obstacle(obstacle, props, world.time());
         }
     }
     EndMode3D();

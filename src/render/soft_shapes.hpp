@@ -32,4 +32,16 @@ void soft_cylinder(Vector3 bottom, Vector3 top, float bottom_radius, float top_r
                    Color colour, int slices = 18);
 void soft_cube(Vector3 centre, Vector3 size, Color colour);
 
+// Owner (2026-12-16): no obstacle may cut through a hero. What is drawn while this lives is
+// hidden by what is nearer, but writes no depth itself: a hero drawn later is always seen
+// in front of it, and the see-through parts of a picture hide nothing.
+class NoDepthWrites
+{
+public:
+    NoDepthWrites();
+    ~NoDepthWrites();
+    NoDepthWrites(const NoDepthWrites&) = delete;
+    NoDepthWrites& operator=(const NoDepthWrites&) = delete;
+};
+
 } // namespace ce::render

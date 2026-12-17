@@ -235,4 +235,16 @@ void soft_cube(Vector3 centre, Vector3 size, Color colour)
     rlEnd();
 }
 
+NoDepthWrites::NoDepthWrites()
+{
+    rlDrawRenderBatchActive();
+    rlDisableDepthMask();
+}
+
+NoDepthWrites::~NoDepthWrites()
+{
+    rlDrawRenderBatchActive();
+    rlEnableDepthMask();
+}
+
 } // namespace ce::render

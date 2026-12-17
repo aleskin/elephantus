@@ -1,5 +1,7 @@
 #include "render/minigames/common/feather.hpp"
 
+#include "render/soft_shapes.hpp"
+
 #include <rlgl.h>
 
 #include <cstddef>
@@ -51,6 +53,7 @@ void draw_magic_feather(SpriteSet& pictures, Vector3 bottom, float height)
     if (!views.empty())
     {
         const Texture2D& view = views.size() > side_view ? views[side_view] : views.front();
+        const NoDepthWrites flat;
         draw_picture(view, Vector3{bottom.x, bottom.y, bottom.z - behind_path}, height, WHITE);
         return;
     }

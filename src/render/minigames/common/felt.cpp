@@ -14,6 +14,13 @@ namespace
 
 constexpr float cup_height = 0.75f;
 constexpr Color cup_tint{255, 255, 255, 255};
+constexpr float drum_rim = 0.06f;
+constexpr int drum_slices = 16;
+constexpr int drum_stripes = 8;
+constexpr Color drum_red{226, 50, 43, 255};
+constexpr Color drum_white{251, 248, 240, 255};
+constexpr Color drum_rim_colour{244, 210, 60, 255};
+constexpr Color drum_star_colour{63, 167, 214, 255};
 
 } // namespace
 
@@ -43,6 +50,24 @@ void draw_striped_drum(Vector3 bottom, float radius, float height, int stripes, 
         light.vertex(high0, n0, colour);
     }
     rlEnd();
+}
+
+void draw_circus_drum(Vector3 bottom, float radius, float height)
+{
+    if (height <= 2.0f * drum_rim)
+    {
+        return;
+    }
+    const float x = bottom.x;
+    const float y = bottom.y;
+    const float z = bottom.z;
+    draw_striped_drum(bottom, radius, height, drum_stripes, drum_red, drum_white);
+    const float rim = radius + 0.02f;
+    soft_cylinder(bottom, Vector3{x, y + drum_rim, z}, rim, rim, drum_rim_colour, drum_slices);
+    soft_cylinder(Vector3{x, y + height - drum_rim, z}, Vector3{x, y + height, z}, rim, rim,
+                  drum_rim_colour, drum_slices);
+    draw_star(Vector3{x, y + height / 2.0f, z + radius + 0.01f}, height * 0.25f,
+              drum_star_colour);
 }
 
 void draw_banded_box(Vector3 bottom, Vector3 size, int bands, Color first, Color second)
