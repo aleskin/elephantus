@@ -13,8 +13,7 @@ namespace
 
 bool is_move(Pose pose)
 {
-    return pose == Pose::FlyTogether || pose == Pose::ParrotUp || pose == Pose::Ducked ||
-           pose == Pose::Hop;
+    return pose == Pose::FlyTogether || pose == Pose::ParrotUp || pose == Pose::Ducked;
 }
 
 Span lifted(Span span, double y)
@@ -55,7 +54,6 @@ Span snake_span(const Pair& pair)
     case Pose::Pressed:
     case Pose::ParrotUp:
     case Pose::Ducked:
-    case Pose::Hop:
         return lifted({0.0, 0.2}, pair.y);
     case Pose::Normal:
     case Pose::WingsOpen:
@@ -80,8 +78,6 @@ Span parrot_span(const Pair& pair)
         return lifted({0.65, 1.2}, pair.y + pair.parrot_lift);
     case Pose::Ducked:
         return lifted({0.2, 0.6}, pair.y);
-    case Pose::Hop:
-        return lifted({0.5, 0.9}, pair.y);
     }
     return lifted({0.45, 1.0}, pair.y);
 }
@@ -273,13 +269,13 @@ void World::press(const InputFrame& input, std::vector<Event>& events)
     case Pose::Pressed:
         if (up || down)
         {
-            start_move(down ? Pose::Ducked : Pose::Hop, events);
+            // Owner (2026-12-16): down, up is the same move as up, down - only the order differs.
+            start_move(down ? Pose::Ducked : Pose::ParrotUp, events);
         }
         return;
     case Pose::FlyTogether:
     case Pose::ParrotUp:
     case Pose::Ducked:
-    case Pose::Hop:
         return;
     }
 }
@@ -323,11 +319,7 @@ void World::end_move(std::vector<Event>& events)
         pair_.y = 0.0;
         events.push_back({EventKind::Landed});
     }
-    if (pose != Pose::Hop)
-    {
-        events.push_back(
-            {EventKind::MoveDone, pose, Who::Nobody, move_obstacles_, move_speed_ups_});
-    }
+    events.push_back({EventKind::MoveDone, pose, Who::Nobody, move_obstacles_, move_speed_ups_});
 }
 
 void World::check_obstacles(std::vector<Event>& events)

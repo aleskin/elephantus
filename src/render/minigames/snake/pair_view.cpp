@@ -259,9 +259,6 @@ void draw_parrot(const Pair& pair, double time)
     case Pose::Pressed:
         draw_parrot_at(feet, 0.0f, 0.0f, -15.0f, false, 0.0);
         return;
-    case Pose::Hop:
-        draw_parrot_at(feet, 0.3f, 0.0f, 0.0f, false, 0.0);
-        return;
     case Pose::Normal:
         break;
     }

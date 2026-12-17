@@ -24,9 +24,8 @@ enum class Pose
     WingsOpen,   // up: the parrot opened its wings and rose a little
     Pressed,     // down: the snake pressed itself to the floor
     FlyTogether, // up, up: the parrot carries the snake over a low obstacle
-    ParrotUp,    // up, down: the parrot flies up a bit alone, the snake presses down
+    ParrotUp,    // up, down or down, up: the parrot flies up a bit, the snake presses down
     Ducked,      // down, down: the snake pressed down, the parrot sat low
-    Hop,         // down, up: the parrot hops - and hits anything above
 };
 
 // Who ran into the obstacle: each one is sad in its own way (owner, 2026-12-02).

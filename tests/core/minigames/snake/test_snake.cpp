@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <map>
 #include <optional>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -329,7 +330,7 @@ TEST(SnakeWorld, SecondPressMakesTheMove)
     const std::map<std::string, Pose> expected = {{"up, up", Pose::FlyTogether},
                                                   {"up, down", Pose::ParrotUp},
                                                   {"down, down", Pose::Ducked},
-                                                  {"down, up", Pose::Hop}};
+                                                  {"down, up", Pose::ParrotUp}};
     for (const Move& move : all_moves)
     {
         if (!move.second)
@@ -359,15 +360,17 @@ TEST(SnakeWorld, UpUpLiftsTheSnake)
     EXPECT_EQ(driver.count(EventKind::Landed), 1);
 }
 
-TEST(SnakeWorld, EveryObstacleIsPassedByExactlyOneMove)
+TEST(SnakeWorld, EveryObstacleIsPassedOnlyByItsMoves)
 {
-    const std::map<Place, std::string> right = {
-        {Place::Low, "up, up"}, {Place::Middle, "up, down"}, {Place::Top, "down, down"}};
-    for (const auto& [place, name] : right)
+    // Owner (2026-12-16): at the bar, up, down and down, up are the same move.
+    const std::map<Place, std::set<std::string>> right = {{Place::Low, {"up, up"}},
+                                                          {Place::Middle, {"up, down", "down, up"}},
+                                                          {Place::Top, {"down, down"}}};
+    for (const auto& [place, names] : right)
     {
         for (const Move& move : all_moves)
         {
-            EXPECT_EQ(can_pass(place, move), move.name == name)
+            EXPECT_EQ(can_pass(place, move), names.contains(move.name))
                 << "place " << static_cast<int>(place) << ", move " << move.name;
         }
     }
@@ -438,8 +441,6 @@ TEST(SnakeWorld, PointsForMovesTwiceOverAnObstacle)
 
     Driver driver{one_obstacle(Place::Top, 6.0)};
     driver.join();
-    driver.combo(GameButton::Down, GameButton::Up); // a hop: no points
-    driver.hold_a(0.2);
     while (driver.world.pair().x < 6.0 - 1.2)
     {
         driver.step(buttons(true));

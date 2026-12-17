@@ -1,5 +1,5 @@
-# Over the box, under the bar, then down, up at the curtain at x = 28: the parrot hops
-# and hits it. The parrot is sad.
+# Over the box, under the bar, then down, up at the curtain at x = 28: the parrot flies up
+# into it. The parrot is sad.
 
 [press]
 at = 0.5
