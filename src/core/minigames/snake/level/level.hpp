@@ -27,6 +27,9 @@ enum class Look
     // Polina (2026-12-13): the magic witch feather floats high - duck under it (down, down).
     // Only for place = top, at most one per level (CEL-00110).
     Feather,
+    // Owner (2026-12-17): the elephant's ring on its pole - up, up and fly through it. Only for
+    // place = low; not on the training level.
+    Ring,
 };
 
 // Up the height of the side view, metres.
@@ -50,6 +53,9 @@ struct Obstacle
     static constexpr double gate_top = 1.4;
     static constexpr double top_width = 0.8;
     static constexpr double top_bottom = 0.65;
+    // The ring: its inside starts where a low obstacle ends and is above the highest flight.
+    static constexpr double ring_centre = 1.55;
+    static constexpr double ring_radius = 0.85;
     // How high the solid parts go: above the jumps.
     static constexpr double ceiling = 3.0;
 
@@ -92,8 +98,8 @@ struct LevelData
 };
 
 // Level file: one [level] section (title, length, start, speed_up), one [obstacle] section
-// per obstacle (place = low | middle | top, x, look = feather for one top obstacle) and at
-// most one [podium] (x, width, height).
+// per obstacle (place = low | middle | top, x, look = feather for one top obstacle, look = ring
+// for low ones) and at most one [podium] (x, width, height).
 LevelData parse_level(const KvDocument& document);
 LevelData load_level(const std::filesystem::path& path);
 

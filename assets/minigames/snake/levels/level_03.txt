@@ -22,6 +22,8 @@ x = 24
 [obstacle]
 place = low
 x = 31
+# Owner (2026-12-17): the elephant's ring - up, up and fly through it.
+look = ring
 
 [obstacle]
 place = top
@@ -48,6 +50,7 @@ x = 66
 [obstacle]
 place = low
 x = 73
+look = ring
 
 [podium]
 x = 84

@@ -114,6 +114,7 @@ set(CE_GAME_SOURCES
     src/render/minigames/common/hud_parts.cpp
     src/render/minigames/common/feather.cpp
     src/render/minigames/common/felt.cpp
+    src/render/minigames/common/hoop_parts.cpp
     src/render/minigames/common/circus_hall.cpp
     src/render/minigames/circus/circus_play.cpp
     src/render/minigames/circus/elephant_view.cpp
@@ -123,7 +124,6 @@ set(CE_GAME_SOURCES
     src/render/minigames/circus/locations/registry.cpp
     src/render/minigames/circus/locations/arena.cpp
     src/render/minigames/circus/obstacles/registry.cpp
-    src/render/minigames/circus/obstacles/hoop_parts.cpp
     src/render/minigames/circus/obstacles/stand.cpp
     src/render/minigames/circus/obstacles/drum.cpp
     src/render/minigames/circus/obstacles/feather.cpp

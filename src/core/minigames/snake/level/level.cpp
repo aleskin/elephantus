@@ -34,9 +34,19 @@ Look parse_look(const KvSection& section, Place place)
     {
         return Look::Plain;
     }
+    if (look == "ring")
+    {
+        if (place != Place::Low)
+        {
+            throw KvError(section.find("look")->line,
+                          "the pair flies through the ring: use it with place = low");
+        }
+        return Look::Ring;
+    }
     if (look != "feather")
     {
-        throw KvError(section.find("look")->line, "unknown look '" + look + "', use feather");
+        throw KvError(section.find("look")->line,
+                      "unknown look '" + look + "', use feather or ring");
     }
     if (place != Place::Top)
     {

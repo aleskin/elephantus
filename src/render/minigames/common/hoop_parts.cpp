@@ -1,4 +1,4 @@
-#include "render/minigames/circus/obstacles/obstacle.hpp"
+#include "render/minigames/common/hoop_parts.hpp"
 
 #include "render/soft_shapes.hpp"
 
@@ -6,8 +6,9 @@
 #include <rlgl.h>
 
 #include <cmath>
+#include <initializer_list>
 
-namespace ce::render::circus
+namespace ce::render
 {
 
 namespace
@@ -43,12 +44,9 @@ Vector3 ring_normal(float a, float b)
 
 } // namespace
 
-void draw_ring(const core::circus::Hoop& hoop)
+void draw_circus_ring(float x, float cy, float r)
 {
-    // The ring stands across the path (in the y-z plane) so the elephant passes through it.
-    const float x = static_cast<float>(hoop.x);
-    const float cy = static_cast<float>(hoop.height);
-    const float r = static_cast<float>(hoop.radius);
+    // The ring stands across the path (in the y-z plane) so the hero passes through it.
     rlCheckRenderBatchLimit(ring_segments * tube_sides * 6);
     const SoftLight light;
     rlBegin(RL_TRIANGLES);
@@ -85,11 +83,8 @@ void draw_ring(const core::circus::Hoop& hoop)
     }
 }
 
-void draw_pole(const core::circus::Hoop& hoop)
+void draw_ring_pole(float x, float cy, float r)
 {
-    const float x = static_cast<float>(hoop.x);
-    const float cy = static_cast<float>(hoop.height);
-    const float r = static_cast<float>(hoop.radius);
     const float pole_z = -(r + 0.3f);
     soft_cylinder(Vector3{x, 0.0f, pole_z}, Vector3{x, cy, pole_z}, pole_radius, pole_radius,
                   pole_color, 8);
@@ -99,4 +94,4 @@ void draw_pole(const core::circus::Hoop& hoop)
                   14);
 }
 
-} // namespace ce::render::circus
+} // namespace ce::render

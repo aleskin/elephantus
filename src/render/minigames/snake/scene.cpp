@@ -3,6 +3,7 @@
 #include "render/minigames/common/circus_hall.hpp"
 #include "render/minigames/common/feather.hpp"
 #include "render/minigames/common/felt.hpp"
+#include "render/minigames/common/hoop_parts.hpp"
 #include "render/minigames/snake/pair_view.hpp"
 #include "render/soft_shapes.hpp"
 
@@ -98,8 +99,18 @@ void draw_floor(const core::snake::LevelData& level, SpriteSet& audience, float 
 // drum. Drawn before the pair and without depth: the pair is always seen in front of it.
 void draw_low_obstacle(const Obstacle& obstacle)
 {
+    const float x = static_cast<float>(obstacle.x);
+    if (obstacle.look == Look::Ring)
+    {
+        // Owner (2026-12-17): the elephant's ring; the pair flies through it, so it keeps depth.
+        const float centre = static_cast<float>(Obstacle::ring_centre);
+        const float radius = static_cast<float>(Obstacle::ring_radius);
+        draw_circus_ring(x, centre, radius);
+        draw_ring_pole(x, centre, radius);
+        return;
+    }
     const NoDepthWrites flat;
-    draw_circus_drum(Vector3{static_cast<float>(obstacle.x), 0.0f, 0.0f},
+    draw_circus_drum(Vector3{x, 0.0f, 0.0f},
                      static_cast<float>(obstacle.width()) / 2.0f,
                      static_cast<float>(Obstacle::low_height));
 }

@@ -220,6 +220,24 @@ TEST(SnakeLevel, FeatherFloatsHighOncePerLevel)
                  KvError);
 }
 
+TEST(SnakeLevel, RingIsLowAndThePairFliesThroughIt)
+{
+    const LevelData level = parse_level(parse_kv("[level]\nlength = 40\n"
+                                                 "[obstacle]\nplace = low\nx = 20\nlook = ring\n"));
+    EXPECT_EQ(level.obstacles[0].look, Look::Ring);
+    EXPECT_TRUE(level.obstacles[0].blocks({0.0, 0.5}));
+    EXPECT_FALSE(level.obstacles[0].blocks({0.8, 2.3}));
+    EXPECT_THROW(parse_level(parse_kv("[level]\nlength = 40\n"
+                                      "[obstacle]\nplace = top\nx = 20\nlook = ring\n")),
+                 KvError);
+    // Inside the ring: from where a low obstacle ends to above the highest flight.
+    EXPECT_DOUBLE_EQ(Obstacle::ring_centre - Obstacle::ring_radius, Obstacle::low_height);
+    Pair flying;
+    flying.pose = Pose::FlyTogether;
+    flying.y = Tunables{}.fly_height;
+    EXPECT_LT(parrot_span(flying).top, Obstacle::ring_centre + Obstacle::ring_radius);
+}
+
 TEST(SnakeLevel, TheLevelFilesLoad)
 {
     const Campaign campaign =
@@ -234,11 +252,15 @@ TEST(SnakeLevel, TheLevelFilesLoad)
     {
         SCOPED_TRACE(path.string());
         int feathers = 0;
+        int rings = 0;
         for (const Obstacle& obstacle : ce::core::snake::load_level(path).obstacles)
         {
             feathers += obstacle.look == Look::Feather ? 1 : 0;
+            rings += obstacle.look == Look::Ring ? 1 : 0;
         }
         EXPECT_EQ(feathers, 1);
+        // Owner (2026-12-17): rings, but not on the training level.
+        EXPECT_EQ(rings > 0, path != campaign.levels.front());
     }
 }
 
