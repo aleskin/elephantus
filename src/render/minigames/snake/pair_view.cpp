@@ -273,10 +273,10 @@ void draw_parrot(const Pair& pair, double time)
 
 void draw_perch(float x)
 {
-    stick(Vector3{x, 0.0f, -0.2f}, Vector3{x, perch_height, -0.2f}, 0.04f, perch_colour);
-    stick(Vector3{x - 0.25f, perch_height, -0.2f}, Vector3{x + 0.25f, perch_height, -0.2f}, 0.03f,
-          perch_colour);
-    stick(Vector3{x, 0.0f, -0.2f}, Vector3{x, 0.06f, -0.2f}, 0.2f, perch_colour);
+    stick(Vector3{x, 0.0f, perch_z}, Vector3{x, perch_height, perch_z}, 0.04f, perch_colour);
+    stick(Vector3{x - 0.25f, perch_height, perch_z}, Vector3{x + 0.25f, perch_height, perch_z},
+          0.03f, perch_colour);
+    stick(Vector3{x, 0.0f, perch_z}, Vector3{x, 0.06f, perch_z}, 0.2f, perch_colour);
 }
 
 } // namespace
@@ -305,8 +305,8 @@ void draw_pair(const Pair& pair, double start_x, double time, double join_time)
                             ? 0.0f
                             : static_cast<float>(std::clamp(pair.state_time / join_time, 0.0, 1.0));
         draw_coil(x, k, snake_colour);
-        // The parrot flies from the perch down onto the snake's back.
-        const Vector3 from{perch_x, perch_height + 0.03f, -0.2f};
+        // The parrot flies from the perch down onto the snake's back, towards the screen.
+        const Vector3 from{perch_x, perch_height + 0.03f, perch_z};
         const Vector3 to{x - 0.1f, 0.45f, 0.0f};
         const float hop = 0.5f * std::sin(PI * k);
         const Vector3 feet{from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k + hop,

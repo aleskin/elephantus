@@ -5,9 +5,11 @@
 namespace ce::render::snake
 {
 
-// Where the parrot's perch stands at the start, left of the coiled snake.
-inline constexpr double perch_offset = 1.4;
+// Owner (2026-12-17): the perch stands near the audience, a little ahead of the coiled snake, so
+// the parrot is seen at the start and flies to the snake towards the screen.
+inline constexpr double perch_offset = -0.8;
 inline constexpr float perch_height = 1.0f;
+inline constexpr float perch_z = -1.4f;
 
 // The pair between two logic steps: positions move evenly, the state is the newer one.
 core::snake::Pair blend(const core::snake::Pair& previous, const core::snake::Pair& current,
