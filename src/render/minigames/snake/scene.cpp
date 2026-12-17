@@ -1,5 +1,6 @@
 #include "render/minigames/snake/scene.hpp"
 
+#include "render/camera.hpp"
 #include "render/minigames/common/circus_hall.hpp"
 #include "render/minigames/common/feather.hpp"
 #include "render/minigames/common/felt.hpp"
@@ -24,10 +25,7 @@ using core::snake::Obstacle;
 using core::snake::Place;
 
 // The pair is small: the camera comes closer than for the elephant.
-constexpr float distance = 5.6f;
-constexpr float eye_height = 1.6f;
-constexpr float look_height = 0.8f;
-constexpr float field_of_view = 45.0f;
+constexpr CameraShot shot{5.6f, 1.6f, 0.8f};
 constexpr float look_ahead = 3.0f;
 constexpr double visible_half_width = 10.0;
 
@@ -49,17 +47,6 @@ constexpr float post_size = 0.08f;
 constexpr float feather_height = 0.62f;
 constexpr float feather_gap = 0.03f;
 constexpr float feather_bob = 0.04f;
-
-Camera3D camera_at(float focus_x)
-{
-    Camera3D camera{};
-    camera.position = Vector3{focus_x, eye_height, distance};
-    camera.target = Vector3{focus_x, look_height, 0.0f};
-    camera.up = Vector3{0.0f, 1.0f, 0.0f};
-    camera.fovy = field_of_view;
-    camera.projection = CAMERA_PERSPECTIVE;
-    return camera;
-}
 
 void block(float x, float bottom, float top, float width, float depth, Color colour)
 {
@@ -158,7 +145,7 @@ void draw_scene(const core::snake::World& world, Props& props, double alpha)
     const double focus_x = shown.x + look_ahead;
 
     ClearBackground(background);
-    BeginMode3D(camera_at(static_cast<float>(focus_x)));
+    BeginMode3D(side_camera(static_cast<float>(focus_x), shot));
     draw_hall(level, props.audience, static_cast<float>(focus_x), world.time());
     {
         const OnStageLine on_stage(stage);
