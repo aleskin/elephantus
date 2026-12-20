@@ -16,6 +16,12 @@ double Tunables::air_time() const
     return 2.0 * jump_speed() / gravity;
 }
 
+double Tunables::time_down_to(double height) const
+{
+    const double v = jump_speed();
+    return (v + std::sqrt(std::max(0.0, v * v - 2.0 * gravity * height))) / gravity;
+}
+
 int Tunables::salto_score(int hoops, int speed_ups) const
 {
     const double points = salto_points + speed_bonus * static_cast<double>(speed_ups);

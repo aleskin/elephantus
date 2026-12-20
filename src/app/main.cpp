@@ -401,7 +401,7 @@ bool report_perf(const fs::path& script, const ce::core::FrameStats& stats, doub
 void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_level)
 {
     using ce::core::Screen;
-    ce::sound::Sounds sounds;
+    ce::sound::Sounds sounds{assets};
     ce::core::PartyFlow flow{ce::app::minigame_infos()};
     ce::core::MenuTracker menu;
     std::unique_ptr<ce::render::MinigamePlay> running;

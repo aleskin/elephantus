@@ -4,7 +4,7 @@ CTEST     ?= $(patsubst %cmake,%ctest,$(CMAKE))
 BUILD_DIR ?= build
 JOBS      ?= $(shell nproc 2>/dev/null || echo 4)
 
-.PHONY: all deps build test run run-dev shots perf package clean format bump-dry bump-version art art-models art-compare art-all art-pick art-cut
+.PHONY: all deps build test run run-dev shots perf package clean format bump-dry bump-version art art-models art-compare art-all art-pick art-cut voice voice-list voice-try voice-check
 
 all: build
 
@@ -97,6 +97,23 @@ art-pick:
 
 art-cut:
 	python3 scripts/art.py cut $(OBJ) $(if $(SRC),--src $(SRC)) $(ARGS)
+
+# Voice (CEL-00128): art/voice/lines.txt -> Together AI text-to-speech -> assets/sounds/voice/.
+#   make voice-list [VLANG=ru]               models and voices for a language
+#   make voice-try ID=alle_op [VOICES=a,b]   candidates in art/voice/candidates/ID/
+#   make voice [ONLY=alle_op,bravo]          lines for the game
+#   make voice-check [ONLY=...]              speech recognition: is the line clear?
+voice-list:
+	python3 scripts/voice.py voices --lang $(or $(VLANG),ru)
+
+voice-try:
+	python3 scripts/voice.py try $(ID) $(if $(VOICES),--voices "$(VOICES)") $(if $(MODEL),--model $(MODEL))
+
+voice:
+	python3 scripts/voice.py say $(if $(ONLY),--only $(ONLY))
+
+voice-check:
+	python3 scripts/voice.py check $(if $(ONLY),--only $(ONLY))
 
 # Code style (.clang-format: Allman, 4 spaces). Override the binary with CLANG_FORMAT=...
 CLANG_FORMAT ?= clang-format

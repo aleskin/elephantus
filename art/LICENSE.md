@@ -8,5 +8,9 @@ You may share and adapt them for any purpose, as long as you give credit:
 "Drawings by Polina Leskina, Elephantus (https://github.com/aleskin/elephantus)", link the license
 and say if you changed them.
 
+The ringmaster voice in `assets/sounds/voice/` is generated with Together AI text-to-speech
+(Cartesia sonic-3) from the lines in `art/voice/lines.txt`; it is shared under the MIT license with
+the code.
+
 Everything else in the repository — code, game data, models in `assets/models/`, texts in `art/`
 — is under the MIT license (`../LICENSE`).

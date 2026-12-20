@@ -2,17 +2,19 @@
 
 #include "sound/cue.hpp"
 
+#include <filesystem>
 #include <memory>
 
 namespace ce::sound
 {
 
-// Opens the audio device and makes every sound in code, without sound files. Without an
+// Opens the audio device and makes the sounds in code; only the ringmaster's voice comes from
+// files in assets/sounds/voice/ (CEL-00128). A missing voice file is silent. Without an
 // audio device the game stays silent and plays on.
 class Sounds
 {
 public:
-    Sounds();
+    explicit Sounds(const std::filesystem::path& assets);
     Sounds(const Sounds&) = delete;
     Sounds& operator=(const Sounds&) = delete;
     ~Sounds();

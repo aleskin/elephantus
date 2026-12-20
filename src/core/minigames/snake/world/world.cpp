@@ -1,5 +1,7 @@
 #include "core/minigames/snake/world/world.hpp"
 
+#include "core/minigames/common/trick_call.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -189,6 +191,10 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     if (!level_.podium && pair_.x >= level_.length)
     {
         finish(events);
+    }
+    if (pair_.state == PairState::Together)
+    {
+        call_tricks(events);
     }
     return events;
 }
@@ -400,6 +406,41 @@ void World::hit(Who who, std::vector<Event>& events)
     pair_.hit = who;
     pair_.moving = false;
     events.push_back({EventKind::Hit, pair_.pose, who});
+}
+
+void World::call_tricks(std::vector<Event>& events)
+{
+    const std::size_t places = level_.obstacles.size() + (level_.podium ? 1 : 0);
+    while (next_call_ < places)
+    {
+        const TrickCall call =
+            check_trick_call(pair_.x, speed(), take_off(next_call_), tunables_.call_lead);
+        if (call == TrickCall::Wait)
+        {
+            return;
+        }
+        if (call == TrickCall::Now)
+        {
+            events.push_back({EventKind::TrickCall});
+        }
+        ++next_call_;
+    }
+}
+
+double World::take_off(std::size_t i) const
+{
+    // At an obstacle: the middle of the move right at it. Onto the pedestal: up, up coming
+    // down onto its middle.
+    if (i < level_.obstacles.size())
+    {
+        const Obstacle& obstacle = level_.obstacles[i];
+        const double length =
+            obstacle.place == Place::Low ? tunables_.fly_time : tunables_.move_time;
+        return obstacle.x - speed() * length / 2.0;
+    }
+    const Podium& podium = *level_.podium;
+    const double down = std::sqrt(std::max(0.0, 1.0 - podium.height / tunables_.fly_height));
+    return podium.x - speed() * tunables_.fly_time * (1.0 + down) / 2.0;
 }
 
 void World::finish(std::vector<Event>& events)

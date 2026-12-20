@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <numbers>
 #include <vector>
 
@@ -17,8 +18,8 @@ namespace
 {
 
 constexpr int sample_rate = 44100;
-constexpr std::size_t cue_count = 8;
-static_assert(static_cast<std::size_t>(Cue::Applause) + 1 == cue_count);
+constexpr std::size_t cue_count = 10;
+static_assert(static_cast<std::size_t>(Cue::Bravo) + 1 == cue_count);
 
 enum class Shape
 {
@@ -145,8 +146,25 @@ std::vector<short> make(Cue cue)
         sound.insert(sound.end(), crowd.begin(), crowd.end());
         return sound;
     }
+    case Cue::AlleOp:
+    case Cue::Bravo:
+        return {};
     }
     return {};
+}
+
+// The voice lines recorded once by scripts/voice.py; nullptr for sounds made in code.
+const char* voice_file(Cue cue)
+{
+    switch (cue)
+    {
+    case Cue::AlleOp:
+        return "alle_op.wav";
+    case Cue::Bravo:
+        return "bravo.wav";
+    default:
+        return nullptr;
+    }
 }
 
 } // namespace
@@ -156,7 +174,7 @@ struct Sounds::Bank
     std::array<Sound, cue_count> sounds{};
 };
 
-Sounds::Sounds()
+Sounds::Sounds(const std::filesystem::path& assets)
 {
     InitAudioDevice();
     if (!IsAudioDeviceReady())
@@ -166,6 +184,15 @@ Sounds::Sounds()
     bank_ = std::make_unique<Bank>();
     for (std::size_t i = 0; i < cue_count; ++i)
     {
+        if (const char* file = voice_file(static_cast<Cue>(i)))
+        {
+            const std::filesystem::path path = assets / "sounds" / "voice" / file;
+            if (std::filesystem::is_regular_file(path))
+            {
+                bank_->sounds[i] = LoadSound(path.string().c_str());
+            }
+            continue;
+        }
         std::vector<short> samples = make(static_cast<Cue>(i));
         Wave wave{};
         wave.frameCount = static_cast<unsigned int>(samples.size());
@@ -183,7 +210,10 @@ Sounds::~Sounds()
     {
         for (const Sound& sound : bank_->sounds)
         {
-            UnloadSound(sound);
+            if (IsSoundValid(sound))
+            {
+                UnloadSound(sound);
+            }
         }
         bank_.reset();
     }
@@ -195,7 +225,7 @@ Sounds::~Sounds()
 
 void Sounds::play(Cue cue)
 {
-    if (bank_)
+    if (bank_ && IsSoundValid(bank_->sounds[static_cast<std::size_t>(cue)]))
     {
         PlaySound(bank_->sounds[static_cast<std::size_t>(cue)]);
     }

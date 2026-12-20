@@ -38,10 +38,15 @@ struct Tunables
     double hoop_multiplier = 2.0;
     // Owner (2026-11-27): attempts in one run; a fall or a touched hoop takes one.
     double attempts = 3.0;
+    // Owner (2026-12-19, CEL-00128): "Alle-op!" starts this many seconds before the best
+    // take-off for the next hoop or the podium; "op" is 0.7 s into the recording.
+    double call_lead = 0.9;
 
     // Speed straight up at the start of a jump and the time in the air.
     double jump_speed() const;
     double air_time() const;
+    // Time from the take-off until the jump comes down to `height` (0 - to the floor).
+    double time_down_to(double height) const;
     // Points for a salto that flew through `hoops` hoops, taken off after `speed_ups`
     // speed-ups; whole points.
     int salto_score(int hoops, int speed_ups = 0) const;

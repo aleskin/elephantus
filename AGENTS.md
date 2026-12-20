@@ -238,6 +238,7 @@ make format       # clang-format (Allman, 4 пробела)
 make bump-dry     # что сделает бамп, ничего не меняя
 make bump-version # версия +1 (TYPE=patch|minor|major) + CHANGELOG.md + чистка TODO.md + коммит + тег vX.Y.Z
 make package      # релизная сборка → dist/elephantus-<версия>-linux-x86_64.tar.gz (CEL-00100)
+make voice        # голос «Алле-оп!»/«Браво» заново через Together → assets/sounds/voice/ (CEL-00128)
 make clean
 ```
 

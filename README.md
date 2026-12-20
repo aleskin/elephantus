@@ -56,6 +56,12 @@ worst frame of the last second in its "DEV" strip.
 Sound goes through the default sound system (PulseAudio/PipeWire); without a sound device the game
 runs silently. Scripts and shots (`--script`, `--screens`) do not turn the sound on.
 
+The ringmaster voice ("Alle-op!" before every trick, "Bravo, bravo!" on the podium) is in
+`assets/sounds/voice/`, generated with Together AI text-to-speech from `art/voice/lines.txt`:
+`make voice` makes the files again (key in `.env`), `make voice-try ID=alle_op VOICES=a,b` puts
+candidates in `art/voice/candidates/`, `make voice-check` runs them back through speech
+recognition, `make voice-list` lists the voices. Without the files the game is just silent there.
+
 Text is drawn with `assets/fonts/Nunito-ExtraBold.ttf` (SIL OFL 1.1 license, text in
 `assets/fonts/OFL.txt`); the game does not start without it.
 

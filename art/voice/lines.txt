@@ -1,0 +1,23 @@
+# Голос шпрехшталмейстера (CEL-00128): `make voice` -> assets/sounds/voice/<id>.wav (в git).
+#
+# Одна секция — одна фраза, имя секции — имя файла и звука в игре.
+#   text     — что сказать;
+#   model    — модель Together AI для озвучки (список: `make voice-list`);
+#   voice    — голос этой модели;
+#   language — язык фразы (ru).
+# Подобрать голос: `make voice-try ID=alle_op VOICES="a,b"` -> art/voice/candidates/alle_op/index.html.
+# Проверить, что фраза разборчива: `make voice-check` (распознавание речи обратно в текст).
+
+# Подсказка: «пора делать трюк» — слоник прыгает, змея с попугаем делают свой приём.
+[alle_op]
+text = Алле-оп!
+model = cartesia/sonic-3
+voice = russian narrator man 2
+language = ru
+
+# Герой запрыгнул на пьедестал в конце уровня.
+[bravo]
+text = Браво! Браво!
+model = cartesia/sonic-3
+voice = russian narrator man 2
+language = ru

@@ -7,7 +7,6 @@
 #include "render/minigames/circus/obstacles/obstacle.hpp"
 #include "render/minigames/circus/scene.hpp"
 
-#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -41,26 +40,29 @@ core::circus::LevelData load_drawable_level(const std::filesystem::path& path)
     return level;
 }
 
-std::optional<sound::Cue> cue_for(core::circus::EventKind kind)
+// Owner (2026-12-19, CEL-00128): the ringmaster calls the trick and says "bravo" on the podium.
+std::vector<sound::Cue> cues_for(core::circus::EventKind kind)
 {
     switch (kind)
     {
+    case core::circus::EventKind::TrickCall:
+        return {sound::Cue::AlleOp};
     case core::circus::EventKind::Jumped:
-        return sound::Cue::Jump;
+        return {sound::Cue::Jump};
     case core::circus::EventKind::Landed:
-        return sound::Cue::Land;
+        return {sound::Cue::Land};
     case core::circus::EventKind::HoopPassed:
-        return sound::Cue::HoopPassed;
+        return {sound::Cue::HoopPassed};
     case core::circus::EventKind::HoopTouched:
     case core::circus::EventKind::Fell:
     case core::circus::EventKind::PodiumHit:
-        return sound::Cue::Sad;
+        return {sound::Cue::Sad};
     case core::circus::EventKind::LevelFinished:
-        return sound::Cue::Applause;
+        return {sound::Cue::Applause, sound::Cue::Bravo};
     case core::circus::EventKind::SaltoDone:
-        return std::nullopt;
+        return {};
     }
-    return std::nullopt;
+    return {};
 }
 
 class CircusPlay : public MinigamePlay
@@ -94,9 +96,9 @@ public:
         std::vector<sound::Cue> cues;
         for (const core::circus::Event& event : game_.take_events())
         {
-            if (const std::optional<sound::Cue> cue = cue_for(event.kind))
+            for (const sound::Cue cue : cues_for(event.kind))
             {
-                cues.push_back(*cue);
+                cues.push_back(cue);
             }
         }
         return cues;

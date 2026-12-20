@@ -1,12 +1,15 @@
 #include "core/input/input_frame.hpp"
+#include "core/minigames/circus/level/level.hpp"
 #include "core/minigames/circus/game/game.hpp"
 #include "core/minigames/circus/world/world.hpp"
+#include "core/minigames/common/trick_call.hpp"
 #include "core/time/fixed_step.hpp"
 
 #include <gtest/gtest.h>
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <map>
 #include <string>
 #include <string_view>
@@ -17,6 +20,7 @@ using ce::core::FixedStep;
 using ce::core::GameButton;
 using ce::core::InputFrame;
 using ce::core::InputTracker;
+using ce::core::TrickCall;
 using ce::core::circus::Campaign;
 using ce::core::circus::ElephantState;
 using ce::core::circus::EventKind;
@@ -1228,4 +1232,113 @@ TEST(World, OnThePodiumTheElephantGreetsTheAudienceWithoutMoving)
     EXPECT_DOUBLE_EQ(world.elephant().x, x);
     EXPECT_DOUBLE_EQ(world.elephant().y, 0.5);
     EXPECT_NEAR(world.elephant().greeting - greeting, 2.0, 1e-6);
+}
+
+TEST(TrickCall, ComesLeadSecondsBeforeTheTakeOff)
+{
+    EXPECT_EQ(ce::core::check_trick_call(0.0, 4.0, 10.0, 0.9), TrickCall::Wait);
+    EXPECT_EQ(ce::core::check_trick_call(6.3, 4.0, 10.0, 0.9), TrickCall::Wait);
+    EXPECT_EQ(ce::core::check_trick_call(6.4, 4.0, 10.0, 0.9), TrickCall::Now);
+    EXPECT_EQ(ce::core::check_trick_call(10.0, 4.0, 10.0, 0.9), TrickCall::Now);
+    EXPECT_EQ(ce::core::check_trick_call(10.1, 4.0, 10.0, 0.9), TrickCall::Missed);
+}
+
+TEST(Tunables, TimeDownToAHeight)
+{
+    const Tunables t;
+    EXPECT_NEAR(t.time_down_to(0.0), t.air_time(), 1e-9);
+    EXPECT_NEAR(t.time_down_to(t.jump_height), t.air_time() / 2.0, 1e-9);
+    EXPECT_NEAR(t.time_down_to(t.jump_height + 1.0), t.air_time() / 2.0, 1e-9);
+}
+
+namespace
+{
+
+// Walks on two legs and jumps `call_lead` seconds after every "Alle-op!", as the voice says.
+void jump_on_the_call(Player& player)
+{
+    player.stand_up();
+    const double lead = player.world.tunables().call_lead;
+    std::size_t calls = 0;
+    for (int i = 0; i < 20000 && !player.world.failed() && !player.world.finished(); ++i)
+    {
+        player.run(dt, "a");
+        const auto now = static_cast<std::size_t>(
+            std::count(player.events.begin(), player.events.end(), EventKind::TrickCall));
+        if (now > calls)
+        {
+            calls = now;
+            player.run(lead - 2.0 * dt, "a");
+            player.jump("a");
+        }
+    }
+}
+
+long count_of(const Player& player, EventKind kind)
+{
+    return std::count(player.events.begin(), player.events.end(), kind);
+}
+
+} // namespace
+
+TEST(World, NoAlleOpWithoutObjects)
+{
+    World world{level(10.0, 2.0)};
+    Player player{world};
+    player.stand_up();
+    player.run(3.0, "a");
+    EXPECT_FALSE(player.saw(EventKind::TrickCall));
+}
+
+TEST(World, JumpingOnTheAlleOpPassesTheHoop)
+{
+    World world{level_with_hoop(14.0)};
+    Player player{world};
+    jump_on_the_call(player);
+    EXPECT_EQ(count_of(player, EventKind::TrickCall), 1);
+    EXPECT_TRUE(player.saw(EventKind::HoopPassed));
+    EXPECT_FALSE(player.saw(EventKind::HoopTouched));
+}
+
+TEST(World, JumpingOnTheAlleOpLandsOnThePodium)
+{
+    World world{level_with_podium()};
+    Player player{world};
+    jump_on_the_call(player);
+    EXPECT_EQ(count_of(player, EventKind::TrickCall), 1);
+    EXPECT_TRUE(world.finished());
+    EXPECT_FALSE(world.failed());
+}
+
+TEST(World, NoAlleOpOnceTheHeroIsPastTheTakeOff)
+{
+    World world{level_with_hoop(14.0)};
+    Player player{world};
+    player.stand_up();
+    player.run(dt, "a");
+    EXPECT_FALSE(player.saw(EventKind::TrickCall));
+    World late{level_with_hoop(2.5)};
+    Player late_player{late};
+    late_player.stand_up();
+    late_player.run(0.1, "a");
+    EXPECT_FALSE(late_player.saw(EventKind::TrickCall));
+}
+
+// Owner (2026-12-19, CEL-00128): the voice is a hint, so following it finishes every level,
+// one "Alle-op!" for every object.
+TEST(Assets, JumpingOnTheAlleOpFinishesEveryLevel)
+{
+    const auto dir = std::filesystem::path{CE_ASSETS_DIR} / "minigames" / "circus" / "levels";
+    const auto campaign = ce::core::circus::load_campaign(dir / "campaign.txt");
+    for (const auto& path : campaign.levels)
+    {
+        SCOPED_TRACE(path.string());
+        const LevelData data = ce::core::circus::load_level(path);
+        World world{data};
+        Player player{world};
+        jump_on_the_call(player);
+        EXPECT_TRUE(world.finished());
+        EXPECT_EQ(count_of(player, EventKind::TrickCall), static_cast<long>(data.objects.size()));
+        EXPECT_FALSE(player.saw(EventKind::HoopTouched));
+    }
 }

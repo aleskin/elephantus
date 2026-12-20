@@ -117,6 +117,13 @@ TEST(Circus, NumbersFromTheGameConfig)
     EXPECT_DOUBLE_EQ(game.game().world().tunables().walk_speed, 2.0);
 }
 
+TEST(Circus, AlleOpLeadFromTheConfig)
+{
+    using ce::core::circus::read_tunables;
+    EXPECT_DOUBLE_EQ(read_tunables(KvDocument{}).call_lead, 0.9);
+    EXPECT_DOUBLE_EQ(read_tunables(parse_kv("[circus.game]\ncall_lead = 0.5\n")).call_lead, 0.5);
+}
+
 TEST(Circus, CheckConfigLooksOnlyAtCircusSections)
 {
     const auto check = ce::core::circus::info.check_config;

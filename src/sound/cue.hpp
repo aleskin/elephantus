@@ -16,6 +16,8 @@ enum class Cue
     HoopPassed,
     Sad,      // a fall: a sad melody
     Applause, // on the podium: a fanfare and the circus claps
+    AlleOp,   // the ringmaster's voice: "now the trick!" (assets/sounds/voice/alle_op.wav)
+    Bravo,    // the ringmaster's voice on the podium (assets/sounds/voice/bravo.wav)
 };
 
 } // namespace ce::sound

@@ -19,6 +19,7 @@ namespace ce::core::circus
 // the world itself knows nothing about them.
 enum class EventKind
 {
+    TrickCall, // "Alle-op!": time to start the salto for the next hoop or the podium
     Jumped,
     Landed,
     HoopPassed,
@@ -78,11 +79,15 @@ private:
     void check_podium(std::vector<Event>& events);
     void finish(std::vector<Event>& events);
     void fall(EventKind why, std::vector<Event>& events);
+    void call_tricks(std::vector<Event>& events);
+    // Where the salto for place `i` should start: hoops in order, then the podium.
+    double take_off(std::size_t i) const;
 
     LevelData level_;
     Tunables tunables_;
     std::vector<Hoop> hoops_; // sorted by x
     std::size_t next_hoop_ = 0;
+    std::size_t next_call_ = 0; // the next hoop (or, after them, the podium) to call
     int speed_ups_ = 0;
     std::optional<Podium> podium_;
     Combo salto_;          // X then B: the salto forward

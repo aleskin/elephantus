@@ -560,6 +560,10 @@ TEST(SnakeMinigameModule, InfoAndConfig)
                  std::invalid_argument);
     SnakeMinigame game{campaign, loader, parse_kv("[snake.pair]\ncrawl_speed = 4\n")};
     EXPECT_DOUBLE_EQ(game.game().world().tunables().crawl_speed, 4.0);
+    EXPECT_DOUBLE_EQ(game.game().world().tunables().call_lead, 0.9);
+    EXPECT_DOUBLE_EQ(
+        ce::core::snake::read_tunables(parse_kv("[snake.game]\ncall_lead = 0.5\n")).call_lead,
+        0.5);
     EXPECT_EQ(game.outcome(), MinigameOutcome::Playing);
 
     EXPECT_THROW(ce::core::snake::check_config(parse_kv("[snake.pair]\nspeed = 4\n")), KvError);
@@ -605,6 +609,101 @@ TEST(SnakeLevel, EveryLevelCanBeFinished)
         }
         EXPECT_TRUE(driver.world.finished())
             << path.filename() << " at x " << driver.world.pair().x;
+        EXPECT_EQ(driver.count(EventKind::ObstaclePassed), static_cast<int>(level.obstacles.size()))
+            << path.filename();
+    }
+}
+
+namespace
+{
+
+// The move for every place: obstacles in order, then the podium.
+Move move_for(const LevelData& level, std::size_t place)
+{
+    if (place >= level.obstacles.size())
+    {
+        return {GameButton::Up, GameButton::Up, "podium"};
+    }
+    const Place where = level.obstacles[place].place;
+    return {where == Place::Top ? GameButton::Down : GameButton::Up,
+            where == Place::Low ? GameButton::Up : GameButton::Down, "obstacle"};
+}
+
+// Crawls and starts the next move `call_lead` seconds after every "Alle-op!".
+void move_on_the_call(Driver& driver, const LevelData& level)
+{
+    driver.join();
+    const double lead = driver.world.tunables().call_lead;
+    std::size_t calls = 0;
+    for (int i = 0; i < 20000 && !driver.world.failed() && !driver.world.finished(); ++i)
+    {
+        driver.step(buttons(true));
+        const auto now = static_cast<std::size_t>(driver.count(EventKind::TrickCall));
+        if (now > calls)
+        {
+            calls = now;
+            driver.hold_a(lead - dt);
+            const Move move = move_for(level, calls - 1);
+            driver.combo(move.first, move.second);
+        }
+    }
+}
+
+} // namespace
+
+TEST(SnakeWorld, NoAlleOpBeforeJoiningOrWithoutObstacles)
+{
+    Driver apart{one_obstacle(Place::Low, 3.0)};
+    for (int i = 0; i < 240; ++i)
+    {
+        apart.step(buttons(false));
+    }
+    EXPECT_EQ(apart.count(EventKind::TrickCall), 0);
+
+    Driver empty{empty_level(8.0)};
+    empty.join();
+    empty.hold_a(4.0);
+    EXPECT_EQ(empty.count(EventKind::TrickCall), 0);
+}
+
+TEST(SnakeWorld, MovingOnTheAlleOpPassesEveryKindOfObstacle)
+{
+    for (const Place place : {Place::Low, Place::Middle, Place::Top})
+    {
+        const LevelData level = one_obstacle(place);
+        Driver driver{level};
+        move_on_the_call(driver, level);
+        EXPECT_EQ(driver.count(EventKind::TrickCall), 1) << static_cast<int>(place);
+        EXPECT_EQ(driver.count(EventKind::ObstaclePassed), 1) << static_cast<int>(place);
+        EXPECT_TRUE(driver.world.finished()) << static_cast<int>(place);
+    }
+}
+
+TEST(SnakeWorld, FlyingOnTheAlleOpLandsOnThePodium)
+{
+    LevelData level = empty_level();
+    level.podium = Podium{12.0};
+    Driver driver{level};
+    move_on_the_call(driver, level);
+    EXPECT_EQ(driver.count(EventKind::TrickCall), 1);
+    EXPECT_TRUE(driver.world.finished());
+}
+
+// Owner (2026-12-19, CEL-00128): the voice is a hint, so following it finishes every level,
+// one "Alle-op!" for every obstacle and the podium.
+TEST(SnakeLevel, MovingOnTheAlleOpFinishesEveryLevel)
+{
+    const Campaign campaign =
+        ce::core::snake::load_campaign(ce::core::snake::campaign_path(CE_ASSETS_DIR));
+    for (const fs::path& path : campaign.levels)
+    {
+        const LevelData level = ce::core::snake::load_level(path);
+        Driver driver{level};
+        move_on_the_call(driver, level);
+        const int places = static_cast<int>(level.obstacles.size()) + (level.podium ? 1 : 0);
+        EXPECT_TRUE(driver.world.finished())
+            << path.filename() << " at x " << driver.world.pair().x;
+        EXPECT_EQ(driver.count(EventKind::TrickCall), places) << path.filename();
         EXPECT_EQ(driver.count(EventKind::ObstaclePassed), static_cast<int>(level.obstacles.size()))
             << path.filename();
     }

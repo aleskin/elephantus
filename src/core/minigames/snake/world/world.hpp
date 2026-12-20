@@ -14,6 +14,7 @@ namespace ce::core::snake
 // What happened during a step, for sound, interface and the game flow.
 enum class EventKind
 {
+    TrickCall,      // "Alle-op!": time for the move at the next obstacle or the pedestal
     Joined,         // the parrot is on the snake's back
     MoveStarted,    // the second press of a move: `pose` - which one
     Landed,         // up, up is over: back on the floor (or on the pedestal)
@@ -67,12 +68,16 @@ private:
     void check_podium(std::vector<Event>& events);
     void hit(Who who, std::vector<Event>& events);
     void finish(std::vector<Event>& events);
+    void call_tricks(std::vector<Event>& events);
+    // When the move for place `i` should start: obstacles in order, then the pedestal.
+    double take_off(std::size_t i) const;
 
     LevelData level_;
     Tunables tunables_;
     Pair pair_;
     Pair previous_pair_;
     std::size_t next_obstacle_ = 0;
+    std::size_t next_call_ = 0; // the next obstacle (or, after them, the pedestal) to call
     int speed_ups_ = 0;
     int move_obstacles_ = 0; // obstacles passed in the move going on
     int move_speed_ups_ = 0; // speed-ups before the move going on

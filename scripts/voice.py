@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Ringmaster lines -> Together AI text-to-speech -> WAV files for the game (CEL-00128).
+
+  voice.py voices [--lang ru]          speech models and their voices for one language
+  voice.py try ID [--voices a,b]       one line in several voices -> art/voice/candidates/ID/
+               [--model M]               (index.html there to listen and compare)
+  voice.py say [--only a,b]            every line with its chosen model and voice
+                                         -> assets/sounds/voice/<ID>.wav (in git)
+  voice.py check [--only a,b]          the game files through speech-to-text: is it the right text?
+
+Inputs:  art/voice/lines.txt (text, model and voice of each line), .env (TOGETHER_API_KEY).
+The sound is generated once and kept in git; the build never calls the AI. Run `say` again
+only to change a line or a voice. The files are 16-bit mono PCM with the silence cut off.
+Only the standard library is needed.
+"""
+
+import argparse
+import array
+import html
+import json
+import os
+import struct
+import sys
+import urllib.error
+import urllib.request
+import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from art import ROOT, API, api_key, read_kv, slug  # noqa: E402
+
+LINES = os.path.join(ROOT, "art", "voice", "lines.txt")
+CANDIDATES = os.path.join(ROOT, "art", "voice", "candidates")
+OUT = os.path.join(ROOT, "assets", "sounds", "voice")
+SILENCE = 0.02
+PEAK = 0.9
+
+
+def lines():
+    if not os.path.exists(LINES):
+        sys.exit(f"voice: no {os.path.relpath(LINES, ROOT)}")
+    return {line["id"]: line for line in read_kv(LINES)}
+
+
+def headers(content_type="application/json"):
+    return {
+        "Authorization": "Bearer " + api_key(),
+        "Content-Type": content_type,
+        "User-Agent": "elephantus-voice/1",
+    }
+
+
+def speak(model, voice, text, language):
+    body = {"model": model, "input": text, "voice": voice, "response_format": "wav"}
+    if language:
+        body["language"] = language
+    req = urllib.request.Request(
+        API + "/audio/speech", data=json.dumps(body).encode(), method="POST", headers=headers()
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            return resp.read()
+    except urllib.error.HTTPError as err:
+        sys.exit(f"voice: {model} / {voice}: HTTP {err.code} {err.read()[:300].decode(errors='replace')}")
+
+
+def read_wav(data):
+    """Samples as floats -1..1 and the rate. Streamed WAVs carry 0xFFFFFFFF sizes."""
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        sys.exit("voice: the answer is not a WAV file")
+    pos = 12
+    fmt = None
+    while pos + 8 <= len(data):
+        tag, size = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
+        body = pos + 8
+        if tag == b"fmt ":
+            fmt = struct.unpack("<HHIIHH", data[body:body + 16])
+        elif tag == b"data":
+            end = len(data) if size == 0xFFFFFFFF else min(len(data), body + size)
+            return samples(fmt, data[body:end])
+        pos = body + size + (size & 1)
+    sys.exit("voice: no data in the WAV answer")
+
+
+def samples(fmt, raw):
+    if fmt is None:
+        sys.exit("voice: no format in the WAV answer")
+    kind, channels, rate, _, _, bits = fmt
+    if kind == 3 and bits == 32:
+        values = array.array("f")
+        scale = 1.0
+    elif kind == 1 and bits == 16:
+        values = array.array("h")
+        scale = 32768.0
+    else:
+        sys.exit(f"voice: WAV format {kind}/{bits} bit is not supported")
+    raw = raw[:len(raw) - len(raw) % values.itemsize]
+    values.frombytes(raw)
+    if sys.byteorder == "big":
+        values.byteswap()
+    mono = [sum(values[i:i + channels]) / channels / scale for i in range(0, len(values), channels)]
+    return mono, rate
+
+
+def trim(mono, rate):
+    loud = [i for i, v in enumerate(mono) if abs(v) > SILENCE]
+    if not loud:
+        return mono
+    pad = int(rate * 0.03)
+    return mono[max(0, loud[0] - pad):loud[-1] + pad]
+
+
+def write_wav(path, mono, rate):
+    peak = max((abs(v) for v in mono), default=0.0) or 1.0
+    gain = PEAK / peak
+    pcm = array.array("h", (int(max(-1.0, min(1.0, v * gain)) * 32767) for v in mono))
+    if sys.byteorder == "big":
+        pcm.byteswap()
+    data = pcm.tobytes()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(b"RIFF" + struct.pack("<I", 36 + len(data)) + b"WAVE")
+        f.write(b"fmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16))
+        f.write(b"data" + struct.pack("<I", len(data)) + data)
+    return len(mono) / rate
+
+
+def make(line, model, voice, path):
+    mono, rate = read_wav(speak(model, voice, line["text"], line.get("language")))
+    seconds = write_wav(path, trim(mono, rate), rate)
+    print(f"voice: {line['id']:10} {model} / {voice}: {seconds:.2f} s -> {os.path.relpath(path, ROOT)}")
+
+
+def voice_list():
+    req = urllib.request.Request(API + "/voices", headers=headers())
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        return json.load(resp)["data"]
+
+
+def cmd_voices(args):
+    for entry in voice_list():
+        names = [v["name"] for v in entry["voices"] if str(v.get("language", "")).startswith(args.lang)]
+        if names:
+            print(f"{entry['model']}: " + ", ".join(names))
+
+
+def chosen(args):
+    table = lines()
+    ids = args.only.split(",") if getattr(args, "only", None) else list(table)
+    for line_id in ids:
+        if line_id not in table:
+            sys.exit(f"voice: no [{line_id}] in {os.path.relpath(LINES, ROOT)}")
+    return [table[i] for i in ids]
+
+
+def cmd_try(args):
+    line = lines().get(args.id) or sys.exit(f"voice: no [{args.id}] in {os.path.relpath(LINES, ROOT)}")
+    model = args.model or line["model"]
+    voices = args.voices.split(",") if args.voices else [line["voice"]]
+    out_dir = os.path.join(CANDIDATES, args.id)
+    files = []
+    for voice in voices:
+        path = os.path.join(out_dir, f"{slug(model)}__{slug(voice)}.wav")
+        make(line, model, voice, path)
+        files.append((voice, os.path.basename(path)))
+    rows = "\n".join(
+        f"<p>{html.escape(model)} / <b>{html.escape(v)}</b><br><audio controls src='{f}'></audio></p>"
+        for v, f in files
+    )
+    with open(os.path.join(out_dir, "index.html"), "a", encoding="utf-8") as f:
+        f.write(f"<h3>{html.escape(line['text'])}</h3>\n{rows}\n")
+    print(f"voice: listen   {os.path.relpath(os.path.join(out_dir, 'index.html'), ROOT)}")
+
+
+def cmd_say(args):
+    for line in chosen(args):
+        make(line, line["model"], line["voice"], os.path.join(OUT, line["id"] + ".wav"))
+
+
+def transcribe(path, language):
+    boundary = uuid.uuid4().hex
+    parts = []
+    for name, value in (("model", "openai/whisper-large-v3"), ("language", language or "")):
+        if value:
+            parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode())
+    with open(path, "rb") as f:
+        audio = f.read()
+    parts.append(
+        f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{os.path.basename(path)}"\r\n'
+        "Content-Type: audio/wav\r\n\r\n".encode() + audio + b"\r\n"
+    )
+    parts.append(f"--{boundary}--\r\n".encode())
+    req = urllib.request.Request(
+        API + "/audio/transcriptions",
+        data=b"".join(parts),
+        method="POST",
+        headers=headers("multipart/form-data; boundary=" + boundary),
+    )
+    with urllib.request.urlopen(req, timeout=300) as resp:
+        return json.load(resp).get("text", "").strip()
+
+
+def cmd_check(args):
+    for line in chosen(args):
+        path = os.path.join(OUT, line["id"] + ".wav")
+        if not os.path.exists(path):
+            print(f"voice: {line['id']:10} no {os.path.relpath(path, ROOT)} - run `say` first")
+            continue
+        print(f"voice: {line['id']:10} wanted {line['text']!r}, heard {transcribe(path, line.get('language'))!r}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("voices")
+    p.add_argument("--lang", default="ru")
+    p.set_defaults(func=cmd_voices)
+    p = sub.add_parser("try")
+    p.add_argument("id")
+    p.add_argument("--voices")
+    p.add_argument("--model")
+    p.set_defaults(func=cmd_try)
+    for name, func in (("say", cmd_say), ("check", cmd_check)):
+        p = sub.add_parser(name)
+        p.add_argument("--only")
+        p.set_defaults(func=func)
+    args = parser.parse_args()
+    sys.exit(args.func(args) or 0)
+
+
+if __name__ == "__main__":
+    main()

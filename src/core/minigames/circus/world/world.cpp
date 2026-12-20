@@ -1,5 +1,7 @@
 #include "core/minigames/circus/world/world.hpp"
 
+#include "core/minigames/common/trick_call.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <utility>
@@ -202,6 +204,10 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     {
         finish(events);
     }
+    if (!finished_ && !failed())
+    {
+        call_tricks(events);
+    }
     return events;
 }
 
@@ -358,6 +364,36 @@ void World::finish(std::vector<Event>& events)
     elephant_.salto = 0.0;
     elephant_.greeting = 0.0;
     events.push_back(Event{EventKind::LevelFinished});
+}
+
+void World::call_tricks(std::vector<Event>& events)
+{
+    const std::size_t places = hoops_.size() + (podium_ ? 1 : 0);
+    while (next_call_ < places)
+    {
+        const TrickCall call =
+            check_trick_call(elephant_.x, speed(), take_off(next_call_), tunables_.call_lead);
+        if (call == TrickCall::Wait)
+        {
+            return;
+        }
+        if (call == TrickCall::Now)
+        {
+            events.push_back(Event{EventKind::TrickCall});
+        }
+        ++next_call_;
+    }
+}
+
+double World::take_off(std::size_t i) const
+{
+    // Over a hoop: the top of the jump right above it. Onto the podium: coming down onto
+    // its middle.
+    if (i < hoops_.size())
+    {
+        return hoops_[i].x - speed() * tunables_.air_time() / 2.0;
+    }
+    return podium_->x - speed() * tunables_.time_down_to(podium_->height);
 }
 
 void World::fall(EventKind why, std::vector<Event>& events)
