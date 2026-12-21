@@ -32,6 +32,8 @@ std::vector<sound::Cue> cues_for(core::snake::EventKind kind)
         return {sound::Cue::Sad};
     case core::snake::EventKind::LevelFinished:
         return {sound::Cue::Applause, sound::Cue::Bravo};
+    case core::snake::EventKind::FreeTrick:
+        return {sound::Cue::Praise};
     case core::snake::EventKind::Joined:
     case core::snake::EventKind::MoveDone:
         return {};

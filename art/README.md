@@ -99,19 +99,32 @@ flowchart LR
 
 ## Голос
 
-Фразы шпрехшталмейстера («Алле-оп!», «Браво, браво!») — тоже исходник: `voice/lines.txt` — текст,
-модель и голос каждой фразы (CEL-00128). Озвучивает Together AI (сейчас Cartesia sonic-3,
-голос «russian narrator man 2»).
+Фразы шпрехшталмейстера («Alley-oop!», «Bravo! Bravo!», похвалы) — тоже исходник:
+`voice/lines.txt` (CEL-00128, CEL-00129). Озвучивает Together AI (сейчас Cartesia sonic-3, голос
+«friendly sidekick»). Фразы интернациональные, голос английский.
 
-- `make voice-list` — какие модели и голоса умеют по-русски (`VLANG=en` — другой язык).
-- `make voice-try ID=alle_op VOICES="russian narrator man 1,russian narrator man 2"` — одна фраза
-  разными голосами в `voice/candidates/alle_op/` (не в git), `index.html` там — послушать.
-- `make voice` — все фразы выбранными голосами → `assets/sounds/voice/<id>.wav` (в git); тишина
-  по краям обрезается, громкость выравнивается. `make voice ONLY=bravo` — только одну.
+- **`[voice]` — промпт голоса**: описание словами (смешной клоун, как Асисяй), модель, голос,
+  эмоция, скорость. Остальные секции берут всё отсюда и меняют только своё. Сменить голос для
+  всех фраз — поправить `[voice]` и `make voice`.
+- **`pitch` и `tempo`** — доработка после ИИ, у нас на компьютере: `pitch` — выше на столько
+  полутонов (6 — звонче, клоунский), `tempo` — во сколько раз быстрее без смены высоты.
+- **`takes` и разборчивость**: каждая фраза пишется `takes` раз, каждый дубль распознаёт Whisper,
+  в игру идёт самый разборчивый (при равных — самый короткий). `make voice-check` печатает
+  `clarity`: 1.00 — разобрал всё.
+- **Похвалы `praise_*`** — короткие возгласы за трюк сам по себе; игра берёт все
+  `assets/sounds/voice/praise_*.wav` и выбирает случайно. Новая похвала — новая секция.
+
+Команды:
+
+- `make voice-list` — какие модели и голоса есть для английского (`VLANG=it` — другой язык).
+- `make voice-try ID=alle_op VOICES="friendly sidekick,wizardman"` — одна фраза разными голосами
+  в `voice/candidates/alle_op/` (не в git), `index.html` там — послушать.
+- `make voice` — все фразы → `assets/sounds/voice/<id>.wav` (в git); тишина по краям
+  обрезается, громкость выравнивается. `make voice ONLY=bravo` — только одну.
 - `make voice-check` — файлы игры обратно в текст (Whisper): разборчиво ли.
 
 Каждый запуск звучит немного иначе: не понравилось — `make voice` ещё раз. Своим голосом — просто
-положить свой `alle_op.wav` или `bravo.wav` в `assets/sounds/voice/`.
+положить свой `alle_op.wav`, `bravo.wav` или `praise_*.wav` в `assets/sounds/voice/`.
 
 ## Форк: игра на рисунках своего ребёнка
 

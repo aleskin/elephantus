@@ -191,6 +191,10 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
             speed_ups_ = std::max(0, speed_ups_ - tunables_.backward_slowdown_steps());
         }
         events.push_back(Event{EventKind::SaltoDone, salto_hoops_, salto_speed_ups_});
+        if (salto_hoops_ == 0 && !on_podium_)
+        {
+            events.push_back(Event{EventKind::FreeTrick});
+        }
     }
     if (on_podium_ && !failed())
     {

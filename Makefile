@@ -98,13 +98,13 @@ art-pick:
 art-cut:
 	python3 scripts/art.py cut $(OBJ) $(if $(SRC),--src $(SRC)) $(ARGS)
 
-# Voice (CEL-00128): art/voice/lines.txt -> Together AI text-to-speech -> assets/sounds/voice/.
-#   make voice-list [VLANG=ru]               models and voices for a language
+# Voice (CEL-00128, CEL-00129): art/voice/lines.txt -> Together AI text-to-speech -> assets/sounds/voice/.
+#   make voice-list [VLANG=en]               models and voices for a language
 #   make voice-try ID=alle_op [VOICES=a,b]   candidates in art/voice/candidates/ID/
 #   make voice [ONLY=alle_op,bravo]          lines for the game
 #   make voice-check [ONLY=...]              speech recognition: is the line clear?
 voice-list:
-	python3 scripts/voice.py voices --lang $(or $(VLANG),ru)
+	python3 scripts/voice.py voices --lang $(or $(VLANG),en)
 
 voice-try:
 	python3 scripts/voice.py try $(ID) $(if $(VOICES),--voices "$(VOICES)") $(if $(MODEL),--model $(MODEL))

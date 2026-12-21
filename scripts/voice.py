@@ -8,16 +8,22 @@
                                          -> assets/sounds/voice/<ID>.wav (in git)
   voice.py check [--only a,b]          the game files through speech-to-text: is it the right text?
 
-Inputs:  art/voice/lines.txt (text, model and voice of each line), .env (TOGETHER_API_KEY).
+Inputs:  art/voice/lines.txt, .env (TOGETHER_API_KEY). The [voice] section is the voice prompt:
+the description of our ringmaster and the settings every line inherits (model, voice, emotion,
+speed, pitch, tempo, takes); a line section may override any of them. `say` makes `takes`
+versions of a line, listens to each through speech-to-text and keeps the clearest one.
+`pitch` (semitones) and `tempo` (x) are applied here, after the AI, so they work for any model.
 The sound is generated once and kept in git; the build never calls the AI. Run `say` again
-only to change a line or a voice. The files are 16-bit mono PCM with the silence cut off.
+only to change a line or the voice. The files are 16-bit mono PCM with the silence cut off.
 Only the standard library is needed.
 """
 
 import argparse
 import array
+import difflib
 import html
 import json
+import math
 import os
 import struct
 import sys
@@ -38,7 +44,13 @@ PEAK = 0.9
 def lines():
     if not os.path.exists(LINES):
         sys.exit(f"voice: no {os.path.relpath(LINES, ROOT)}")
-    return {line["id"]: line for line in read_kv(LINES)}
+    sections = read_kv(LINES)
+    base = next((s for s in sections if s["id"] == "voice"), {})
+    return {
+        s["id"]: {**{k: v for k, v in base.items() if k != "id"}, **s}
+        for s in sections
+        if s["id"] != "voice"
+    }
 
 
 def headers(content_type="application/json"):
@@ -49,10 +61,17 @@ def headers(content_type="application/json"):
     }
 
 
-def speak(model, voice, text, language):
-    body = {"model": model, "input": text, "voice": voice, "response_format": "wav"}
-    if language:
-        body["language"] = language
+def speak(line, model, voice):
+    body = {"model": model, "input": line["text"], "voice": voice, "response_format": "wav"}
+    if line.get("language"):
+        body["language"] = line["language"]
+    if model.startswith("cartesia/"):
+        config = {k: line[k] for k in ("emotion",) if line.get(k)}
+        config.update({k: float(line[k]) for k in ("speed", "volume") if line.get(k)})
+        if config:
+            body["generation_config"] = config
+    elif line.get("description"):
+        body["instructions"] = line["description"][:500]
     req = urllib.request.Request(
         API + "/audio/speech", data=json.dumps(body).encode(), method="POST", headers=headers()
     )
@@ -109,6 +128,59 @@ def trim(mono, rate):
     return mono[max(0, loud[0] - pad):loud[-1] + pad]
 
 
+def resample(mono, ratio):
+    """Plays the sound `ratio` times faster: shorter and higher, like a sped-up tape."""
+    count = int(len(mono) / ratio)
+    out = []
+    for i in range(count):
+        pos = i * ratio
+        j = int(pos)
+        frac = pos - j
+        nxt = mono[j + 1] if j + 1 < len(mono) else mono[j]
+        out.append(mono[j] * (1.0 - frac) + nxt * frac)
+    return out
+
+
+def stretch(mono, rate, factor):
+    """WSOLA: `factor` times faster (shorter) at the same pitch."""
+    if abs(factor - 1.0) < 1e-3 or len(mono) < rate // 10:
+        return mono
+    size = int(rate * 0.03)
+    hop = size // 2
+    tol = int(rate * 0.008)
+    window = [0.5 - 0.5 * math.cos(2 * math.pi * i / size) for i in range(size)]
+    count = int((len(mono) - size - tol) / (hop * factor))
+    if count < 2:
+        return mono
+    out = [0.0] * (count * hop + size)
+    norm = [0.0] * len(out)
+    pos = 0
+    for k in range(count):
+        if k:
+            ideal = int(k * hop * factor)
+            natural = mono[pos + hop:pos + hop + size]
+            best, best_corr = ideal, -1e18
+            for cand in range(max(0, ideal - tol), min(len(mono) - size, ideal + tol) + 1, 2):
+                corr = sum(natural[i] * mono[cand + i] for i in range(0, len(natural), 4))
+                if corr > best_corr:
+                    best, best_corr = cand, corr
+            pos = best
+        base = k * hop
+        for i in range(size):
+            out[base + i] += mono[pos + i] * window[i]
+            norm[base + i] += window[i]
+    return [v / n if n > 1e-3 else v for v, n in zip(out, norm)]
+
+
+def shape(line, mono, rate):
+    """The line's `pitch` (semitones up) and `tempo` (x faster), keeping the other one."""
+    ratio = 2.0 ** (float(line.get("pitch") or 0) / 12.0)
+    tempo = float(line.get("tempo") or 1)
+    if ratio != 1.0:
+        mono = resample(mono, ratio)
+    return stretch(mono, rate, tempo / ratio)
+
+
 def write_wav(path, mono, rate):
     peak = max((abs(v) for v in mono), default=0.0) or 1.0
     gain = PEAK / peak
@@ -124,10 +196,46 @@ def write_wav(path, mono, rate):
     return len(mono) / rate
 
 
+def letters(text):
+    """Text reduced to what the ear can check: lower-case letters, no doubled ones."""
+    out = []
+    for ch in text.lower().replace("ё", "е"):
+        if ch.isalpha() and (not out or out[-1] != ch):
+            out.append(ch)
+    return "".join(out)
+
+
+def clarity(wanted, heard):
+    return difflib.SequenceMatcher(None, letters(wanted), letters(heard)).ratio()
+
+
 def make(line, model, voice, path):
-    mono, rate = read_wav(speak(model, voice, line["text"], line.get("language")))
-    seconds = write_wav(path, trim(mono, rate), rate)
-    print(f"voice: {line['id']:10} {model} / {voice}: {seconds:.2f} s -> {os.path.relpath(path, ROOT)}")
+    mono, rate = read_wav(speak(line, model, voice))
+    seconds = write_wav(path, trim(shape(line, trim(mono, rate), rate), rate), rate)
+    print(f"voice: {line['id']:14} {model} / {voice}: {seconds:.2f} s -> {os.path.relpath(path, ROOT)}")
+    return seconds
+
+
+def make_best(line, model, voice, path):
+    """`takes` versions, each heard back through speech-to-text; the clearest one stays."""
+    takes = max(1, int(line.get("takes") or 1))
+    best = None
+    for take in range(takes):
+        trial = path if takes == 1 else f"{path}.take{take}.wav"
+        seconds = make(line, model, voice, trial)
+        if takes == 1:
+            return
+        heard = transcribe(trial, line.get("language"))
+        score = clarity(line["text"], heard)
+        print(f"voice: {'':14} take {take + 1}/{takes}: heard {heard!r}, clarity {score:.2f}")
+        if best is None or (score, -seconds) > (best[0], -best[1]):
+            if best:
+                os.remove(best[2])
+            best = (score, seconds, trial)
+        else:
+            os.remove(trial)
+    os.replace(best[2], path)
+    print(f"voice: {line['id']:14} kept the take with clarity {best[0]:.2f}, {best[1]:.2f} s")
 
 
 def voice_list():
@@ -160,7 +268,7 @@ def cmd_try(args):
     files = []
     for voice in voices:
         path = os.path.join(out_dir, f"{slug(model)}__{slug(voice)}.wav")
-        make(line, model, voice, path)
+        make_best(line, model, voice, path)
         files.append((voice, os.path.basename(path)))
     rows = "\n".join(
         f"<p>{html.escape(model)} / <b>{html.escape(v)}</b><br><audio controls src='{f}'></audio></p>"
@@ -173,7 +281,7 @@ def cmd_try(args):
 
 def cmd_say(args):
     for line in chosen(args):
-        make(line, line["model"], line["voice"], os.path.join(OUT, line["id"] + ".wav"))
+        make_best(line, line["model"], line["voice"], os.path.join(OUT, line["id"] + ".wav"))
 
 
 def transcribe(path, language):
@@ -203,9 +311,11 @@ def cmd_check(args):
     for line in chosen(args):
         path = os.path.join(OUT, line["id"] + ".wav")
         if not os.path.exists(path):
-            print(f"voice: {line['id']:10} no {os.path.relpath(path, ROOT)} - run `say` first")
+            print(f"voice: {line['id']:14} no {os.path.relpath(path, ROOT)} - run `say` first")
             continue
-        print(f"voice: {line['id']:10} wanted {line['text']!r}, heard {transcribe(path, line.get('language'))!r}")
+        heard = transcribe(path, line.get("language"))
+        print(f"voice: {line['id']:14} wanted {line['text']!r}, heard {heard!r}, "
+              f"clarity {clarity(line['text'], heard):.2f}")
 
 
 def main():

@@ -689,6 +689,41 @@ TEST(SnakeWorld, FlyingOnTheAlleOpLandsOnThePodium)
     EXPECT_TRUE(driver.world.finished());
 }
 
+// Owner (2026-12-20, CEL-00129): a move of its own makes the ringmaster cheer; a move over an
+// obstacle or onto the podium does not.
+TEST(SnakeWorld, FreeMoveIsCheeredButNotOneOverAnObstacleOrOntoThePodium)
+{
+    for (const Move& move : all_moves)
+    {
+        if (!move.second)
+        {
+            continue;
+        }
+        Driver driver{empty_level()};
+        driver.join();
+        driver.hold_a(0.5);
+        driver.combo(move.first, move.second);
+        driver.hold_a(2.0);
+        ASSERT_FALSE(driver.world.failed()) << move.name;
+        EXPECT_EQ(driver.count(EventKind::MoveDone), 1) << move.name;
+        EXPECT_EQ(driver.count(EventKind::FreeTrick), 1) << move.name;
+    }
+    for (const Place place : {Place::Low, Place::Middle, Place::Top})
+    {
+        const LevelData level = one_obstacle(place);
+        Driver driver{level};
+        move_on_the_call(driver, level);
+        EXPECT_GE(driver.count(EventKind::MoveDone), 1) << static_cast<int>(place);
+        EXPECT_EQ(driver.count(EventKind::FreeTrick), 0) << static_cast<int>(place);
+    }
+    LevelData level = empty_level();
+    level.podium = Podium{12.0};
+    Driver driver{level};
+    move_on_the_call(driver, level);
+    EXPECT_TRUE(driver.world.finished());
+    EXPECT_EQ(driver.count(EventKind::FreeTrick), 0);
+}
+
 // Owner (2026-12-19, CEL-00128): the voice is a hint, so following it finishes every level,
 // one "Alle-op!" for every obstacle and the podium.
 TEST(SnakeLevel, MovingOnTheAlleOpFinishesEveryLevel)

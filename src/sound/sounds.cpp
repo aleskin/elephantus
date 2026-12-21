@@ -9,6 +9,8 @@
 #include <cstdint>
 #include <filesystem>
 #include <numbers>
+#include <random>
+#include <string>
 #include <vector>
 
 namespace ce::sound
@@ -18,8 +20,8 @@ namespace
 {
 
 constexpr int sample_rate = 44100;
-constexpr std::size_t cue_count = 10;
-static_assert(static_cast<std::size_t>(Cue::Bravo) + 1 == cue_count);
+constexpr std::size_t cue_count = 11;
+static_assert(static_cast<std::size_t>(Cue::Praise) + 1 == cue_count);
 
 enum class Shape
 {
@@ -148,6 +150,7 @@ std::vector<short> make(Cue cue)
     }
     case Cue::AlleOp:
     case Cue::Bravo:
+    case Cue::Praise:
         return {};
     }
     return {};
@@ -167,11 +170,31 @@ const char* voice_file(Cue cue)
     }
 }
 
+// Every assets/sounds/voice/praise_*.wav, sorted, so a new cheer needs no code.
+std::vector<std::filesystem::path> praise_files(const std::filesystem::path& voice)
+{
+    std::vector<std::filesystem::path> files;
+    std::error_code error;
+    for (const auto& entry : std::filesystem::directory_iterator(voice, error))
+    {
+        const std::string name = entry.path().filename().string();
+        if (entry.is_regular_file() && name.starts_with("praise_") && name.ends_with(".wav"))
+        {
+            files.push_back(entry.path());
+        }
+    }
+    std::sort(files.begin(), files.end());
+    return files;
+}
+
 } // namespace
 
 struct Sounds::Bank
 {
     std::array<Sound, cue_count> sounds{};
+    std::vector<Sound> praises;
+    std::size_t last_praise = 0;
+    std::mt19937 random{std::random_device{}()};
 };
 
 Sounds::Sounds(const std::filesystem::path& assets)
@@ -182,6 +205,15 @@ Sounds::Sounds(const std::filesystem::path& assets)
         return;
     }
     bank_ = std::make_unique<Bank>();
+    for (const std::filesystem::path& file : praise_files(assets / "sounds" / "voice"))
+    {
+        const Sound sound = LoadSound(file.string().c_str());
+        if (IsSoundValid(sound))
+        {
+            bank_->praises.push_back(sound);
+        }
+    }
+    bank_->last_praise = bank_->praises.size();
     for (std::size_t i = 0; i < cue_count; ++i)
     {
         if (const char* file = voice_file(static_cast<Cue>(i)))
@@ -215,6 +247,10 @@ Sounds::~Sounds()
                 UnloadSound(sound);
             }
         }
+        for (const Sound& sound : bank_->praises)
+        {
+            UnloadSound(sound);
+        }
         bank_.reset();
     }
     if (IsAudioDeviceReady())
@@ -225,10 +261,42 @@ Sounds::~Sounds()
 
 void Sounds::play(Cue cue)
 {
+    if (cue == Cue::Praise)
+    {
+        praise();
+        return;
+    }
     if (bank_ && IsSoundValid(bank_->sounds[static_cast<std::size_t>(cue)]))
     {
         PlaySound(bank_->sounds[static_cast<std::size_t>(cue)]);
     }
+}
+
+// A cheer different from the last one; none while a cheer is still being shouted, so quick
+// tricks one after another do not pile the voices up.
+void Sounds::praise()
+{
+    if (!bank_ || bank_->praises.empty())
+    {
+        return;
+    }
+    const std::vector<Sound>& praises = bank_->praises;
+    if (bank_->last_praise < praises.size() && IsSoundPlaying(praises[bank_->last_praise]))
+    {
+        return;
+    }
+    std::size_t next = 0;
+    if (praises.size() > 1)
+    {
+        std::uniform_int_distribution<std::size_t> pick(0, praises.size() - 2);
+        next = pick(bank_->random);
+        if (bank_->last_praise < praises.size() && next >= bank_->last_praise)
+        {
+            ++next;
+        }
+    }
+    bank_->last_praise = next;
+    PlaySound(praises[next]);
 }
 
 } // namespace ce::sound

@@ -326,6 +326,10 @@ void World::end_move(std::vector<Event>& events)
         events.push_back({EventKind::Landed});
     }
     events.push_back({EventKind::MoveDone, pose, Who::Nobody, move_obstacles_, move_speed_ups_});
+    if (move_obstacles_ == 0)
+    {
+        events.push_back({EventKind::FreeTrick, pose});
+    }
 }
 
 void World::check_obstacles(std::vector<Event>& events)

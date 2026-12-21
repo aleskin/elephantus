@@ -1324,6 +1324,32 @@ TEST(World, NoAlleOpOnceTheHeroIsPastTheTakeOff)
     EXPECT_FALSE(late_player.saw(EventKind::TrickCall));
 }
 
+// Owner (2026-12-20, CEL-00129): a salto of its own makes the ringmaster cheer; a salto
+// through a hoop or onto the podium does not - those have their own sounds.
+TEST(World, FreeSaltoIsCheeredButNotOneThroughAHoopOrOntoThePodium)
+{
+    World empty{level(30.0, 2.0)};
+    Player free_player{empty};
+    free_player.stand_up();
+    free_player.run(0.5, "a");
+    free_player.jump("a");
+    free_player.run(2.0, "a");
+    EXPECT_EQ(count_of(free_player, EventKind::SaltoDone), 1);
+    EXPECT_EQ(count_of(free_player, EventKind::FreeTrick), 1);
+
+    World hoop{level_with_hoop(14.0)};
+    Player hoop_player{hoop};
+    jump_on_the_call(hoop_player);
+    EXPECT_TRUE(hoop_player.saw(EventKind::SaltoDone));
+    EXPECT_FALSE(hoop_player.saw(EventKind::FreeTrick));
+
+    World podium{level_with_podium()};
+    Player podium_player{podium};
+    jump_on_the_call(podium_player);
+    EXPECT_TRUE(podium.finished());
+    EXPECT_FALSE(podium_player.saw(EventKind::FreeTrick));
+}
+
 // Owner (2026-12-19, CEL-00128): the voice is a hint, so following it finishes every level,
 // one "Alle-op!" for every object.
 TEST(Assets, JumpingOnTheAlleOpFinishesEveryLevel)

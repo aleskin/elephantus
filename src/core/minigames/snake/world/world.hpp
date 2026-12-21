@@ -20,6 +20,7 @@ enum class EventKind
     Landed,         // up, up is over: back on the floor (or on the pedestal)
     ObstaclePassed, // the pair is past an obstacle
     MoveDone,       // a move ended well: `obstacles` passed in it, `speed_ups` before it
+    FreeTrick,      // a move of its own, past no obstacle: the ringmaster cheers (CEL-00129)
     Hit,            // `who` ran into something or the parrot fell off: the level starts over
     LevelFinished,
 };

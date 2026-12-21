@@ -25,6 +25,8 @@ enum class EventKind
     HoopPassed,
     SaltoDone,   // landed on the feet after a salto; `hoops` - how many it flew through,
                  // `speed_ups` - how many times the level sped up before the take-off
+    FreeTrick,   // a salto of its own, over nothing and not onto the podium: the ringmaster
+                 // cheers (CEL-00129)
     HoopTouched, // the level starts over
     Fell,        // back on four legs: the level starts over
     PodiumHit,   // ran into the side of the podium: the level starts over

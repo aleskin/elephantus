@@ -1,23 +1,86 @@
-# Голос шпрехшталмейстера (CEL-00128): `make voice` -> assets/sounds/voice/<id>.wav (в git).
+# Голос шпрехшталмейстера (CEL-00128, CEL-00129): `make voice` -> assets/sounds/voice/<id>.wav (в git).
 #
-# Одна секция — одна фраза, имя секции — имя файла и звука в игре.
-#   text     — что сказать;
-#   model    — модель Together AI для озвучки (список: `make voice-list`);
-#   voice    — голос этой модели;
-#   language — язык фразы (ru).
+# [voice] — промпт нашего голоса: каким он должен быть и настройки, которые наследует каждая фраза.
+# Хочешь другой голос — меняй [voice] и запускай `make voice`; все фразы перезапишутся.
+# Секция фразы может переопределить любую настройку (например, свою эмоцию или язык).
+#
+#   description — словами, каким должен быть голос. Для людей и для моделей, которые понимают
+#                 описание голоса текстом (Qwen/Qwen3-TTS: уходит как instructions);
+#   model       — модель Together AI для озвучки (список: `make voice-list`);
+#   voice       — голос этой модели;
+#   emotion     — эмоция (Cartesia: excited, euphoric, triumphant, happy, ...);
+#   speed       — темп речи у самой модели (Cartesia: 0.6–1.5);
+#   pitch       — на сколько полутонов поднять голос уже у нас, после ИИ (клоунский тембр);
+#   tempo       — во сколько раз ускорить уже у нас, после ИИ, не меняя высоты;
+#   takes       — сколько дублей сделать: каждый слушает распознавание речи, остаётся самый разборчивый;
+#   text        — что сказать;
+#   language    — язык фразы (en, fr, it, es, de); фразы в игре интернациональные, не русские.
+#
 # Подобрать голос: `make voice-try ID=alle_op VOICES="a,b"` -> art/voice/candidates/alle_op/index.html.
-# Проверить, что фраза разборчива: `make voice-check` (распознавание речи обратно в текст).
+# Проверить, что фразы разборчивы: `make voice-check` (распознавание речи обратно в текст).
 
-# Подсказка: «пора делать трюк» — слоник прыгает, змея с попугаем делают свой приём.
+[voice]
+description = Смешной голос циркового клоуна, как у клоуна Асисяя: высокий, звонкий, озорной. Кричит громко, быстро и коротко, с восторгом, как настоящий цирковой конферансье.
+model = cartesia/sonic-3
+voice = friendly sidekick
+emotion = excited
+speed = 1.5
+pitch = 6
+tempo = 1.3
+takes = 4
+language = en
+
+# Подсказка «пора делать трюк» — слоник прыгает, змея с попугаем делают свой приём.
+# Как команда-выстрел: быстро, ударение на «оП». Фразы в игре только интернациональные.
 [alle_op]
-text = Алле-оп!
-model = cartesia/sonic-3
-voice = russian narrator man 2
-language = ru
+text = Alley-oop!
 
-# Герой запрыгнул на пьедестал в конце уровня.
+# Герой запрыгнул на пьедестал в конце уровня. Кричит восторженно.
 [bravo]
-text = Браво! Браво!
-model = cartesia/sonic-3
-voice = russian narrator man 2
-language = ru
+text = Bravo! Bravo!
+emotion = euphoric
+speed = 1.3
+tempo = 1.1
+
+# Похвала за трюк, который герой сделал сам, не над препятствием: игра выкрикивает одну
+# случайную, не повторяя прошлую. Только интернациональные слова. Новая похвала — новая
+# секция praise_<что-то>; игра сама подхватит файл praise_*.wav, код менять не надо.
+[praise_bravo]
+text = Bravo!
+language = it
+takes = 3
+
+[praise_super]
+text = Super!
+language = de
+takes = 3
+
+[praise_voila]
+text = Voilà!
+language = fr
+takes = 3
+
+[praise_wow]
+text = Wow!
+language = en
+takes = 3
+
+[praise_ole]
+text = ¡Olé!
+language = es
+takes = 3
+
+[praise_fantastico]
+text = Fantastico!
+language = it
+takes = 3
+
+[praise_magnifique]
+text = Magnifique!
+language = fr
+takes = 3
+
+[praise_wunderbar]
+text = Wunderbar!
+language = de
+takes = 3

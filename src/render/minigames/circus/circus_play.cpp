@@ -59,6 +59,8 @@ std::vector<sound::Cue> cues_for(core::circus::EventKind kind)
         return {sound::Cue::Sad};
     case core::circus::EventKind::LevelFinished:
         return {sound::Cue::Applause, sound::Cue::Bravo};
+    case core::circus::EventKind::FreeTrick:
+        return {sound::Cue::Praise};
     case core::circus::EventKind::SaltoDone:
         return {};
     }
