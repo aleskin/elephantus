@@ -101,7 +101,7 @@ flowchart LR
 
 Фразы шпрехшталмейстера («Alley-oop!», «Bravo! Bravo!», похвалы) — тоже исходник:
 `voice/lines.txt` (CEL-00128, CEL-00129). Озвучивает Together AI (сейчас Cartesia sonic-3, голос
-«friendly sidekick»). Фразы интернациональные, голос английский.
+«sportsman», выбран на слух, CEL-00130). Фразы интернациональные, голос английский.
 
 - **`[voice]` — промпт голоса**: описание словами (смешной клоун, как Асисяй), модель, голос,
   эмоция, скорость. Остальные секции берут всё отсюда и меняют только своё. Сменить голос для
@@ -117,7 +117,7 @@ flowchart LR
 Команды:
 
 - `make voice-list` — какие модели и голоса есть для английского (`VLANG=it` — другой язык).
-- `make voice-try ID=alle_op VOICES="friendly sidekick,wizardman"` — одна фраза разными голосами
+- `make voice-try ID=alle_op VOICES="sportsman,wizardman"` — одна фраза разными голосами
   в `voice/candidates/alle_op/` (не в git), `index.html` там — послушать.
 - `make voice` — все фразы → `assets/sounds/voice/<id>.wav` (в git); тишина по краям
   обрезается, громкость выравнивается. `make voice ONLY=bravo` — только одну.

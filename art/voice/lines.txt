@@ -22,7 +22,7 @@
 [voice]
 description = Смешной голос циркового клоуна, как у клоуна Асисяя: высокий, звонкий, озорной. Кричит громко, быстро и коротко, с восторгом, как настоящий цирковой конферансье.
 model = cartesia/sonic-3
-voice = friendly sidekick
+voice = sportsman
 emotion = excited
 speed = 1.5
 pitch = 6
