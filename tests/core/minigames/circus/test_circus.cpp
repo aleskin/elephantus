@@ -120,7 +120,7 @@ TEST(Circus, NumbersFromTheGameConfig)
 TEST(Circus, AlleOpLeadFromTheConfig)
 {
     using ce::core::circus::read_tunables;
-    EXPECT_DOUBLE_EQ(read_tunables(KvDocument{}).call_lead, 0.9);
+    EXPECT_DOUBLE_EQ(read_tunables(KvDocument{}).call_lead, 0.45);
     EXPECT_DOUBLE_EQ(read_tunables(parse_kv("[circus.game]\ncall_lead = 0.5\n")).call_lead, 0.5);
 }
 

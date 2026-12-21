@@ -38,9 +38,13 @@ struct Tunables
     double hoop_multiplier = 2.0;
     // Owner (2026-11-27): attempts in one run; a fall or a touched hoop takes one.
     double attempts = 3.0;
-    // Owner (2026-12-19, CEL-00128): "Alle-op!" starts this many seconds before the best
-    // take-off for the next hoop or the podium; "op" is 0.7 s into the recording.
-    double call_lead = 0.9;
+    // Owner (2026-12-19, CEL-00128; 2026-12-21, CEL-00132): "Alle-op!" starts this many seconds
+    // before the best take-off for the next place; "op" is at the very end of the 0.4 s recording,
+    // right when the buttons have to be pressed.
+    double call_lead = 0.45;
+    // Owner (2026-12-21, CEL-00132): a cheer for a trick of the hero's own only if this many
+    // seconds are left before the next "Alle-op!" - the voices must not pile up.
+    double praise_room = 0.8;
 
     // Speed straight up at the start of a jump and the time in the air.
     double jump_speed() const;

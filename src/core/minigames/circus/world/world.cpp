@@ -191,7 +191,7 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
             speed_ups_ = std::max(0, speed_ups_ - tunables_.backward_slowdown_steps());
         }
         events.push_back(Event{EventKind::SaltoDone, salto_hoops_, salto_speed_ups_});
-        if (salto_hoops_ == 0 && !on_podium_)
+        if (salto_hoops_ == 0 && !on_podium_ && room_for_praise())
         {
             events.push_back(Event{EventKind::FreeTrick});
         }
@@ -387,6 +387,14 @@ void World::call_tricks(std::vector<Event>& events)
         }
         ++next_call_;
     }
+}
+
+bool World::room_for_praise() const
+{
+    const std::size_t places = hoops_.size() + (podium_ ? 1 : 0);
+    return next_call_ >= places ||
+           room_before_call(elephant_.x, speed(), take_off(next_call_), tunables_.call_lead,
+                            tunables_.praise_room);
 }
 
 double World::take_off(std::size_t i) const

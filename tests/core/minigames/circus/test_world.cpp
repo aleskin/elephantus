@@ -1243,6 +1243,15 @@ TEST(TrickCall, ComesLeadSecondsBeforeTheTakeOff)
     EXPECT_EQ(ce::core::check_trick_call(10.1, 4.0, 10.0, 0.9), TrickCall::Missed);
 }
 
+TEST(TrickCall, RoomForACheerEndsBeforeTheNextCall)
+{
+    EXPECT_TRUE(ce::core::room_before_call(0.0, 4.0, 10.0, 0.45, 0.8));
+    EXPECT_TRUE(ce::core::room_before_call(5.0, 4.0, 10.0, 0.45, 0.8));
+    EXPECT_FALSE(ce::core::room_before_call(6.0, 4.0, 10.0, 0.45, 0.8));
+    EXPECT_TRUE(ce::core::room_before_call(11.0, 4.0, 10.0, 0.45, 0.8));
+    EXPECT_TRUE(ce::core::room_before_call(6.0, 0.0, 10.0, 0.45, 0.8));
+}
+
 TEST(Tunables, TimeDownToAHeight)
 {
     const Tunables t;
@@ -1348,6 +1357,24 @@ TEST(World, FreeSaltoIsCheeredButNotOneThroughAHoopOrOntoThePodium)
     jump_on_the_call(podium_player);
     EXPECT_TRUE(podium.finished());
     EXPECT_FALSE(podium_player.saw(EventKind::FreeTrick));
+}
+
+// Owner (2026-12-21, CEL-00132): a cheer that would still sound at the "Alle-op!" is left out.
+TEST(World, NoCheerRightBeforeTheAlleOp)
+{
+    const auto cheers = [](double hoop_x)
+    {
+        World world{level_with_hoop(hoop_x)};
+        Player player{world};
+        player.stand_up();
+        player.run(0.5, "a");
+        player.jump("a");
+        player.run(1.0, "a");
+        EXPECT_EQ(count_of(player, EventKind::SaltoDone), 1);
+        return count_of(player, EventKind::FreeTrick);
+    };
+    EXPECT_EQ(cheers(20.0), 1);
+    EXPECT_EQ(cheers(9.0), 0);
 }
 
 // Owner (2026-12-19, CEL-00128): the voice is a hint, so following it finishes every level,

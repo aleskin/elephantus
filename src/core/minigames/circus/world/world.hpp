@@ -84,6 +84,8 @@ private:
     void call_tricks(std::vector<Event>& events);
     // Where the salto for place `i` should start: hoops in order, then the podium.
     double take_off(std::size_t i) const;
+    // A cheer for a free trick ends before the next "Alle-op!" (CEL-00132).
+    bool room_for_praise() const;
 
     LevelData level_;
     Tunables tunables_;

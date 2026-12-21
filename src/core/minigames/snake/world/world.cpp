@@ -326,7 +326,7 @@ void World::end_move(std::vector<Event>& events)
         events.push_back({EventKind::Landed});
     }
     events.push_back({EventKind::MoveDone, pose, Who::Nobody, move_obstacles_, move_speed_ups_});
-    if (move_obstacles_ == 0)
+    if (move_obstacles_ == 0 && room_for_praise())
     {
         events.push_back({EventKind::FreeTrick, pose});
     }
@@ -429,6 +429,14 @@ void World::call_tricks(std::vector<Event>& events)
         }
         ++next_call_;
     }
+}
+
+bool World::room_for_praise() const
+{
+    const std::size_t places = level_.obstacles.size() + (level_.podium ? 1 : 0);
+    return next_call_ >= places ||
+           room_before_call(pair_.x, speed(), take_off(next_call_), tunables_.call_lead,
+                            tunables_.praise_room);
 }
 
 double World::take_off(std::size_t i) const

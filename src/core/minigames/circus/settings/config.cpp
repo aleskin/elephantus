@@ -18,7 +18,7 @@ struct Knob
     double Tunables::* value;
 };
 
-constexpr std::array<Knob, 13> knobs = {{
+constexpr std::array<Knob, 14> knobs = {{
     {"circus.elephant", "walk_speed", &Tunables::walk_speed},
     {"circus.elephant", "jump_height", &Tunables::jump_height},
     {"circus.elephant", "gravity", &Tunables::gravity},
@@ -32,6 +32,7 @@ constexpr std::array<Knob, 13> knobs = {{
     {"circus.game", "hoop_multiplier", &Tunables::hoop_multiplier},
     {"circus.game", "attempts", &Tunables::attempts},
     {"circus.game", "call_lead", &Tunables::call_lead},
+    {"circus.game", "praise_room", &Tunables::praise_room},
 }};
 
 const Knob* find_knob(std::string_view section, std::string_view key)

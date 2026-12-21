@@ -560,7 +560,7 @@ TEST(SnakeMinigameModule, InfoAndConfig)
                  std::invalid_argument);
     SnakeMinigame game{campaign, loader, parse_kv("[snake.pair]\ncrawl_speed = 4\n")};
     EXPECT_DOUBLE_EQ(game.game().world().tunables().crawl_speed, 4.0);
-    EXPECT_DOUBLE_EQ(game.game().world().tunables().call_lead, 0.9);
+    EXPECT_DOUBLE_EQ(game.game().world().tunables().call_lead, 0.45);
     EXPECT_DOUBLE_EQ(
         ce::core::snake::read_tunables(parse_kv("[snake.game]\ncall_lead = 0.5\n")).call_lead,
         0.5);

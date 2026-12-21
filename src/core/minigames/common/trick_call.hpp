@@ -31,4 +31,15 @@ inline TrickCall check_trick_call(double x, double speed, double take_off, doubl
     return TrickCall::Now;
 }
 
+// Owner (2026-12-21, CEL-00132): the ringmaster's voices must not pile up. A cheer of
+// `room` seconds fits only if it ends before the next call starts.
+inline bool room_before_call(double x, double speed, double take_off, double lead, double room)
+{
+    if (x > take_off || speed <= 0.0)
+    {
+        return true;
+    }
+    return (take_off - x) / speed - lead >= room;
+}
+
 } // namespace ce::core

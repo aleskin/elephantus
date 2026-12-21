@@ -37,9 +37,13 @@ struct Tunables
     double obstacle_multiplier = 2.0;
     // Attempts in one run; a hit takes one.
     double attempts = 3.0;
-    // Owner (2026-12-19, CEL-00128): "Alle-op!" starts this many seconds before the best
-    // moment for the move at the next obstacle or the pedestal, like the elephant's.
-    double call_lead = 0.9;
+    // Owner (2026-12-19, CEL-00128; 2026-12-21, CEL-00132): "Alle-op!" starts this many seconds
+    // before the best take-off for the next place; "op" is at the very end of the 0.4 s recording,
+    // right when the buttons have to be pressed.
+    double call_lead = 0.45;
+    // Owner (2026-12-21, CEL-00132): a cheer for a trick of the hero's own only if this many
+    // seconds are left before the next "Alle-op!" - the voices must not pile up.
+    double praise_room = 0.8;
 
     // Points for a move that passed `obstacles` obstacles, started after `speed_ups`
     // speed-ups; whole points.
