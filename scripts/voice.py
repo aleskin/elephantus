@@ -10,8 +10,9 @@
 
 Inputs:  art/voice/lines.txt, .env (TOGETHER_API_KEY). The [voice] section is the voice prompt:
 the description of our ringmaster and the settings every line inherits (model, voice, emotion,
-speed, pitch, tempo, takes); a line section may override any of them. `say` makes `takes`
-versions of a line, listens to each through speech-to-text and keeps the clearest one.
+speed, pitch, tempo, takes, pick); a line section may override any of them. `say` makes `takes`
+versions of a line, listens to each through speech-to-text and keeps the clearest one - or,
+with `pick = lively`, the clear one whose pitch swings the most (a shout of joy, not a mumble).
 `pitch` (semitones) and `tempo` (x) are applied here, after the AI, so they work for any model.
 The sound is generated once and kept in git; the build never calls the AI. Run `say` again
 only to change a line or the voice. The files are 16-bit mono PCM with the silence cut off.
@@ -209,6 +210,44 @@ def clarity(wanted, heard):
     return difflib.SequenceMatcher(None, letters(wanted), letters(heard)).ratio()
 
 
+def pitch_track(mono, rate):
+    """Voice pitch (Hz) of every voiced 40 ms frame: autocorrelation on an 8 kHz copy."""
+    step = max(1, rate // 8000)
+    low = mono[::step]
+    fs = rate / step
+    size = int(fs * 0.04)
+    lags = range(int(fs / 600), int(fs / 70))
+    loud = max((abs(v) for v in low), default=0.0)
+    track = []
+    for start in range(0, len(low) - size - lags[-1], size // 2):
+        frame = low[start:start + size + lags[-1]]
+        energy = sum(v * v for v in frame[:size])
+        if energy < size * (0.1 * loud) ** 2:
+            continue
+        scores = []
+        for lag in lags:
+            corr = sum(frame[i] * frame[i + lag] for i in range(0, size, 2))
+            other = sum(frame[i + lag] ** 2 for i in range(0, size, 2))
+            scores.append(corr / math.sqrt(energy / 2 * other + 1e-12))
+        top = max(scores)
+        if top > 0.6:
+            first = next(i for i, v in enumerate(scores) if v >= 0.9 * top)
+            track.append(fs / lags[first])
+    return track
+
+
+def liveliness(path):
+    """How much the voice jumps up and down, in semitones: a flat voice is near 0, a shout of joy
+    swings an octave and more. The top and bottom tenth are dropped as pitch-tracking noise."""
+    with open(path, "rb") as f:
+        mono, rate = read_wav(f.read())
+    track = sorted(pitch_track(mono, rate))
+    if len(track) < 4:
+        return 0.0
+    cut = len(track) // 10
+    return 12.0 * math.log2(track[-1 - cut] / track[cut])
+
+
 def make(line, model, voice, path):
     mono, rate = read_wav(speak(line, model, voice))
     seconds = write_wav(path, trim(shape(line, trim(mono, rate), rate), rate), rate)
@@ -217,9 +256,13 @@ def make(line, model, voice, path):
 
 
 def make_best(line, model, voice, path):
-    """`takes` versions, each heard back through speech-to-text; the clearest one stays."""
+    """`takes` versions, each heard back through speech-to-text. `pick = clear` keeps the clearest
+    (then the shortest); `pick = lively` keeps the one whose voice jumps the most among the takes
+    that are still clear (clarity at least `min_clarity`, 0.8)."""
     takes = max(1, int(line.get("takes") or 1))
-    best = None
+    lively = line.get("pick", "clear") == "lively"
+    floor = float(line.get("min_clarity") or 0.8)
+    trials = []
     for take in range(takes):
         trial = path if takes == 1 else f"{path}.take{take}.wav"
         seconds = make(line, model, voice, trial)
@@ -227,15 +270,20 @@ def make_best(line, model, voice, path):
             return
         heard = transcribe(trial, line.get("language"))
         score = clarity(line["text"], heard)
-        print(f"voice: {'':14} take {take + 1}/{takes}: heard {heard!r}, clarity {score:.2f}")
-        if best is None or (score, -seconds) > (best[0], -best[1]):
-            if best:
-                os.remove(best[2])
-            best = (score, seconds, trial)
-        else:
-            os.remove(trial)
-    os.replace(best[2], path)
-    print(f"voice: {line['id']:14} kept the take with clarity {best[0]:.2f}, {best[1]:.2f} s")
+        swing = liveliness(trial)
+        print(f"voice: {'':14} take {take + 1}/{takes}: heard {heard!r}, clarity {score:.2f}, "
+              f"swing {swing:.1f} st")
+        trials.append((score, seconds, swing, trial))
+    if lively and any(t[0] >= floor for t in trials):
+        best = max((t for t in trials if t[0] >= floor), key=lambda t: t[2])
+    else:
+        best = max(trials, key=lambda t: (t[0], -t[1]))
+    for t in trials:
+        if t is not best:
+            os.remove(t[3])
+    os.replace(best[3], path)
+    print(f"voice: {line['id']:14} kept the take with clarity {best[0]:.2f}, swing {best[2]:.1f} st, "
+          f"{best[1]:.2f} s")
 
 
 def voice_list():
@@ -315,14 +363,14 @@ def cmd_check(args):
             continue
         heard = transcribe(path, line.get("language"))
         print(f"voice: {line['id']:14} wanted {line['text']!r}, heard {heard!r}, "
-              f"clarity {clarity(line['text'], heard):.2f}")
+              f"clarity {clarity(line['text'], heard):.2f}, swing {liveliness(path):.1f} st")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("voices")
-    p.add_argument("--lang", default="ru")
+    p.add_argument("--lang", default="en")
     p.set_defaults(func=cmd_voices)
     p = sub.add_parser("try")
     p.add_argument("id")

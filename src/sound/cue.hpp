@@ -19,6 +19,7 @@ enum class Cue
     AlleOp,   // the ringmaster's voice: "now the trick!" (assets/sounds/voice/alle_op.wav)
     Bravo,    // the ringmaster's voice on the podium (assets/sounds/voice/bravo.wav)
     Praise,   // a quick cheer for a trick of the hero's own: one of the praise_*.wav at random
+    Sigh,     // a fall or a bump: the ringmaster's sad "aww" - one of the sigh_*.wav at random
 };
 
 } // namespace ce::sound

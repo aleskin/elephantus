@@ -29,7 +29,7 @@ std::vector<sound::Cue> cues_for(core::snake::EventKind kind)
     case core::snake::EventKind::ObstaclePassed:
         return {sound::Cue::HoopPassed};
     case core::snake::EventKind::Hit:
-        return {sound::Cue::Sad};
+        return {sound::Cue::Sad, sound::Cue::Sigh};
     case core::snake::EventKind::LevelFinished:
         return {sound::Cue::Applause, sound::Cue::Bravo};
     case core::snake::EventKind::FreeTrick:

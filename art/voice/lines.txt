@@ -1,4 +1,4 @@
-# Голос шпрехшталмейстера (CEL-00128, CEL-00129): `make voice` -> assets/sounds/voice/<id>.wav (в git).
+# Голос шпрехшталмейстера (CEL-00128, CEL-00129, CEL-00131): `make voice` -> assets/sounds/voice/<id>.wav (в git).
 #
 # [voice] — промпт нашего голоса: каким он должен быть и настройки, которые наследует каждая фраза.
 # Хочешь другой голос — меняй [voice] и запускай `make voice`; все фразы перезапишутся.
@@ -12,9 +12,13 @@
 #   speed       — темп речи у самой модели (Cartesia: 0.6–1.5);
 #   pitch       — на сколько полутонов поднять голос уже у нас, после ИИ (клоунский тембр);
 #   tempo       — во сколько раз ускорить уже у нас, после ИИ, не меняя высоты;
-#   takes       — сколько дублей сделать: каждый слушает распознавание речи, остаётся самый разборчивый;
+#   takes       — сколько дублей сделать: каждый слушает распознавание речи;
+#   pick        — какой дубль оставить: clear — самый разборчивый; lively — из разборчивых
+#                 (min_clarity, по умолчанию 0.8) тот, где голос сильнее всего скачет вверх-вниз
+#                 (swing, в полутонах): восторженный крик, а не бормотание;
 #   text        — что сказать;
-#   language    — язык фразы (en, fr, it, es, de); фразы в игре интернациональные, не русские.
+#   language    — язык. Всегда en: диктор английский, а эмоции Cartesia понимает только
+#                 по-английски. Слова при этом интернациональные (Bravo, Voilà, Olé).
 #
 # Подобрать голос: `make voice-try ID=alle_op VOICES="a,b"` -> art/voice/candidates/alle_op/index.html.
 # Проверить, что фразы разборчивы: `make voice-check` (распознавание речи обратно в текст).
@@ -27,7 +31,8 @@ emotion = excited
 speed = 1.5
 pitch = 6
 tempo = 1.3
-takes = 4
+takes = 6
+pick = lively
 language = en
 
 # Подсказка «пора делать трюк» — слоник прыгает, змея с попугаем делают свой приём.
@@ -41,46 +46,70 @@ text = Bravo! Bravo!
 emotion = euphoric
 speed = 1.3
 tempo = 1.1
+takes = 10
 
 # Похвала за трюк, который герой сделал сам, не над препятствием: игра выкрикивает одну
 # случайную, не повторяя прошлую. Только интернациональные слова. Новая похвала — новая
 # секция praise_<что-то>; игра сама подхватит файл praise_*.wav, код менять не надо.
 [praise_bravo]
 text = Bravo!
-language = it
-takes = 3
 
 [praise_super]
 text = Super!
-language = de
-takes = 3
 
 [praise_voila]
 text = Voilà!
-language = fr
-takes = 3
 
 [praise_wow]
 text = Wow!
-language = en
-takes = 3
 
 [praise_ole]
 text = ¡Olé!
-language = es
-takes = 3
 
 [praise_fantastico]
 text = Fantastico!
-language = it
-takes = 3
 
 [praise_magnifique]
 text = Magnifique!
-language = fr
-takes = 3
 
 [praise_wunderbar]
 text = Wunderbar!
-language = de
-takes = 3
+
+# Ошибка: герой упал или задел препятствие — шпрехшталмейстер жалеет, как вздох зала «а-ах».
+# Коротко, грустно, интернационально; игра берёт один случайный sigh_*.wav, не повторяя прошлый.
+# Новый вздох — новая секция sigh_<что-то>, код менять не надо.
+[sigh_aww]
+text = Aww!
+emotion = disappointed
+speed = 1.2
+pick = clear
+
+[sigh_oh_no]
+text = Oh no!
+emotion = disappointed
+speed = 1.2
+pick = clear
+
+[sigh_ohh]
+text = Ohhh...
+emotion = sad
+speed = 1.2
+pick = clear
+
+[sigh_uh_oh]
+text = Uh-oh!
+emotion = sympathetic
+speed = 1.2
+pick = clear
+
+[sigh_oops]
+text = Oops!
+emotion = sympathetic
+speed = 1.2
+pick = clear
+
+[sigh_ouch]
+text = Ouch!
+emotion = hurt
+speed = 1.2
+pick = clear
