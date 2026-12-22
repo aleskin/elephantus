@@ -19,6 +19,14 @@ void draw_circus_drum(Vector3 bottom, float radius, float height);
 // That drum on the stage line at `x`, its middle on the line like the ring's (CEL-00133), with
 // its shadow, without depth: the hero drawn after it is always in front.
 void draw_drum_on_path(float x, float radius, float height);
+// The circus barrier (owner, 2026-12-21, CEL-00135): red and white like the tent, gold trim.
+// A post from `foot` up, banded red and white, a gold ball on top.
+void draw_striped_post(Vector3 foot, float height, float radius);
+// A bar across the path (along z) around `centre`, banded red and white, gold caps at the ends.
+void draw_striped_bar(Vector3 centre, float length, float radius);
+// A curtain across the path at `x` from `bottom` to `top`: red and white stripes up
+// and down, a gold hem with pompons at the bottom; `width` along x, `depth` along z.
+void draw_striped_curtain(float x, float bottom, float top, float width, float depth);
 // A box with horizontal bands from the floor up, two colours one after another.
 void draw_banded_box(Vector3 bottom, Vector3 size, int bands, Color first, Color second);
 // A flat five-pointed star facing the camera (+z).

@@ -35,12 +35,8 @@ constexpr Color background{70, 24, 30, 255};
 constexpr float hall_scale = 0.55f;
 // The pair and everything on its path stand on this line (CEL-00126).
 constexpr StageLine stage{0.0f};
-// Polina's palette (art/style.md); the black edge is her felt-tip contour.
-// TODO(CEL-00092): how the obstacles look is Polina's call.
-constexpr Color post_colour{251, 248, 240, 255};
-constexpr Color bar_colour{244, 210, 60, 255};
-// See-through, so the pair is seen when it goes under.
-constexpr Color curtain_colour{138, 79, 194, 170};
+// TODO(CEL-00092): how the obstacles look is Polina's call; for now the red and white circus
+// barrier (owner, 2026-12-21, CEL-00135).
 constexpr int podium_bands = 5;
 constexpr float obstacle_depth = 1.2f;
 constexpr float post_size = 0.08f;
@@ -51,18 +47,11 @@ constexpr float feather_bob = 0.04f;
 constexpr float pair_shadow_half_width = 0.45f;
 constexpr float pair_shadow_half_depth = 0.22f;
 
-void block(float x, float bottom, float top, float width, float depth, Color colour)
-{
-    const Vector3 centre{x, (bottom + top) / 2.0f, 0.0f};
-    soft_cube(centre, Vector3{width, top - bottom, depth}, colour);
-}
-
 void posts(float x, float top)
 {
     for (const float z : {obstacle_depth / 2.0f, -obstacle_depth / 2.0f})
     {
-        const Vector3 centre{x, top / 2.0f, z};
-        soft_cube(centre, Vector3{post_size, top, post_size}, post_colour);
+        draw_striped_post(Vector3{x, 0.0f, z}, top, post_size / 2.0f);
     }
 }
 
@@ -113,18 +102,20 @@ void draw_over_pair(const Obstacle& obstacle)
     {
         // A bar between two posts; above it the gate is closed by a curtain.
         posts(x, ceiling);
-        block(x, static_cast<float>(Obstacle::bar.bottom), static_cast<float>(Obstacle::bar.top),
-              width, obstacle_depth, bar_colour);
-        block(x, static_cast<float>(Obstacle::gate_top), ceiling, width, obstacle_depth,
-              curtain_colour);
+        const float bar_bottom = static_cast<float>(Obstacle::bar.bottom);
+        const float bar_top = static_cast<float>(Obstacle::bar.top);
+        draw_striped_bar(Vector3{x, (bar_bottom + bar_top) / 2.0f, 0.0f}, obstacle_depth,
+                         (bar_top - bar_bottom) / 2.0f);
+        draw_striped_curtain(x, static_cast<float>(Obstacle::gate_top), ceiling, width,
+                             obstacle_depth);
         return;
     }
     if (obstacle.place == Place::Top && obstacle.look != Look::Feather)
     {
         // A curtain hanging low: duck under it.
         posts(x, ceiling);
-        block(x, static_cast<float>(Obstacle::top_bottom), ceiling, width, obstacle_depth,
-              curtain_colour);
+        draw_striped_curtain(x, static_cast<float>(Obstacle::top_bottom), ceiling, width,
+                             obstacle_depth);
     }
 }
 

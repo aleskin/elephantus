@@ -30,6 +30,17 @@ constexpr Color podium_star_colour{250, 214, 60, 255};
 constexpr float podium_top = 0.06f;
 // The drum's shadow is a little wider than the drum.
 constexpr float shadow_spread = 1.25f;
+// The circus barrier (CEL-00135).
+constexpr Color barrier_red{226, 50, 43, 255};
+constexpr Color barrier_white{251, 248, 240, 255};
+constexpr Color barrier_gold{244, 210, 60, 255};
+constexpr float post_band = 0.2f;
+constexpr float post_ball = 1.8f; // in post radii
+constexpr float bar_band = 0.15f;
+constexpr float bar_cap = 0.03f;
+constexpr float curtain_stripe = 0.14f;
+constexpr float curtain_hem = 0.07f;
+constexpr float pompon_radius = 0.035f;
 // Just behind the hero standing on the podium.
 constexpr float cup_z = -(path_front + 0.2f);
 
@@ -116,6 +127,75 @@ void draw_drum_on_path(float x, float radius, float height)
     draw_floor_shadow(x, radius * shadow_spread, radius * shadow_spread);
     const NoDepthWrites flat;
     draw_circus_drum(Vector3{x, 0.0f, line_middle}, radius, height);
+}
+
+void draw_striped_post(Vector3 foot, float height, float radius)
+{
+    const int bands = std::max(1, static_cast<int>(std::round(height / post_band)));
+    const float band = height / static_cast<float>(bands);
+    for (int i = 0; i < bands; ++i)
+    {
+        const float y = foot.y + band * static_cast<float>(i);
+        soft_cylinder(Vector3{foot.x, y, foot.z}, Vector3{foot.x, y + band, foot.z}, radius,
+                      radius, i % 2 == 0 ? barrier_red : barrier_white, 10);
+    }
+    soft_sphere(Vector3{foot.x, foot.y + height, foot.z}, radius * post_ball, barrier_gold, 10);
+}
+
+void draw_striped_bar(Vector3 centre, float length, float radius)
+{
+    const float inner = length - 2.0f * bar_cap;
+    const int bands = std::max(1, static_cast<int>(std::round(inner / bar_band)) | 1);
+    const float band = inner / static_cast<float>(bands);
+    const float back = centre.z - length / 2.0f;
+    for (int i = 0; i < bands; ++i)
+    {
+        const float z = back + bar_cap + band * static_cast<float>(i);
+        soft_cylinder(Vector3{centre.x, centre.y, z}, Vector3{centre.x, centre.y, z + band},
+                      radius, radius, i % 2 == 0 ? barrier_red : barrier_white);
+    }
+    for (const float z : {back, centre.z + length / 2.0f - bar_cap})
+    {
+        soft_cylinder(Vector3{centre.x, centre.y, z}, Vector3{centre.x, centre.y, z + bar_cap},
+                      radius * 1.15f, radius * 1.15f, barrier_gold);
+    }
+}
+
+void draw_striped_curtain(float x, float bottom, float top, float width, float depth)
+{
+    // Stripes both along x and along z, so the front and the side both show red and white.
+    const int across = std::max(2, static_cast<int>(std::round(width / curtain_stripe)));
+    const int along = std::max(2, static_cast<int>(std::round(depth / curtain_stripe)));
+    const float stripe_x = width / static_cast<float>(across);
+    const float stripe_z = depth / static_cast<float>(along);
+    const float left = x - width / 2.0f;
+    const float back = -depth / 2.0f;
+    const float cloth_bottom = bottom + curtain_hem;
+    for (int i = 0; i < across; ++i)
+    {
+        for (int j = 0; j < along; ++j)
+        {
+            if (i != 0 && i != across - 1 && j != 0 && j != along - 1)
+            {
+                continue;
+            }
+            const Vector3 centre{left + stripe_x * (static_cast<float>(i) + 0.5f),
+                                 (cloth_bottom + top) / 2.0f,
+                                 back + stripe_z * (static_cast<float>(j) + 0.5f)};
+            soft_cube(centre, Vector3{stripe_x, top - cloth_bottom, stripe_z},
+                      (i + j) % 2 == 0 ? barrier_red : barrier_white);
+        }
+    }
+    soft_cube(Vector3{x, bottom + curtain_hem / 2.0f, 0.0f},
+              Vector3{width + 0.02f, curtain_hem, depth + 0.02f}, barrier_gold);
+    // Pompons along the front of the hem, one under every stripe.
+    const float front = depth / 2.0f + 0.01f;
+    for (int i = 0; i < across; ++i)
+    {
+        const float cx = left + stripe_x * (static_cast<float>(i) + 0.5f);
+        soft_sphere(Vector3{cx, bottom + curtain_hem / 2.0f, front}, pompon_radius,
+                    (i + along - 1) % 2 == 0 ? barrier_white : barrier_red, 8);
+    }
 }
 
 void draw_circus_podium(Props& props, float x, Vector3 size, int bands)
