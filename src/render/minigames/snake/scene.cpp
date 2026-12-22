@@ -41,6 +41,8 @@ constexpr int podium_bands = 5;
 constexpr float obstacle_depth = 1.2f;
 constexpr float post_size = 0.08f;
 constexpr float feather_height = 0.62f;
+// Over the parrot on the snake: the "+10" flies up from here (CEL-00137).
+constexpr float points_anchor_height = 1.4f;
 constexpr float feather_gap = 0.03f;
 constexpr float feather_bob = 0.04f;
 // The pair's shadow on the line (CEL-00133).
@@ -131,14 +133,16 @@ void draw_podium(const core::snake::Podium& podium, Props& props)
 
 } // namespace
 
-void draw_scene(const core::snake::World& world, Props& props, double alpha)
+Vector2 draw_scene(const core::snake::World& world, Props& props, double alpha)
 {
     const core::snake::LevelData& level = world.level();
     const core::snake::Pair shown = blend(world.previous_pair(), world.pair(), alpha);
     const double focus_x = shown.x + look_ahead;
 
+    const Camera3D camera = side_camera(static_cast<float>(focus_x), shot);
+
     ClearBackground(background);
-    BeginMode3D(side_camera(static_cast<float>(focus_x), shot));
+    BeginMode3D(camera);
     draw_hall(level, props.audience, static_cast<float>(focus_x), world.time());
     {
         const OnStageLine on_stage(stage);
@@ -168,6 +172,9 @@ void draw_scene(const core::snake::World& world, Props& props, double alpha)
         }
     }
     EndMode3D();
+    return GetWorldToScreen(Vector3{static_cast<float>(shown.x),
+                                    static_cast<float>(shown.y) + points_anchor_height, 0.0f},
+                            camera);
 }
 
 } // namespace ce::render::snake

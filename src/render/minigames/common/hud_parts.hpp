@@ -6,6 +6,7 @@
 #include <raylib.h>
 
 #include <cstddef>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -35,6 +36,7 @@ struct RunView
     std::size_t level_index = 0;
     std::size_t level_count = 0;
     int score = 0;
+    int level_score = 0;
     int attempt = 1;
     int attempt_count = 1;
     int attempts_left = 0;
@@ -44,19 +46,22 @@ struct RunView
 
 template <typename Game> RunView run_view(const Game& game)
 {
-    return {game.phase(),         game.level_index(), game.level_count(),
-            game.score(),         game.attempt(),     game.attempt_count(),
-            game.attempts_left(), game.best(),        game.record()};
+    return {game.phase(),         game.level_index(),   game.level_count(),
+            game.score(),         game.level_score(),   game.attempt(),
+            game.attempt_count(), game.attempts_left(), game.best(),
+            game.record()};
 }
 
 // "Рекорд: 120 PAPA"; `holder` is empty while this run holds the record.
 std::string record_text(int record, std::string_view holder);
-// Top left: the level, the points, which attempt it is and the record.
+// Top left: the level, the level's points, the total, which attempt it is and the record.
 void draw_status(const RunView& run, std::string_view holder);
 // Top right: how to leave.
 void draw_leave_hint();
 // The dark bar at the bottom for the button hints; returns the y to draw them at.
 int draw_hint_bar();
+// "+10" for every gain, flying up from `from` (over the hero) and fading (CEL-00137).
+void draw_gains(std::span<const core::PointsGain> gains, Vector2 from);
 // The big message of every phase but Playing: a fall, a level done, the end. Returns false
 // for Playing, where each mini-game says its own words.
 bool draw_run_message(const RunView& run, const core::ButtonLabels& labels,

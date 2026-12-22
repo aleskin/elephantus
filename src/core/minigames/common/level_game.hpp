@@ -25,10 +25,22 @@ enum class RunPhase
     Done,
 };
 
+// Points just won, for the "+10" that flies up over the hero (owner, 2026-12-22, CEL-00137).
+struct PointsGain
+{
+    int points = 0;
+    double age = 0.0; // seconds since it was won
+};
+
+// How long a "+10" stays on the screen.
+inline constexpr double points_gain_time = 1.2;
+
 // A mini-game run from the first level to the last, shared by the mini-games with levels
-// (owner, 2026-11-27, 2026-11-28, 2026-12-02): points always add up, over the levels and
-// over the falls; a fall takes an attempt and the same level starts over; the podium leads
-// to the next level; no attempts left or the last level done - the points are the result.
+// (owner, 2026-11-27, 2026-11-28, 2026-12-02): a fall takes an attempt and the same level
+// starts over; the podium leads to the next level; no attempts left or the last level done -
+// the points are the result. The points of a level count only once the hero is on the podium
+// (owner, 2026-12-22, CEL-00137): until then they are the level's points, a fall burns them,
+// the podium adds them to the run's total.
 //
 // Rules gives the mini-game:
 //   types World, LevelData, Tunables, Event;
@@ -76,10 +88,20 @@ public:
         return world_;
     }
 
-    // Points of this run so far.
+    // Points of the finished levels: the run's total.
     int score() const
     {
         return score_;
+    }
+    // Points of this level so far; they join the total on the podium, a fall burns them.
+    int level_score() const
+    {
+        return level_score_;
+    }
+    // Points won lately, newest last.
+    const std::vector<PointsGain>& gains() const
+    {
+        return gains_;
     }
     // 1 for the first attempt; every fall starts the next one.
     int attempt() const
@@ -95,7 +117,7 @@ public:
     {
         return attempt_count_ - attempt_;
     }
-    // The result of this run: the points never burn, so it is the score.
+    // The result of this run: the points of the finished levels.
     int best() const
     {
         return score_;
@@ -109,6 +131,7 @@ public:
     std::vector<Event> step(const InputFrame& input, double dt)
     {
         const bool a = input.pressed(GameButton::A);
+        age_gains(dt);
         world_.hold();
         switch (phase_)
         {
@@ -158,14 +181,23 @@ public:
         }
 
         std::vector<Event> events = world_.step(input, dt);
+        bool finished = false;
         for (const Event& event : events)
         {
-            score_ += Rules::points(event, tunables_);
-            if (Rules::finished(event))
+            const int points = Rules::points(event, tunables_);
+            if (points > 0)
             {
-                phase_ = level_index_ + 1 < campaign_.levels.size() ? RunPhase::LevelComplete
-                                                                    : RunPhase::CampaignComplete;
+                level_score_ += points;
+                gains_.push_back(PointsGain{points, 0.0});
             }
+            finished = finished || Rules::finished(event);
+        }
+        if (finished)
+        {
+            score_ += level_score_;
+            phase_ = level_index_ + 1 < campaign_.levels.size() ? RunPhase::LevelComplete
+                                                                : RunPhase::CampaignComplete;
+            return events;
         }
         if (world_.failed())
         {
@@ -185,9 +217,10 @@ public:
         ++level_index_;
         world_ = World{loader_(campaign_.levels[level_index_]), tunables_};
         phase_ = RunPhase::Playing;
+        level_score_ = 0;
     }
 
-    // Any level at once (dev build, --level): the points and the attempt stay. Throws
+    // Any level at once (dev build, --level): the total and the attempt stay. Throws
     // std::out_of_range.
     void go_to_level(std::size_t index)
     {
@@ -200,6 +233,7 @@ public:
         world_ = World{loader_(campaign_.levels[level_index_]), tunables_};
         phase_ = RunPhase::Playing;
         failed_for_ = 0.0;
+        level_score_ = 0;
     }
 
     // New numbers from the game config, used right away and after every restart.
@@ -223,6 +257,16 @@ private:
     {
         world_ = World{world_.level(), tunables_};
         phase_ = RunPhase::Playing;
+        level_score_ = 0;
+    }
+
+    void age_gains(double dt)
+    {
+        for (PointsGain& gain : gains_)
+        {
+            gain.age += dt;
+        }
+        std::erase_if(gains_, [](const PointsGain& gain) { return gain.age >= points_gain_time; });
     }
 
     Campaign campaign_;
@@ -233,6 +277,8 @@ private:
     RunPhase phase_ = RunPhase::Playing;
     double failed_for_ = 0.0;
     int score_ = 0;
+    int level_score_ = 0;
+    std::vector<PointsGain> gains_;
     int attempt_count_;
     int attempt_ = 1;
     int record_;

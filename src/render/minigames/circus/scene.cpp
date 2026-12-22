@@ -29,6 +29,8 @@ constexpr StageLine stage{0.0f};
 constexpr float elephant_shadow_half_width = 0.7f;
 constexpr float elephant_shadow_half_depth = 0.4f;
 constexpr float shadow_shrink_per_metre = 0.25f;
+// Over the elephant's head: the "+10" flies up from here (CEL-00137).
+constexpr float points_anchor_height = 2.6f;
 
 float shadow_half_width(double y)
 {
@@ -38,7 +40,7 @@ float shadow_half_width(double y)
 
 } // namespace
 
-void draw_scene(const core::circus::World& world, const GameModel* elephant, Props& props,
+Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, Props& props,
                 double alpha)
 {
     const core::circus::LevelData& level = world.level();
@@ -69,6 +71,9 @@ void draw_scene(const core::circus::World& world, const GameModel* elephant, Pro
         draw_elephant(shown, elephant, world.time());
     }
     EndMode3D();
+    return GetWorldToScreen(Vector3{static_cast<float>(shown.x),
+                                    static_cast<float>(shown.y) + points_anchor_height, 0.0f},
+                            camera);
 }
 
 } // namespace ce::render::circus

@@ -3,6 +3,7 @@
 #include "render/text.hpp"
 
 #include <algorithm>
+#include <utility>
 
 namespace ce::render::hud
 {
@@ -69,18 +70,22 @@ void draw_status(const RunView& run, std::string_view holder)
 {
     const std::string level =
         "Уровень " + std::to_string(run.level_index + 1) + " / " + std::to_string(run.level_count);
-    const std::string score = "Очки: " + std::to_string(run.score);
+    const std::string level_score = "Очки уровня: " + std::to_string(run.level_score);
+    const std::string score = "Всего: " + std::to_string(run.score);
     const std::string attempt =
         "Попытка " + std::to_string(run.attempt) + " / " + std::to_string(run.attempt_count);
     const std::string record = record_text(run.record, holder);
     const int size = 28;
     const int gap = 36;
     int x = 26;
-    const int width = measure_text(level, size) + measure_text(score, size) +
-                      measure_text(attempt, size) + measure_text(record, size) + 3 * gap;
+    const int width = measure_text(level, size) + measure_text(level_score, size) +
+                      measure_text(score, size) + measure_text(attempt, size) +
+                      measure_text(record, size) + 4 * gap;
     DrawRectangleRounded({12.0F, 12.0F, static_cast<float>(width + 28), 46.0F}, 0.4F, 8, panel);
     draw_text(level, x, 20, size, text_colour);
     x += measure_text(level, size) + gap;
+    draw_text(level_score, x, 20, size, button_colour);
+    x += measure_text(level_score, size) + gap;
     draw_text(score, x, 20, size, button_colour);
     x += measure_text(score, size) + gap;
     draw_text(attempt, x, 20, size, text_colour);
@@ -102,6 +107,30 @@ int draw_hint_bar()
     return y;
 }
 
+void draw_gains(std::span<const core::PointsGain> gains, Vector2 from)
+{
+    const int size = 52;
+    const float rise = 110.0F;
+    for (const core::PointsGain& gain : gains)
+    {
+        const float t = static_cast<float>(gain.age / core::points_gain_time);
+        // Pops in big, then floats up and fades over the last half.
+        const float pop = t < 0.15F ? 0.6F + 0.4F * t / 0.15F : 1.0F;
+        const float alpha = t < 0.5F ? 1.0F : 1.0F - (t - 0.5F) / 0.5F;
+        const int shown_size = static_cast<int>(static_cast<float>(size) * pop);
+        const std::string text = "+" + std::to_string(gain.points);
+        const int x = static_cast<int>(from.x) - measure_text(text, shown_size) / 2;
+        const int y = static_cast<int>(from.y - rise * t) - shown_size;
+        // A dark outline, so it reads over the spectators' faces.
+        const Color outline = Fade(Color{70, 30, 20, 255}, alpha);
+        for (const auto& [dx, dy] : {std::pair{-3, 0}, {3, 0}, {0, -3}, {0, 3}, {3, 3}})
+        {
+            draw_text(text, x + dx, y + dy, shown_size, outline);
+        }
+        draw_text(text, x, y, shown_size, Fade(button_colour, alpha));
+    }
+}
+
 bool draw_run_message(const RunView& run, const core::ButtonLabels& labels, std::string_view holder)
 {
     switch (run.phase)
@@ -111,9 +140,16 @@ bool draw_run_message(const RunView& run, const core::ButtonLabels& labels, std:
     case core::RunPhase::LevelFailed:
         draw_big_centred(run.attempts_left > 0 ? "Ой! Ещё разок…" : "Ой!", 150, bad_colour);
         draw_small_centred("Попыток осталось: " + std::to_string(run.attempts_left), 250);
+        if (run.level_score > 0)
+        {
+            draw_small_centred("Очки уровня не засчитаны: " + std::to_string(run.level_score), 320);
+        }
         return true;
     case core::RunPhase::LevelComplete:
-        draw_big_centred("Браво! Нажми " + label_of(labels, core::GameButton::A), 150, good_colour);
+        draw_big_centred("Браво! +" + std::to_string(run.level_score), 150, good_colour);
+        draw_small_centred("Всего: " + std::to_string(run.score) + ". Нажми " +
+                               label_of(labels, core::GameButton::A),
+                           250);
         return true;
     case core::RunPhase::CampaignComplete:
     case core::RunPhase::GameOver:

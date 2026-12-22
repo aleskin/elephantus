@@ -1,3 +1,4 @@
+#include "render/minigames/common/hud_parts.hpp"
 #include "render/minigames/snake/snake_play.hpp"
 
 #include "core/minigames/snake/level/level.hpp"
@@ -61,9 +62,10 @@ public:
 
     void draw(const core::ButtonLabels& labels, double alpha) const override
     {
-        draw_scene(game_.game().world(), props_, alpha);
+        const Vector2 over_hero = draw_scene(game_.game().world(), props_, alpha);
         const bool beaten = game_.game().score() > record_;
         draw_hud(game_.game(), labels, beaten ? std::string_view{} : record_holder_);
+        hud::draw_gains(game_.game().gains(), over_hero);
     }
 
     std::vector<sound::Cue> take_cues() override

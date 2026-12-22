@@ -891,8 +891,48 @@ TEST(Game, TenPointsForASaltoThroughAHoop)
     GamePlayer player{game};
     player.pass_hoop();
     ASSERT_EQ(game.phase(), GamePhase::Playing);
+    EXPECT_EQ(game.level_score(), 10);
+    EXPECT_EQ(game.score(), 0);
+    EXPECT_EQ(game.best(), 0);
+}
+
+TEST(Game, ThePodiumAddsTheLevelPointsToTheTotal)
+{
+    Game game{Campaign{{"a", "b"}},
+              loader({{"a", level_with_hoop(14.0)}, {"b", level_with_hoop(14.0)}})};
+    GamePlayer player{game};
+    player.pass_hoop();
+    player.run(10.0, "a");
+    ASSERT_EQ(game.phase(), GamePhase::LevelComplete);
+    EXPECT_EQ(game.level_score(), 10);
     EXPECT_EQ(game.score(), 10);
     EXPECT_EQ(game.best(), 10);
+    player.run(dt, "");
+    player.run(dt, "a");
+    ASSERT_EQ(game.level_index(), 1u);
+    EXPECT_EQ(game.level_score(), 0);
+    EXPECT_EQ(game.score(), 10);
+}
+
+TEST(Game, PointsWonFlyUpForAWhile)
+{
+    Game game{Campaign{{"a"}}, loader({{"a", level_with_hoop(14.0)}})};
+    GamePlayer player{game};
+    const Tunables& t = game.world().tunables();
+    const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
+    player.stand_up();
+    player.run((take_off - 2.0) / t.walk_speed, "a");
+    player.run(dt, "ax");
+    player.run(dt, "ab");
+    EXPECT_TRUE(game.gains().empty());
+    while (game.level_score() == 0 && game.phase() == GamePhase::Playing)
+    {
+        player.run(dt, "a");
+    }
+    ASSERT_EQ(game.gains().size(), 1u);
+    EXPECT_EQ(game.gains().front().points, 10);
+    player.run(ce::core::points_gain_time + dt, "a");
+    EXPECT_TRUE(game.gains().empty());
 }
 
 TEST(Game, AfterASpeedUpTheSaltoGivesMore)
@@ -903,12 +943,12 @@ TEST(Game, AfterASpeedUpTheSaltoGivesMore)
     GamePlayer player{game};
     player.pass_hoop();
     ASSERT_EQ(game.world().speed_ups(), 1);
-    ASSERT_EQ(game.score(), 10);
+    ASSERT_EQ(game.level_score(), 10);
     player.run(dt, "ax");
     player.run(dt, "ab");
     player.run(1.0, "a");
     ASSERT_EQ(game.phase(), GamePhase::Playing);
-    EXPECT_EQ(game.score(), 16);
+    EXPECT_EQ(game.level_score(), 16);
 }
 
 TEST(Game, NoSpeedUpNoBonus)
@@ -920,7 +960,7 @@ TEST(Game, NoSpeedUpNoBonus)
     player.run(dt, "ax");
     player.run(dt, "ab");
     player.run(1.0, "a");
-    EXPECT_EQ(game.score(), 15);
+    EXPECT_EQ(game.level_score(), 15);
 }
 
 TEST(Game, FivePointsForASaltoWithoutAHoop)
@@ -931,14 +971,14 @@ TEST(Game, FivePointsForASaltoWithoutAHoop)
     player.run(0.5, "a");
     player.run(dt, "ax");
     player.run(dt, "ab");
-    EXPECT_EQ(game.score(), 0);
+    EXPECT_EQ(game.level_score(), 0);
     player.run(1.0, "a");
-    EXPECT_EQ(game.score(), 5);
+    EXPECT_EQ(game.level_score(), 5);
 
     player.run(dt, "ab");
     player.run(dt, "ax");
     player.run(1.0, "a");
-    EXPECT_EQ(game.score(), 10);
+    EXPECT_EQ(game.level_score(), 10);
 }
 
 TEST(Game, NoPointsForASaltoThatEndsInAFall)
@@ -956,28 +996,33 @@ TEST(Game, NoPointsForASaltoThatEndsInAFall)
     player.run(dt, "ab");
     player.run(1.0, "a");
     ASSERT_EQ(game.phase(), GamePhase::LevelFailed);
+    EXPECT_EQ(game.level_score(), 0);
     EXPECT_EQ(game.score(), 0);
 }
 
-TEST(Game, AFallTakesAnAttemptAndKeepsThePoints)
+TEST(Game, AFallTakesAnAttemptAndBurnsTheLevelPoints)
 {
     Game game{Campaign{{"a"}}, loader({{"a", level_with_hoop(14.0)}})};
     GamePlayer player{game};
     EXPECT_EQ(game.attempt(), 1);
     EXPECT_EQ(game.attempt_count(), 3);
     player.pass_hoop();
-    EXPECT_EQ(game.score(), 10);
+    EXPECT_EQ(game.level_score(), 10);
     player.run(0.4, "");
     ASSERT_EQ(game.phase(), GamePhase::LevelFailed);
-    EXPECT_EQ(game.score(), 10);
+    EXPECT_EQ(game.level_score(), 10);
+    EXPECT_EQ(game.score(), 0);
     EXPECT_EQ(game.attempt(), 1);
 
     player.run(1.1, "");
     EXPECT_EQ(game.phase(), GamePhase::Playing);
     EXPECT_EQ(game.attempt(), 2);
+    EXPECT_EQ(game.level_score(), 0);
     player.pass_hoop();
-    EXPECT_EQ(game.score(), 20);
-    EXPECT_EQ(game.best(), 20);
+    player.run(10.0, "a");
+    ASSERT_EQ(game.phase(), GamePhase::CampaignComplete);
+    EXPECT_EQ(game.score(), 10);
+    EXPECT_EQ(game.best(), 10);
 }
 
 TEST(Game, ThreeFallsAndTheGameIsOver)
@@ -1010,10 +1055,11 @@ TEST(Game, AFallStartsThisLevelOverNotTheFirst)
     player.run(dt, "");
 
     player.pass_hoop();
-    EXPECT_EQ(game.score(), 20);
+    EXPECT_EQ(game.level_score(), 10);
+    EXPECT_EQ(game.score(), 10);
     player.run(0.4, "");
     ASSERT_EQ(game.phase(), GamePhase::LevelFailed);
-    EXPECT_EQ(game.score(), 20);
+    EXPECT_EQ(game.score(), 10);
     player.run(1.1, "");
     EXPECT_EQ(game.phase(), GamePhase::Playing);
     EXPECT_EQ(game.level_index(), 1u);
@@ -1078,7 +1124,7 @@ TEST(Game, AttemptsAndPointsFromTheNumbers)
     Game game{Campaign{{"a"}}, loader({{"a", level_with_hoop(14.0)}}), tunables};
     GamePlayer player{game};
     player.pass_hoop();
-    EXPECT_EQ(game.score(), 6);
+    EXPECT_EQ(game.level_score(), 6);
     player.run(10.0, "a");
     EXPECT_EQ(game.phase(), GamePhase::CampaignComplete);
     EXPECT_EQ(game.best(), 6);
@@ -1095,6 +1141,8 @@ TEST(Game, RecordIsTheFileOrThisRun)
     EXPECT_EQ(game.record(), 3);
     EXPECT_EQ(game.record(), 3);
     player.pass_hoop();
+    EXPECT_EQ(game.record(), 3);
+    player.run(10.0, "a");
     EXPECT_EQ(game.record(), 10);
 }
 
