@@ -16,7 +16,7 @@ constexpr float hat_above_bottom = 0.1f;
 
 // look = feather: the magic feather floating on the path (CEL-00110), no ring (owner
 // 2026-12-16). It is about as tall as what the elephant jumps over and stands on the
-// elephant's line (draw_magic_feather moves the picture back by as much as on_the_path).
+// elephant's line, its shadow under it (CEL-00133).
 void draw_hoop_with_feather(const core::circus::Hoop& hoop, Props& props)
 {
     const float height =
@@ -25,8 +25,7 @@ void draw_hoop_with_feather(const core::circus::Hoop& hoop, Props& props)
     {
         return;
     }
-    const Vector3 bottom{static_cast<float>(hoop.x), float_above_floor, 0.0f};
-    draw_magic_feather(props.feather, bottom, height);
+    draw_feather_on_line(props.feather, static_cast<float>(hoop.x), float_above_floor, height);
 }
 
 } // namespace ce::render::circus

@@ -1,5 +1,6 @@
 #include "render/minigames/common/hoop_parts.hpp"
 
+#include "render/minigames/common/stage.hpp"
 #include "render/soft_shapes.hpp"
 
 #include <raylib.h>
@@ -19,6 +20,8 @@ constexpr int ring_segments = 48;
 constexpr int tube_sides = 6;
 constexpr float ring_thickness = 0.06f;
 constexpr float pole_radius = 0.04f;
+// The ring's shadow on the line under it (CEL-00133): thin along x, as wide as the ring.
+constexpr float ring_shadow_half_width = 0.18f;
 // Red and white felt stripes with yellow stars, a green pole on a grey felt stone: the
 // picture Polina chose (CEL-00115).
 constexpr int stripe_segments = 4;
@@ -92,6 +95,13 @@ void draw_ring_pole(float x, float cy, float r)
                   pole_color, 8);
     soft_cylinder(Vector3{x, 0.0f, pole_z}, Vector3{x, 0.12f, pole_z}, 0.25f, 0.2f, base_color,
                   14);
+}
+
+void draw_ring_on_stand(float x, float cy, float r)
+{
+    draw_floor_shadow(x, ring_shadow_half_width, r);
+    draw_circus_ring(x, cy, r);
+    draw_ring_pole(x, cy, r);
 }
 
 } // namespace ce::render

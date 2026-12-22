@@ -35,6 +35,15 @@ public:
     OnStageLine& operator=(const OnStageLine&) = delete;
 };
 
+// Owner (2026-12-21, CEL-00133): what the hero jumps over stands right on the line, like the
+// ring the hero jumps through - its middle at z = 0, not pushed back. A soft shadow on the
+// floor under the hero and under every obstacle shows they are on one line.
+inline constexpr float line_middle = 0.0f;
+
+// A soft round shadow on the floor of the line at `x`: `half_width` along x, `half_depth`
+// along z. Writes no depth: whatever stands on it is drawn over it.
+void draw_floor_shadow(float x, float half_width, float half_depth);
+
 // On the line: a mark on the sand every 5 metres in front of it, and the white finish line
 // across it at `length` if `finish_line`.
 void draw_distance_marks(float length, bool finish_line);

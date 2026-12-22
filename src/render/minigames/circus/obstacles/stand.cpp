@@ -11,8 +11,7 @@ void draw_hoop_on_stand(const core::circus::Hoop& hoop, Props& /*props*/)
     const float x = static_cast<float>(hoop.x);
     const float cy = static_cast<float>(hoop.height);
     const float r = static_cast<float>(hoop.radius);
-    draw_circus_ring(x, cy, r);
-    draw_ring_pole(x, cy, r);
+    draw_ring_on_stand(x, cy, r);
 }
 
 } // namespace ce::render::circus

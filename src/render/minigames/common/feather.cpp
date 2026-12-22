@@ -1,5 +1,6 @@
 #include "render/minigames/common/feather.hpp"
 
+#include "render/minigames/common/stage.hpp"
 #include "render/soft_shapes.hpp"
 
 #include <rlgl.h>
@@ -20,6 +21,9 @@ constexpr float vane_ry = 0.15f;
 constexpr float vane_rz = 0.1f;
 constexpr float head = -0.32f;
 constexpr float hat_height = 0.3f;
+// The shadow under the feather, in feather heights.
+constexpr float shadow_half_width = 0.45f;
+constexpr float shadow_half_depth = 0.3f;
 
 constexpr Color vane_colour{250, 232, 140, 255};
 constexpr Color quill_colour{255, 250, 225, 255};
@@ -95,6 +99,12 @@ void draw_magic_feather(SpriteSet& pictures, Vector3 bottom, float height)
     DrawCylinderEx(Vector3{stick_end, stick_y, stick_z},
                    Vector3{stick_end + 0.2f * l, stick_y, stick_z}, 0.02f * l, 0.07f * l, 10,
                    straw_colour);
+}
+
+void draw_feather_on_line(SpriteSet& pictures, float x, float bottom, float height)
+{
+    draw_floor_shadow(x, height * shadow_half_width, height * shadow_half_depth);
+    draw_magic_feather(pictures, Vector3{x, bottom, line_middle}, height);
 }
 
 } // namespace ce::render

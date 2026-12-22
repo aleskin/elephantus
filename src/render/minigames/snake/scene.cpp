@@ -47,6 +47,9 @@ constexpr float post_size = 0.08f;
 constexpr float feather_height = 0.62f;
 constexpr float feather_gap = 0.03f;
 constexpr float feather_bob = 0.04f;
+// The pair's shadow on the line (CEL-00133).
+constexpr float pair_shadow_half_width = 0.45f;
+constexpr float pair_shadow_half_depth = 0.22f;
 
 void block(float x, float bottom, float top, float width, float depth, Color colour)
 {
@@ -80,8 +83,7 @@ void draw_behind_pair(const Obstacle& obstacle, Props& props, double time)
         // Owner (2026-12-17): the elephant's ring.
         const float centre = static_cast<float>(Obstacle::ring_centre);
         const float radius = static_cast<float>(Obstacle::ring_radius);
-        draw_circus_ring(x, centre, radius);
-        draw_ring_pole(x, centre, radius);
+        draw_ring_on_stand(x, centre, radius);
         return;
     }
     if (obstacle.place == Place::Low)
@@ -97,7 +99,7 @@ void draw_behind_pair(const Obstacle& obstacle, Props& props, double time)
         // bobs a little, never lower than where the pair ducks under it.
         const float bob = feather_bob * (1.0f + std::sin(static_cast<float>(time) * 2.5f));
         const float bottom = static_cast<float>(Obstacle::top_bottom) + feather_gap + bob;
-        draw_magic_feather(props.feather, Vector3{x, bottom, 0.0f}, feather_height);
+        draw_feather_on_line(props.feather, x, bottom, feather_height);
     }
 }
 
@@ -163,6 +165,8 @@ void draw_scene(const core::snake::World& world, Props& props, double alpha)
                 draw_behind_pair(obstacle, props, world.time());
             }
         }
+        draw_floor_shadow(static_cast<float>(shown.x), pair_shadow_half_width,
+                          pair_shadow_half_depth);
         draw_pair(shown, level.start_x, world.time(), world.tunables().join_time);
         for (const Obstacle& obstacle : level.obstacles)
         {

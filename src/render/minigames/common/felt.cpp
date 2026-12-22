@@ -28,6 +28,8 @@ constexpr Color podium_white{251, 248, 240, 255};
 constexpr Color podium_top_colour{244, 210, 60, 255};
 constexpr Color podium_star_colour{250, 214, 60, 255};
 constexpr float podium_top = 0.06f;
+// The drum's shadow is a little wider than the drum.
+constexpr float shadow_spread = 1.25f;
 // Just behind the hero standing on the podium.
 constexpr float cup_z = -(path_front + 0.2f);
 
@@ -111,8 +113,9 @@ void draw_star(Vector3 centre, float radius, Color colour)
 
 void draw_drum_on_path(float x, float radius, float height)
 {
+    draw_floor_shadow(x, radius * shadow_spread, radius * shadow_spread);
     const NoDepthWrites flat;
-    draw_circus_drum(Vector3{x, 0.0f, behind_path_front(2.0f * radius)}, radius, height);
+    draw_circus_drum(Vector3{x, 0.0f, line_middle}, radius, height);
 }
 
 void draw_circus_podium(Props& props, float x, Vector3 size, int bands)

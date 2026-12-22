@@ -337,6 +337,24 @@ void draw_with_model(const core::circus::Elephant& elephant, const GameModel& mo
 
 } // namespace
 
+float elephant_feet_x(const core::circus::Elephant& elephant, bool with_model)
+{
+    const float x = static_cast<float>(elephant.x);
+    if (!with_model)
+    {
+        return x;
+    }
+    switch (elephant.state)
+    {
+    case core::circus::ElephantState::Walking:
+        return x - hind_feet_back;
+    case core::circus::ElephantState::Rising:
+        return x - hind_feet_back * static_cast<float>(std::clamp(elephant.rise, 0.0, 1.0));
+    default:
+        return x;
+    }
+}
+
 void draw_elephant(const core::circus::Elephant& elephant, const GameModel* model, double seconds)
 {
     if (model != nullptr)

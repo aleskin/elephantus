@@ -8,6 +8,7 @@
 
 #include <raylib.h>
 
+#include <algorithm>
 #include <cmath>
 
 namespace ce::render::circus
@@ -24,6 +25,16 @@ constexpr Color background{70, 24, 30, 255};
 constexpr double visible_half_width = 16.0;
 // The elephant and everything on its path stand on this line (CEL-00126).
 constexpr StageLine stage{0.0f};
+// The elephant's shadow on the line (CEL-00133): smaller the higher it jumps.
+constexpr float elephant_shadow_half_width = 0.7f;
+constexpr float elephant_shadow_half_depth = 0.4f;
+constexpr float shadow_shrink_per_metre = 0.25f;
+
+float shadow_half_width(double y)
+{
+    const float k = 1.0f - shadow_shrink_per_metre * static_cast<float>(std::max(0.0, y));
+    return elephant_shadow_half_width * std::max(0.4f, k);
+}
 
 } // namespace
 
@@ -53,6 +64,8 @@ void draw_scene(const core::circus::World& world, const GameModel* elephant, Pro
                 draw_object(object, props);
             }
         }
+        draw_floor_shadow(elephant_feet_x(shown, elephant != nullptr), shadow_half_width(shown.y),
+                          elephant_shadow_half_depth);
         draw_elephant(shown, elephant, world.time());
     }
     EndMode3D();

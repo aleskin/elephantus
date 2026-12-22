@@ -13,5 +13,8 @@ namespace ce::render
 // `pictures` - a stand-in from shapes. It fits into `height` metres above `bottom` (the middle of
 // its lowest point).
 void draw_magic_feather(SpriteSet& pictures, Vector3 bottom, float height);
+// That feather at `x` on the stage line, `bottom` above the floor, with its shadow on the
+// floor under it (CEL-00133).
+void draw_feather_on_line(SpriteSet& pictures, float x, float bottom, float height);
 
 } // namespace ce::render
