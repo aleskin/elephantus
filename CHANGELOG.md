@@ -5,6 +5,48 @@ Format: `## [version] — YYYY-MM-DD` followed by grouped changes. Written by `m
 
 ---
 
+## [0.1.1] — 2026-12-22
+
+### Fixed
+- **[CEL-00101]** docs: write Polina Leskina in the license
+
+### Added
+- **[CEL-00137]** docs: TODO entries of CEL-00136 and CEL-00137 in the board format
+- **[CEL-00137]** game: level points count only on the podium, +N pops up over the hero
+- **[CEL-00136]** render: distance marks across the stage line, hero walks along their middle
+- **[CEL-00135]** render: red and white circus barriers for the snake and parrot
+- **[CEL-00134]** render: the snake keeps its head when it bumps
+- **[CEL-00133]** render: obstacles on the ring line, soft floor shadows
+- **[CEL-00132]** gameplay: later Alley-oop, cheer only when it ends before the next call
+- **[CEL-00131]** sound: livelier English ringmaster, sad sighs on mistakes, no piled-up voices
+- **[CEL-00130]** sound: ringmaster voice is Cartesia sportsman
+- **[CEL-00129]** sound: clown ringmaster voice in English, voice prompt, random praise for free tricks
+- **[CEL-00128]** sound: ringmaster voice "alle-op" hint and "bravo" on the podium
+- **[CEL-00127]** render: one side camera for all mini-games
+- **[CEL-00126]** render: one stage line for heroes and obstacles
+- **[CEL-00125]** player: the parrot's perch near the audience, seen at the start
+- **[CEL-00124]** level: a ring on a pole for the snake, not on the training level
+- **[CEL-00123]** player: down, up at the bar is the same move as up, down
+- **[CEL-00122]** hoop: obstacles on the hero line, circus drum and floating feather for the pair
+- **[CEL-00121]** player: the snake's head no longer hides in the podium
+- **[CEL-00120]** hoop: feather and drum stand behind the path, no clipping in a jump
+- **[CEL-00119]** level: only the stand has a ring, on every level
+- **[CEL-00118]** ui: honest heading when a result gets into the records
+- **[CEL-00117]** level: big feather and drum without rings on level 1
+- **[CEL-00116]** art: felt light, elephant steps, heroes closer to the screen
+- **[CEL-00115]** art: props and screens from the approved AI pictures
+- **[CEL-00114]** art: round felt-toy heroes after the trial AI pictures
+- **[CEL-00113]** render: circus hall with audience sprites cut from the AI picture
+- **[CEL-00111]** art: briefs for every hero and prop, make art-all, Seedream-5.0-lite by default
+- **[CEL-00105]** art: Polina's style and palette in style.md, rules for the AI artist
+- **[CEL-00110]** level: magic witch feather - jump over it under a ring, crawl under it in snake
+- **[CEL-00067-03]** art: make art tool - drawing + brief through Together models, contact sheet
+- **[CEL-00104]** art: split drawings into published original and local private
+- **[CEL-00103]** input: detect gamepads, name them and offer them instead of the keyboard
+- **[CEL-00101]** docs: add MIT license and third-party notices
+
+---
+
 ## [0.1.0] — 2026-12-05
 
 ### Added
