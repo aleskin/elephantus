@@ -43,6 +43,7 @@ constexpr int segment_count = 5;
 constexpr float body_height = 0.2f;
 constexpr float flat_height = 0.14f;
 constexpr float head_size = 0.26f;
+constexpr float sad_head_lift = 0.4f; // the sad head hangs low, its middle this far up
 constexpr float head_length = head_size * 1.15f;
 // Owner (2026-12-16): the head went into the pedestal. The nose is where the snake really ends
 // (Pair::snake_length); the tail may stick out a little behind instead.
@@ -169,8 +170,9 @@ void draw_snake(const Pair& pair, double time)
              Vector3{segment * 1.3f, height * 1.25f, snake_depth},
              i % 2 == 0 ? colour : snake_belly);
     }
-    // Sad: the head lies on the floor.
-    const float head_y = sad_face ? head_size / 2.0f : y + std::max(height, head_size) / 2.0f;
+    // Sad: the head droops down to the body, never away from it (owner, 2026-12-21).
+    const float head_y = sad_face ? y + head_size * sad_head_lift
+                                  : y + std::max(height, head_size) / 2.0f;
     draw_snake_head(Vector3{head_x, head_y, 0.0f}, colour, sad_face, pair.state_time);
 }
 
@@ -319,10 +321,13 @@ void draw_pair(const Pair& pair, double start_x, double time, double join_time)
     // front of the thing it hit instead of inside it.
     constexpr double recoil = 0.3;
     constexpr double recoil_time = 0.15;
+    constexpr double drop_time = 0.25;
     Pair shown = pair;
     if (pair.state == PairState::Hit)
     {
         shown.x -= recoil * std::min(pair.state_time / recoil_time, 1.0);
+        // Hit in the air: the pair drops down to the floor together, the head stays on.
+        shown.y *= 1.0 - std::min(pair.state_time / drop_time, 1.0);
     }
     draw_snake(shown, time);
     draw_parrot(shown, time);
