@@ -14,7 +14,8 @@ namespace
 {
 
 constexpr float marker_step = 5.0f;
-constexpr float marker_z = 1.0f;
+// Owner (2026-12-22, CEL-00136): the marks run across the line, the hero walks along their middle.
+constexpr float marker_length = 2.0f;
 constexpr Color marker_colour{214, 160, 92, 255};
 constexpr float finish_line_length = 4.0f;
 
@@ -69,9 +70,10 @@ void draw_floor_shadow(float x, float half_width, float half_depth)
 
 void draw_distance_marks(float length, bool finish_line)
 {
+    const NoDepthWrites flat;
     for (float x = 0.0f; x <= length + 0.01f; x += marker_step)
     {
-        DrawCube(Vector3{x, 0.005f, marker_z}, 0.06f, 0.01f, 0.6f, marker_colour);
+        DrawCube(Vector3{x, 0.005f, line_middle}, 0.06f, 0.01f, marker_length, marker_colour);
     }
     if (finish_line)
     {

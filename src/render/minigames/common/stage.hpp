@@ -44,7 +44,8 @@ inline constexpr float line_middle = 0.0f;
 // along z. Writes no depth: whatever stands on it is drawn over it.
 void draw_floor_shadow(float x, float half_width, float half_depth);
 
-// On the line: a mark on the sand every 5 metres in front of it, and the white finish line
+// On the line: a mark on the sand every 5 metres across it, the hero walking along their
+// middle (CEL-00136), and the white finish line
 // across it at `length` if `finish_line`.
 void draw_distance_marks(float length, bool finish_line);
 
