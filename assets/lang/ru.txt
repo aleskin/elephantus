@@ -16,6 +16,10 @@ credits = Титры
 quit = Выход
 hint_main = Вверх / вниз — выбрать     A — дальше     B — назад
 hint_list = A — играть     B — назад     Esc в игре — сюда
+points = Очки: {n}
+
+[progress]
+broken = Файл сохранения сломан — начинаем заново
 
 [settings]
 title = Настройки

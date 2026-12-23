@@ -152,6 +152,14 @@ buttons) and the gamepad layout. Edit and save — the game picks it up by itsel
 An error in the file is shown as a red line at the bottom of the screen, and the game keeps the old
 numbers. The comments in the file are in Russian, for Polina and her dad.
 
+## Saved files
+
+The game keeps the players' files outside the repository: `records.txt` (the best results) and
+`save.txt` (the points of all runs added up, open mini-games, bought things) in
+`~/.local/share/elephantus/` (Windows: `%APPDATA%\elephantus\`), `controls.txt`,
+`settings.txt` and `gamepads.txt` in `~/.config/elephantus/`. A broken `save.txt` is moved to
+`save.txt.broken` and the game starts over. The debug build does not add points.
+
 ## Languages
 
 All texts of the game live in language files: `assets/lang/en.txt` (English) and

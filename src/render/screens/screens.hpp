@@ -39,7 +39,8 @@ struct ScreenArt
 // The circus tent under the night sky, the name and the felt elephant. `time` is seconds since
 // the title appeared, for the blinking "press A".
 void draw_title(ScreenArt& art, double time);
-void draw_main_menu(const core::PartyFlow& flow);
+// `points`: everything the players have earned (CEL-00042).
+void draw_main_menu(const core::PartyFlow& flow, int points);
 // The list with the heroes of the chosen mini-game beside it.
 void draw_minigame_list(const core::PartyFlow& flow, ScreenArt& art);
 // "Settings": the controls and the language, `language_name` is how the one in use calls itself.

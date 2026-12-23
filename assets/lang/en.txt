@@ -16,6 +16,10 @@ credits = Credits
 quit = Quit
 hint_main = Up / down — choose     A — next     B — back
 hint_list = A — play     B — back     Esc in a game — here
+points = Points: {n}
+
+[progress]
+broken = The save file is broken — starting over
 
 [settings]
 title = Settings

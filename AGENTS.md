@@ -374,7 +374,8 @@ scripts/                   bump.py — бамп версии и тег; install-
 .github/workflows/         release.yml — тег vX.Y.Z → сборка Linux и Windows → GitHub Releases
 cmake/                     зависимости (raylib, GoogleTest)
 src/core/                  elephant_core — чистый C++20, без raylib, без вывода на экран
-  text/                    один текстовый формат для настроек и уровней (kv_file)
+  text/                    один текстовый формат для настроек и уровней (kv_file); lang — тексты игры из
+                           assets/lang/<код>.txt, tr("секция.ключ"), английский — запасной
   settings/                config — конфиг игры: [pad] + секции мини-игр, слежение за assets/config.txt;
                            user_files — папки игрока (~/.config/elephantus, ~/.local/share/elephantus), запись файла;
                            model_fit — <имя>.txt рядом с моделью: масштаб, поворот, сдвиг
@@ -386,6 +387,7 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
                            flow — ход по экранам (заставка, меню, список, мини-игра, настройки, имя, рекорды), кнопки меню;
                            records — 10 лучших результатов каждой мини-игры с именами (records.txt пользователя);
                            name_entry — имя рекордсмена 3–6 букв, как в аркадном автомате
+                           progress — что игроки хранят между запусками: очки, открытые мини-игры, покупки (save.txt)
   script/                  сценарии нажатий и снимков для make shots (CEL-00023)
   minigames/circus/        мини-игра «Цирковой слоник», ce::core::circus
     circus                 CircusMinigame (Minigame поверх Game) и info: id "circus", по очереди

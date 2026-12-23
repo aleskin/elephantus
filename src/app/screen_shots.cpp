@@ -66,7 +66,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             target,
             [&]
             {
-                render::draw_main_menu(flow);
+                render::draw_main_menu(flow, 120);
             },
             dir / "main_menu.png");
         flow.input(confirm);

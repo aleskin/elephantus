@@ -1,6 +1,9 @@
 #include "core/text/lang.hpp"
 #include "render/screens/menu.hpp"
 #include "render/screens/screens.hpp"
+#include "render/text.hpp"
+
+#include <raylib.h>
 
 #include <string>
 #include <vector>
@@ -31,7 +34,7 @@ std::string label(core::MainMenuItem item)
 
 } // namespace
 
-void draw_main_menu(const core::PartyFlow& flow)
+void draw_main_menu(const core::PartyFlow& flow, int points)
 {
     std::vector<std::string> items;
     for (const core::MainMenuItem item : core::main_menu_items)
@@ -39,6 +42,8 @@ void draw_main_menu(const core::PartyFlow& flow)
         items.push_back(label(item));
     }
     draw_menu("Elephantus", items, flow.cursor(), core::tr("menu.hint_main"));
+    draw_text_centred(core::tr("menu.points", {{"n", std::to_string(points)}}), 160, 30,
+                      Color{150, 150, 170, 255});
 }
 
 } // namespace ce::render

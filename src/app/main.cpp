@@ -9,6 +9,7 @@
 #include "core/input/input_frame.hpp"
 #include "core/party/flow.hpp"
 #include "core/party/name_entry.hpp"
+#include "core/party/progress.hpp"
 #include "core/party/records.hpp"
 #include "core/settings/config.hpp"
 #include "core/settings/user_files.hpp"
@@ -35,6 +36,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -45,6 +47,8 @@ namespace fs = std::filesystem;
 
 constexpr int window_width = 1280;
 constexpr int window_height = 720;
+// How long the note about a broken save file stays on the screen.
+constexpr double progress_note_seconds = 8.0;
 
 // circus_elephant [--assets DIR] [--lang CODE] [--level N]
 //                 [--minigame ID --script FILE [--shots DIR]]
@@ -365,6 +369,69 @@ void save_records(const ce::core::Records& records)
     }
 }
 
+std::optional<fs::path> progress_path()
+{
+    const fs::path dir = ce::core::user_data_dir();
+    if (dir.empty())
+    {
+        return std::nullopt;
+    }
+    return dir / "save.txt";
+}
+
+// A broken save file is put aside as save.txt.broken, the game starts over and says so in
+// `note`.
+ce::core::Progress load_saved_progress(std::string& note)
+{
+    const std::optional<fs::path> path = progress_path();
+    if (!path)
+    {
+        return {};
+    }
+    try
+    {
+        return ce::core::load_progress(*path);
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "circus_elephant: save: " << error.what() << "; starting over\n";
+        std::error_code ignored;
+        fs::rename(*path, fs::path{*path} += ".broken", ignored);
+        note = ce::core::tr("progress.broken");
+        return {};
+    }
+}
+
+void save_progress(const ce::core::Progress& progress)
+{
+    const std::optional<fs::path> path = progress_path();
+    if (!path)
+    {
+        return;
+    }
+    try
+    {
+        ce::core::write_text_file(*path, ce::core::format_progress(progress));
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "circus_elephant: save: " << error.what() << "\n";
+    }
+}
+
+// The run is over: its points go to the players' points. Not in the dev build, which jumps
+// between levels.
+void keep_points(ce::core::Progress& progress, const ce::core::Minigame& game)
+{
+    const int points = game.points(0);
+    if (ce::app::dev_tools() || points <= 0)
+    {
+        return;
+    }
+    progress.add_points(points);
+    save_progress(progress);
+}
+
 // The run's points that wait for the player's name before they go into the records table.
 struct PendingRecord
 {
@@ -520,6 +587,14 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
         load_saved_controls(config.config().pad_layout);
     std::optional<ce::core::ControlsMenu> controls_menu;
     ce::core::Records records = load_saved_records();
+    std::string progress_note;
+    ce::core::Progress progress = load_saved_progress(progress_note);
+    double progress_note_time = progress_note.empty() ? 0.0 : progress_note_seconds;
+    // TODO(CEL-00086): the story opens the mini-games; until then every one is open.
+    for (const ce::core::MinigameInfo& info : ce::app::minigame_infos())
+    {
+        progress.unlock(info.id);
+    }
     std::optional<PendingRecord> pending_record;
     // The result just written: highlighted on the records screen.
     std::optional<std::pair<std::string, std::size_t>> fresh_record;
@@ -589,6 +664,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             {
                 sounds.play(ce::sound::Cue::MenuBack);
                 pending_record = record_to_write(records, running->game());
+                keep_points(progress, running->game());
                 running.reset();
                 flow.minigame_over(pending_record.has_value());
             }
@@ -615,6 +691,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
                 {
                     // TODO(CEL-00037): the result screen comes in between.
                     pending_record = record_to_write(records, running->game());
+                    keep_points(progress, running->game());
                     running.reset();
                     flow.minigame_over(pending_record.has_value());
                 }
@@ -705,7 +782,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             ce::render::draw_title(screen_art, title_time);
             break;
         case Screen::MainMenu:
-            ce::render::draw_main_menu(flow);
+            ce::render::draw_main_menu(flow, progress.points);
             break;
         case Screen::Settings:
             ce::render::draw_settings(flow, ce::core::tr("language.name"));
@@ -749,7 +826,8 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             ClearBackground(BLACK);
             break;
         }
-        ce::render::draw_gamepad_note(gamepads.note());
+        progress_note_time = std::max(0.0, progress_note_time - frame);
+        ce::render::draw_gamepad_note(progress_note_time > 0.0 ? progress_note : gamepads.note());
         draw_config_note(config, since_reload);
         ce::app::draw_dev_strip(running ? &running->game() : nullptr, window_width, frames);
         EndDrawing();
