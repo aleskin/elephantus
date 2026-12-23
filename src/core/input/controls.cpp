@@ -1,5 +1,7 @@
 #include "core/input/controls.hpp"
 
+#include "core/text/lang.hpp"
+
 #include <charconv>
 
 namespace ce::core
@@ -16,7 +18,7 @@ struct NamedKey
 };
 
 constexpr std::array<NamedKey, 27> named_keys = {{
-    {32, "space", "Пробел"},
+    {32, "space", "key.space"},
     {39, "apostrophe", "'"},
     {44, "comma", ","},
     {45, "minus", "-"},
@@ -33,16 +35,16 @@ constexpr std::array<NamedKey, 27> named_keys = {{
     {259, "backspace", "Backspace"},
     {260, "insert", "Insert"},
     {261, "delete", "Delete"},
-    {keys::right, "right", "Вправо"},
-    {keys::left, "left", "Влево"},
-    {keys::down, "down", "Вниз"},
-    {keys::up, "up", "Вверх"},
-    {340, "left_shift", "Левый Shift"},
-    {341, "left_ctrl", "Левый Ctrl"},
-    {342, "left_alt", "Левый Alt"},
-    {344, "right_shift", "Правый Shift"},
-    {345, "right_ctrl", "Правый Ctrl"},
-    {346, "right_alt", "Правый Alt"},
+    {keys::right, "right", "key.right"},
+    {keys::left, "left", "key.left"},
+    {keys::down, "down", "key.down"},
+    {keys::up, "up", "key.up"},
+    {340, "left_shift", "key.left_shift"},
+    {341, "left_ctrl", "key.left_ctrl"},
+    {342, "left_alt", "key.left_alt"},
+    {344, "right_shift", "key.right_shift"},
+    {345, "right_ctrl", "key.right_ctrl"},
+    {346, "right_alt", "key.right_alt"},
 }};
 
 constexpr int f1 = 290;
@@ -62,23 +64,34 @@ constexpr std::array<NamedPadButton, pad_button_count> pad_buttons = {{
     {PadButton::FaceDown, "face_down", ""},
     {PadButton::FaceUp, "face_up", ""},
     {PadButton::FaceLeft, "face_left", ""},
-    {PadButton::DpadUp, "dpad_up", "Крестовина вверх"},
-    {PadButton::DpadDown, "dpad_down", "Крестовина вниз"},
-    {PadButton::DpadLeft, "dpad_left", "Крестовина влево"},
-    {PadButton::DpadRight, "dpad_right", "Крестовина вправо"},
+    {PadButton::DpadUp, "dpad_up", "pad.dpad_up"},
+    {PadButton::DpadDown, "dpad_down", "pad.dpad_down"},
+    {PadButton::DpadLeft, "dpad_left", "pad.dpad_left"},
+    {PadButton::DpadRight, "dpad_right", "pad.dpad_right"},
     {PadButton::L1, "l1", "L1"},
     {PadButton::L2, "l2", "L2"},
     {PadButton::R1, "r1", "R1"},
     {PadButton::R2, "r2", "R2"},
     {PadButton::Select, "select", "Select"},
-    {PadButton::LeftStick, "left_stick", "Левый стик"},
-    {PadButton::RightStick, "right_stick", "Правый стик"},
+    {PadButton::LeftStick, "left_stick", "pad.left_stick"},
+    {PadButton::RightStick, "right_stick", "pad.right_stick"},
 }};
 
 constexpr std::array<std::string_view, game_button_count> button_names = {"a", "b",  "x",
                                                                           "y", "up", "down"};
-constexpr std::array<std::string_view, game_button_count> button_labels = {"A", "B",     "X",
-                                                                           "Y", "Вверх", "Вниз"};
+constexpr std::array<std::string_view, game_button_count> button_labels = {"A", "B",       "X",
+                                                                           "Y", "pad.up", "pad.down"};
+
+// Labels that are words come from the language file ("key.space"); "Enter", "L1" or "," are
+// the same in every language.
+std::string label_text(std::string_view label)
+{
+    if (label.starts_with("key.") || label.starts_with("pad."))
+    {
+        return tr(label);
+    }
+    return std::string{label};
+}
 
 std::size_t index(GameButton button)
 {
@@ -169,23 +182,23 @@ Controls default_controls(PadLayout layout)
     return controls;
 }
 
-std::string_view action_name(GameButton button)
+std::string action_name(GameButton button)
 {
     switch (button)
     {
     case GameButton::A:
-        return "Идти";
+        return tr("action.walk");
     case GameButton::X:
-        return "Прыжок 1";
+        return tr("action.jump_1");
     case GameButton::B:
-        return "Прыжок 2";
+        return tr("action.jump_2");
     case GameButton::Y:
         // TODO(CEL-00011): the super jump will need it.
-        return "Кнопка Y (пока не нужна)";
+        return tr("action.y_unused");
     case GameButton::Up:
-        return "Вверх";
+        return tr("action.up");
     case GameButton::Down:
-        return "Вниз";
+        return tr("action.down");
     }
     return "";
 }
@@ -299,19 +312,19 @@ std::string key_label(int key)
     {
         if (named.key == key)
         {
-            return std::string{named.label};
+            return label_text(named.label);
         }
     }
-    return "Клавиша " + std::to_string(key);
+    return tr("key.other", {{"n", std::to_string(key)}});
 }
 
 std::string pad_button_label(PadButton button, PadLayout layout)
 {
     if (const std::optional<PadFace> face = face_of(button))
     {
-        return std::string{button_labels[index(button_at(layout, *face))]};
+        return label_text(button_labels[index(button_at(layout, *face))]);
     }
-    return std::string{pad_buttons[static_cast<std::size_t>(button)].label};
+    return label_text(pad_buttons[static_cast<std::size_t>(button)].label);
 }
 
 ButtonLabels control_labels(const Controls& controls, bool gamepad, PadLayout layout)
@@ -374,11 +387,11 @@ Controls parse_controls(const KvDocument& document, PadLayout layout)
 
 std::string format_controls(const Controls& controls)
 {
-    std::string text = "# Elephantus: кнопки игры. Меняются в меню «Настройки» → «Управление».\n";
+    std::string text = "# Elephantus: game buttons. Changed in the menu \"Settings\" -> \"Controls\".\n";
     for (std::size_t i = 0; i < game_button_count; ++i)
     {
         const auto button = static_cast<GameButton>(i);
-        text += "\n# " + std::string{action_name(button)} + "\n";
+        text += "\n# " + action_name(button) + "\n";
         text += "[" + std::string{button_names[i]} + "]\n";
         text += "keyboard = " + key_name(controls[button].key) + "\n";
         text += "gamepad = " + std::string{pad_button_name(controls[button].pad)} + "\n";

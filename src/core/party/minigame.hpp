@@ -46,10 +46,9 @@ enum class MinigameOutcome
 struct MinigameInfo
 {
     // Folder name (src/core/minigames/<id>/, assets/minigames/<id>/) and the prefix of its
-    // sections in the game config: [<id>.something].
+    // sections in the game config: [<id>.something]. The name in the menu is the text
+    // "minigame.<id>" of the language files.
     std::string_view id;
-    // Name in the menu.
-    std::string_view title;
     PlayStyle style = PlayStyle::Turns;
     // Reads this mini-game's sections of the game config and throws KvError when they are
     // wrong, so a typo is shown before anything changes.

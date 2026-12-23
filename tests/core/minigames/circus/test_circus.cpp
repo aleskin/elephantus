@@ -58,7 +58,6 @@ void step(CircusMinigame& game, InputTracker& tracker, bool a, double dt)
 TEST(Circus, Info)
 {
     EXPECT_EQ(ce::core::circus::info.id, "circus");
-    EXPECT_FALSE(ce::core::circus::info.title.empty());
     EXPECT_EQ(ce::core::circus::info.style, PlayStyle::Turns);
     EXPECT_NE(ce::core::circus::info.check_config, nullptr);
 }

@@ -122,7 +122,7 @@ on demand; they stay under that run's artifacts for 14 days.
 ## Command line
 
 ```bash
-./build/circus_elephant [--assets DIR] [--level N] [--minigame ID --script FILE [--shots DIR]] [--screens DIR]
+./build/circus_elephant [--assets DIR] [--lang CODE] [--level N] [--minigame ID --script FILE [--shots DIR]] [--screens DIR]
 ```
 
 - No options — title screen, menu (mini-games, records, settings, credits), mini-game choice. A result
@@ -132,6 +132,8 @@ on demand; they stay under that run's artifacts for 14 days.
 - **`--script FILE`** — play a script of button presses in a hidden window and save shots to
   `--shots DIR`; **`--minigame ID`** — which mini-game: `circus` (default) or `snake`.
 - **`--screens DIR`** — save a shot of every menu screen to `DIR` and exit.
+- **`--lang CODE`** — the language of the game texts for this run, for example `en` or `ru`
+  (a file `assets/lang/CODE.txt`).
 
 ## Two builds
 
@@ -149,6 +151,19 @@ on demand; they stay under that run's artifacts for 14 days.
 buttons) and the gamepad layout. Edit and save — the game picks it up by itself in about a second.
 An error in the file is shown as a red line at the bottom of the screen, and the game keeps the old
 numbers. The comments in the file are in Russian, for Polina and her dad.
+
+## Languages
+
+All texts of the game live in language files: `assets/lang/en.txt` (English) and
+`assets/lang/ru.txt` (Russian). A file has sections and keys (`[menu]`, `play = Play`), places
+like `{n}` are filled by the game. The language is chosen in **Settings → Language** and saved to
+`settings.txt` in the user config folder (`~/.config/elephantus/`, Windows:
+`%APPDATA%\elephantus\`). The first start takes the system language if there is a file for it,
+otherwise English. A text missing in a file is taken from English.
+
+To add a language, copy `assets/lang/en.txt` to `assets/lang/<code>.txt` (for example `de.txt`),
+set `[language] name` and translate the texts; keep the keys and the `{...}` places as they are.
+The test `Language.EveryFileHasTheKeysOfEnglish` checks that no key is missing.
 
 ## Gamepad
 

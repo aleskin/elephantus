@@ -9,7 +9,7 @@
 namespace ce::core::snake
 {
 
-const MinigameInfo info{"snake", "Змея и попугай", PlayStyle::Turns, &check_config};
+const MinigameInfo info{"snake", PlayStyle::Turns, &check_config};
 
 std::filesystem::path campaign_path(const std::filesystem::path& assets)
 {

@@ -1,5 +1,6 @@
 #include "render/minigames/common/hud_parts.hpp"
 
+#include "core/text/lang.hpp"
 #include "render/text.hpp"
 
 #include <algorithm>
@@ -21,7 +22,7 @@ int draw_button(const std::string& label, int x, int y)
     return x + width + 8;
 }
 
-int draw_words(const char* words, int x, int y)
+int draw_words(std::string_view words, int x, int y)
 {
     const int size = 24;
     draw_text(words, x, y + 4, size, text_colour);
@@ -57,7 +58,7 @@ const std::string& label_of(const core::ButtonLabels& labels, core::GameButton b
 
 std::string record_text(int record, std::string_view holder)
 {
-    std::string text = "Рекорд: " + std::to_string(record);
+    std::string text = core::tr("hud.record", {{"n", std::to_string(record)}});
     if (!holder.empty())
     {
         text += " ";
@@ -68,12 +69,14 @@ std::string record_text(int record, std::string_view holder)
 
 void draw_status(const RunView& run, std::string_view holder)
 {
-    const std::string level =
-        "Уровень " + std::to_string(run.level_index + 1) + " / " + std::to_string(run.level_count);
-    const std::string level_score = "Очки уровня: " + std::to_string(run.level_score);
-    const std::string score = "Всего: " + std::to_string(run.score);
+    const std::string level = core::tr("hud.level", {{"n", std::to_string(run.level_index + 1)},
+                                                     {"count", std::to_string(run.level_count)}});
+    const std::string level_score =
+        core::tr("hud.level_points", {{"n", std::to_string(run.level_score)}});
+    const std::string score = core::tr("hud.total", {{"n", std::to_string(run.score)}});
     const std::string attempt =
-        "Попытка " + std::to_string(run.attempt) + " / " + std::to_string(run.attempt_count);
+        core::tr("hud.attempt", {{"n", std::to_string(run.attempt)},
+                                 {"count", std::to_string(run.attempt_count)}});
     const std::string record = record_text(run.record, holder);
     const int size = 28;
     const int gap = 36;
@@ -95,7 +98,7 @@ void draw_status(const RunView& run, std::string_view holder)
 
 void draw_leave_hint()
 {
-    const char* leave = "Esc — меню";
+    const std::string leave = core::tr("hud.leave");
     draw_text(leave, GetScreenWidth() - measure_text(leave, 22) - 20, 22, 22,
               Fade(text_colour, 0.7F));
 }
@@ -138,17 +141,22 @@ bool draw_run_message(const RunView& run, const core::ButtonLabels& labels, std:
     case core::RunPhase::Playing:
         return false;
     case core::RunPhase::LevelFailed:
-        draw_big_centred(run.attempts_left > 0 ? "Ой! Ещё разок…" : "Ой!", 150, bad_colour);
-        draw_small_centred("Попыток осталось: " + std::to_string(run.attempts_left), 250);
+        draw_big_centred(core::tr(run.attempts_left > 0 ? "hud.oops_again" : "hud.oops"), 150,
+                         bad_colour);
+        draw_small_centred(
+            core::tr("hud.attempts_left", {{"n", std::to_string(run.attempts_left)}}), 250);
         if (run.level_score > 0)
         {
-            draw_small_centred("Очки уровня не засчитаны: " + std::to_string(run.level_score), 320);
+            draw_small_centred(
+                core::tr("hud.level_lost", {{"n", std::to_string(run.level_score)}}), 320);
         }
         return true;
     case core::RunPhase::LevelComplete:
-        draw_big_centred("Браво! +" + std::to_string(run.level_score), 150, good_colour);
-        draw_small_centred("Всего: " + std::to_string(run.score) + ". Нажми " +
-                               label_of(labels, core::GameButton::A),
+        draw_big_centred(core::tr("hud.level_won", {{"n", std::to_string(run.level_score)}}), 150,
+                         good_colour);
+        draw_small_centred(core::tr("hud.total_press",
+                                    {{"n", std::to_string(run.score)},
+                                     {"button", label_of(labels, core::GameButton::A)}}),
                            250);
         return true;
     case core::RunPhase::CampaignComplete:
@@ -156,10 +164,12 @@ bool draw_run_message(const RunView& run, const core::ButtonLabels& labels, std:
     case core::RunPhase::Done:
     {
         const bool won = run.phase != core::RunPhase::GameOver;
-        const std::string title = won ? "Браво! Все уровни! Очки: " : "Попытки кончились! Очки: ";
-        draw_big_centred(title + std::to_string(run.best), 150, won ? good_colour : button_colour);
-        draw_small_centred(record_text(run.record, holder) + ". Нажми " +
-                               label_of(labels, core::GameButton::A),
+        const std::string title = core::tr(won ? "hud.all_levels" : "hud.no_attempts",
+                                           {{"n", std::to_string(run.best)}});
+        draw_big_centred(title, 150, won ? good_colour : button_colour);
+        draw_small_centred(core::tr("hud.record_press",
+                                    {{"record", record_text(run.record, holder)},
+                                     {"button", label_of(labels, core::GameButton::A)}}),
                            250);
         return true;
     }

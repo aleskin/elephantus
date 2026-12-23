@@ -36,7 +36,15 @@ Screen PartyFlow::screen() const
 
 std::size_t PartyFlow::cursor() const
 {
-    return screen_ == Screen::MainMenu ? main_cursor_ : list_cursor_;
+    switch (screen_)
+    {
+    case Screen::MainMenu:
+        return main_cursor_;
+    case Screen::Settings:
+        return settings_cursor_;
+    default:
+        return list_cursor_;
+    }
 }
 
 std::span<const MinigameInfo> PartyFlow::minigames() const
@@ -56,14 +64,30 @@ const MinigameInfo& PartyFlow::records_minigame() const
 
 std::size_t PartyFlow::item_count() const
 {
-    return screen_ == Screen::MainMenu ? main_menu_items.size() : minigames_.size();
+    switch (screen_)
+    {
+    case Screen::MainMenu:
+        return main_menu_items.size();
+    case Screen::Settings:
+        return settings_items.size();
+    default:
+        return minigames_.size();
+    }
+}
+
+int PartyFlow::take_language_step()
+{
+    return std::exchange(language_step_, 0);
 }
 
 void PartyFlow::input(const MenuInput& input)
 {
-    if (screen_ == Screen::MainMenu || screen_ == Screen::MinigameList)
+    if (screen_ == Screen::MainMenu || screen_ == Screen::MinigameList ||
+        screen_ == Screen::Settings)
     {
-        std::size_t& cursor = screen_ == Screen::MainMenu ? main_cursor_ : list_cursor_;
+        std::size_t& cursor = screen_ == Screen::MainMenu   ? main_cursor_
+                              : screen_ == Screen::Settings ? settings_cursor_
+                                                            : list_cursor_;
         const std::size_t count = item_count();
         if (input.up)
         {
@@ -96,7 +120,7 @@ void PartyFlow::input(const MenuInput& input)
                 records_back_ = Screen::MainMenu;
                 break;
             case MainMenuItem::Settings:
-                screen_ = Screen::Controls;
+                screen_ = Screen::Settings;
                 break;
             case MainMenuItem::Credits:
                 screen_ = Screen::Credits;
@@ -121,10 +145,31 @@ void PartyFlow::input(const MenuInput& input)
             screen_ = Screen::MainMenu;
         }
         break;
-    case Screen::Controls:
+    case Screen::Settings:
         if (input.back)
         {
             screen_ = Screen::MainMenu;
+        }
+        else if (settings_items[settings_cursor_] == SettingsItem::Controls)
+        {
+            if (input.confirm)
+            {
+                screen_ = Screen::Controls;
+            }
+        }
+        else if (input.confirm || input.right)
+        {
+            ++language_step_;
+        }
+        else if (input.left)
+        {
+            --language_step_;
+        }
+        break;
+    case Screen::Controls:
+        if (input.back)
+        {
+            screen_ = Screen::Settings;
         }
         break;
     case Screen::HighScores:

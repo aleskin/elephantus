@@ -1,3 +1,4 @@
+#include "core/text/lang.hpp"
 #include "render/screens/screens.hpp"
 #include "render/text.hpp"
 
@@ -33,8 +34,9 @@ void draw_high_scores(const core::PartyFlow& flow, std::span<const core::RecordE
     const int height = GetScreenHeight();
     DrawRectangleGradientV(0, 0, width, height, background_top, background_bottom);
 
-    draw_text_centred("Рекорды", 36, 56, heading_colour);
-    draw_text_centred(std::string{flow.records_minigame().title}, 104, 30, hint_colour);
+    draw_text_centred(core::tr("records.title"), 36, 56, heading_colour);
+    draw_text_centred(core::tr("minigame." + std::string{flow.records_minigame().id}), 104, 30,
+                      hint_colour);
 
     const int left = (width - table_width) / 2;
     int y = 160;
@@ -66,9 +68,8 @@ void draw_high_scores(const core::PartyFlow& flow, std::span<const core::RecordE
         y += row_step;
     }
 
-    const std::string hint = flow.minigames().size() > 1
-                                 ? "Влево / вправо — другая мини-игра     A или B — назад"
-                                 : "A или B — назад";
+    const std::string hint =
+        core::tr(flow.minigames().size() > 1 ? "records.hint_more" : "records.hint");
     draw_text_centred(hint, height - 60, 26, hint_colour);
 }
 

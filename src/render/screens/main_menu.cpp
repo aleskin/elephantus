@@ -1,3 +1,4 @@
+#include "core/text/lang.hpp"
 #include "render/screens/menu.hpp"
 #include "render/screens/screens.hpp"
 
@@ -15,15 +16,15 @@ std::string label(core::MainMenuItem item)
     switch (item)
     {
     case core::MainMenuItem::Minigames:
-        return "Мини-игры";
+        return core::tr("menu.minigames");
     case core::MainMenuItem::Records:
-        return "Рекорды";
+        return core::tr("menu.records");
     case core::MainMenuItem::Settings:
-        return "Настройки";
+        return core::tr("menu.settings");
     case core::MainMenuItem::Credits:
-        return "Титры";
+        return core::tr("menu.credits");
     case core::MainMenuItem::Quit:
-        return "Выход";
+        return core::tr("menu.quit");
     }
     return "?";
 }
@@ -37,8 +38,7 @@ void draw_main_menu(const core::PartyFlow& flow)
     {
         items.push_back(label(item));
     }
-    draw_menu("Elephantus", items, flow.cursor(),
-              "Вверх / вниз — выбрать     A — дальше     B — назад");
+    draw_menu("Elephantus", items, flow.cursor(), core::tr("menu.hint_main"));
 }
 
 } // namespace ce::render

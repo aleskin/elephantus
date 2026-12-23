@@ -1,0 +1,138 @@
+# Elephantus: every text of the game in English, the base language (SPEC.md, "Языки").
+#
+# Keep the key left of "=", change the text on the right. {n}, {name}, {button} and so on are
+# places the game fills with a number, a name or a button. A text missing in another language
+# is taken from here. A new language: copy this file to <code>.txt (de.txt, fr.txt, ...) and
+# translate it; it shows up in "Settings" -> "Language".
+
+[language]
+name = English
+
+[menu]
+minigames = Mini-games
+records = Records
+settings = Settings
+credits = Credits
+quit = Quit
+hint_main = Up / down — choose     A — next     B — back
+hint_list = A — play     B — back     Esc in a game — here
+
+[settings]
+title = Settings
+controls = Controls
+language = Language: {name}
+hint = Up / down — choose     Left / right — language     A — next     B — back
+
+[minigame]
+circus = Circus Elephant
+snake = Snake and Parrot
+
+[title]
+press = Press A
+
+[credits]
+made_by = Made by
+papa = Papa Sasha
+polina = Polina
+hint = A or B — back
+
+[records]
+title = Records
+hint_more = Left / right — another mini-game     A or B — back
+hint = A or B — back
+
+[name]
+new_record = New record!
+place = Place {n} in the table!
+points = Points: {n}
+write = Write your name — {min} to {max} letters
+ok = OK
+hint_letters = Up / down — letter     A or right — next     B or left — erase
+hint_keyboard = Or type it on the keyboard, Enter — done
+
+[controls]
+title = Controls
+keyboard = Keyboard
+gamepad = Gamepad
+no_pad_1 = not connected
+no_pad_2 = plug it in and switch it on —
+no_pad_3 = it will show up here
+reset = Reset all
+hint = Arrows — choose     A — change     B — back
+ask_key = Press a key for "{action}"
+ask_pad = Press a gamepad button for "{action}"
+cancel_key = Esc — cancel
+cancel_pad = Esc or Start — cancel
+
+[action]
+walk = Walk
+jump_1 = Jump 1
+jump_2 = Jump 2
+y_unused = Button Y (not needed yet)
+up = Up
+down = Down
+
+[key]
+space = Space
+right = Right
+left = Left
+down = Down
+up = Up
+left_shift = Left Shift
+left_ctrl = Left Ctrl
+left_alt = Left Alt
+right_shift = Right Shift
+right_ctrl = Right Ctrl
+right_alt = Right Alt
+other = Key {n}
+
+[pad]
+up = Up
+down = Down
+dpad_up = D-pad up
+dpad_down = D-pad down
+dpad_left = D-pad left
+dpad_right = D-pad right
+left_stick = Left stick
+right_stick = Right stick
+
+[gamepad]
+gone = Gamepad "{name}" disconnected
+came = Gamepad "{name}" connected — you can play with it
+unknown = Gamepad "{name}" found, but the game does not know its buttons
+
+[hud]
+record = Record: {n}
+level = Level {n} / {count}
+level_points = Level points: {n}
+total = Total: {n}
+attempt = Try {n} / {count}
+leave = Esc — menu
+hold = Hold {button}!
+oops_again = Oops! One more time…
+oops = Oops!
+attempts_left = Tries left: {n}
+level_lost = Level points lost: {n}
+level_won = Bravo! +{n}
+total_press = Total: {n}. Press {button}
+all_levels = Bravo! All the levels! Points: {n}
+no_attempts = No tries left! Points: {n}
+record_press = {record}. Press {button}
+
+[circus]
+hold = hold
+walk = — walk on two legs
+then = then
+salto = — salto,
+backward = — backward
+
+[snake]
+hold = hold
+crawl = — crawl
+over_low = — over low ones
+under_bar = — under the bar
+under_top = — under high ones
+
+[dev]
+levels = level   R: restart
+frames = {fps} fps, worst frame {ms} ms

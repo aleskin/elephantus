@@ -42,6 +42,8 @@ void draw_title(ScreenArt& art, double time);
 void draw_main_menu(const core::PartyFlow& flow);
 // The list with the heroes of the chosen mini-game beside it.
 void draw_minigame_list(const core::PartyFlow& flow, ScreenArt& art);
+// "Settings": the controls and the language, `language_name` is how the one in use calls itself.
+void draw_settings(const core::PartyFlow& flow, const std::string& language_name);
 // "Settings" -> "Controls": actions with their keys and gamepad buttons. The gamepad column
 // carries the name of the connected gamepad; without one it says so and shows no buttons.
 void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout,

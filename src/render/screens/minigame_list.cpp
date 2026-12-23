@@ -1,3 +1,4 @@
+#include "core/text/lang.hpp"
 #include "render/screens/menu.hpp"
 #include "render/screens/screens.hpp"
 
@@ -66,9 +67,9 @@ void draw_minigame_list(const core::PartyFlow& flow, ScreenArt& art)
     std::vector<std::string> items;
     for (const core::MinigameInfo& info : flow.minigames())
     {
-        items.emplace_back(info.title);
+        items.push_back(core::tr("minigame." + std::string{info.id}));
     }
-    draw_menu("Мини-игры", items, flow.cursor(), "A — играть     B — назад     Esc в игре — сюда");
+    draw_menu(core::tr("menu.minigames"), items, flow.cursor(), core::tr("menu.hint_list"));
     if (flow.cursor() < flow.minigames().size())
     {
         draw_heroes(heroes_of(flow.minigames()[flow.cursor()].id, art));

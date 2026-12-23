@@ -9,7 +9,7 @@
 namespace ce::core::circus
 {
 
-const MinigameInfo info{"circus", "Цирковой слоник", PlayStyle::Turns, &check_config};
+const MinigameInfo info{"circus", PlayStyle::Turns, &check_config};
 
 std::filesystem::path campaign_path(const std::filesystem::path& assets)
 {

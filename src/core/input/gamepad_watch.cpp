@@ -1,5 +1,7 @@
 #include "core/input/gamepad_watch.hpp"
 
+#include "core/text/lang.hpp"
+
 #include <algorithm>
 #include <utility>
 
@@ -32,7 +34,7 @@ void GamepadWatch::update(const std::vector<PadInfo>& pads, double dt)
     {
         if (!has(pads, pad))
         {
-            note = "Джойстик «" + pad.name + "» отключён";
+            note = tr("gamepad.gone", {{"name", pad.name}});
         }
     }
     for (const PadInfo& pad : pads)
@@ -43,11 +45,11 @@ void GamepadWatch::update(const std::vector<PadInfo>& pads, double dt)
         }
         if (pad.known)
         {
-            note = "Джойстик «" + pad.name + "» подключён — можно играть на нём";
+            note = tr("gamepad.came", {{"name", pad.name}});
             arrived_ = true;
             break;
         }
-        note = "Джойстик «" + pad.name + "» найден, но игра не знает его кнопок";
+        note = tr("gamepad.unknown", {{"name", pad.name}});
     }
     pads_ = pads;
     if (!note.empty())

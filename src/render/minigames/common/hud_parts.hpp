@@ -22,7 +22,7 @@ inline constexpr Color bad_colour{255, 110, 100, 255};
 // A key or gamepad button as a yellow chip with its name; returns the x right after it.
 int draw_button(const std::string& label, int x, int y);
 // Words in the hint bar; returns the x right after them.
-int draw_words(const char* words, int x, int y);
+int draw_words(std::string_view words, int x, int y);
 void draw_big_centred(std::string_view text, int y, Color colour);
 // A smaller line under the big one.
 void draw_small_centred(std::string_view text, int y);

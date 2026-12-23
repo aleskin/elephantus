@@ -1,3 +1,4 @@
+#include "core/text/lang.hpp"
 #include "render/screens/screens.hpp"
 #include "render/text.hpp"
 
@@ -76,12 +77,12 @@ void draw_waiting(const core::ControlsMenu& menu)
     DrawRectangleRounded(box, 0.2F, 8, dialog_box);
     const std::string action{core::action_name(*menu.button())};
     const bool keyboard = menu.column() == core::ControlsColumn::Keyboard;
-    const std::string ask = keyboard ? "Нажми клавишу для «" + action + "»"
-                                     : "Нажми кнопку джойстика для «" + action + "»";
+    const std::string ask =
+        core::tr(keyboard ? "controls.ask_key" : "controls.ask_pad", {{"action", action}});
     const int top = static_cast<int>(box.y);
     draw_text_centred(ask, top + 50, 40, heading_colour);
-    draw_text_centred(keyboard ? "Esc — отмена" : "Esc или Start — отмена", top + 130, 30,
-                      item_colour);
+    draw_text_centred(core::tr(keyboard ? "controls.cancel_key" : "controls.cancel_pad"),
+                      top + 130, 30, item_colour);
 }
 
 } // namespace
@@ -93,11 +94,14 @@ void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout,
     const int height = GetScreenHeight();
     DrawRectangleGradientV(0, 0, width, height, background_top, background_bottom);
 
-    draw_text_centred("Управление", 50, 64, heading_colour);
+    draw_text_centred(core::tr("controls.title"), 50, 64, heading_colour);
     const int header_y = first_row_y - 55;
-    draw_text("Клавиатура", keyboard_x + (cell_width - measure_text("Клавиатура", 30)) / 2,
-              header_y, 30, column_colour);
-    const std::string pad_header = menu.gamepad() ? fit(gamepad_name, 30) : "Джойстик";
+    const std::string keyboard_header = core::tr("controls.keyboard");
+    draw_text(keyboard_header,
+              keyboard_x + (cell_width - measure_text(keyboard_header, 30)) / 2, header_y, 30,
+              column_colour);
+    const std::string pad_header =
+        menu.gamepad() ? fit(gamepad_name, 30) : core::tr("controls.gamepad");
     draw_text(pad_header, gamepad_x + (cell_width - measure_text(pad_header, 30)) / 2, header_y, 30,
               menu.gamepad() ? heading_colour : column_colour);
 
@@ -122,9 +126,10 @@ void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout,
     if (!menu.gamepad())
     {
         int line_y = first_row_y + row_step;
-        for (const std::string_view line :
-             {"не подключён", "подключи и включи —", "он появится тут"})
+        for (const std::string_view key :
+             {"controls.no_pad_1", "controls.no_pad_2", "controls.no_pad_3"})
         {
+            const std::string line = core::tr(key);
             draw_text(line, gamepad_x + (cell_width - measure_text(line, 28)) / 2, line_y, 28,
                       column_colour);
             line_y += 44;
@@ -132,7 +137,7 @@ void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout,
     }
 
     y += 10;
-    const std::string reset = "Сбросить всё";
+    const std::string reset = core::tr("controls.reset");
     const int reset_width = 420;
     if (menu.on_reset())
     {
@@ -143,8 +148,7 @@ void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout,
     }
     draw_text_centred(reset, y, text_size, menu.on_reset() ? chosen_colour : item_colour);
 
-    draw_text_centred("Стрелки — выбрать     A — поменять     B — назад", height - 70, 26,
-                      hint_colour);
+    draw_text_centred(core::tr("controls.hint"), height - 70, 26, hint_colour);
 
     if (menu.waiting())
     {

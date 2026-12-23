@@ -4,6 +4,7 @@
 #include "core/party/flow.hpp"
 #include "core/party/name_entry.hpp"
 #include "core/party/records.hpp"
+#include "core/text/lang.hpp"
 #include "render/screens/screens.hpp"
 
 #include <raylib.h>
@@ -77,6 +78,36 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             },
             dir / "minigame_list.png");
 
+        core::PartyFlow settings{std::vector<core::MinigameInfo>{flow.minigames().begin(),
+                                                                 flow.minigames().end()}};
+        core::MenuInput down;
+        down.down = true;
+        settings.input(confirm);
+        settings.input(down);
+        settings.input(down);
+        settings.input(confirm);
+        settings.input(down);
+        save(
+            target,
+            [&]
+            {
+                render::draw_settings(settings, core::tr("language.name"));
+            },
+            dir / "settings.png");
+        const std::string language = core::language_code();
+        const std::filesystem::path lang_dir = assets / "lang";
+        core::use_language(core::load_language(lang_dir, core::base_language),
+                           core::load_language(lang_dir, core::base_language));
+        save(
+            target,
+            [&]
+            {
+                render::draw_settings(settings, core::tr("language.name"));
+            },
+            dir / "settings_en.png");
+        core::use_language(core::load_language(lang_dir, language),
+                           core::load_language(lang_dir, core::base_language));
+
         core::ControlsMenu controls{core::default_controls(core::PadLayout::Nintendo),
                                     core::PadLayout::Nintendo};
         const std::string pad_name = "Xtrike Me GP-43";
@@ -85,8 +116,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             [&]
             {
                 render::draw_controls(controls, core::PadLayout::Nintendo, pad_name);
-                render::draw_gamepad_note("Джойстик «" + pad_name +
-                                          "» подключён — можно играть на нём");
+                render::draw_gamepad_note(core::tr("gamepad.came", {{"name", pad_name}}));
             },
             dir / "controls.png");
         controls.set_gamepad(false);

@@ -45,6 +45,7 @@ endfunction()
 add_library(elephant_core STATIC
     src/core/game_info.cpp
     src/core/text/kv_file.cpp
+    src/core/text/lang.cpp
     src/core/input/input_frame.cpp
     src/core/input/combo.cpp
     src/core/input/pad_layout.cpp
@@ -110,6 +111,7 @@ set(CE_GAME_SOURCES
     src/render/screens/name_entry.cpp
     src/render/screens/high_scores.cpp
     src/render/screens/credits.cpp
+    src/render/screens/settings.cpp
     # Mini-game "circus".
     src/render/minigames/common/hud_parts.cpp
     src/render/minigames/common/feather.cpp
@@ -154,6 +156,7 @@ if(CE_BUILD_TESTS)
     add_executable(elephant_tests
         tests/core/test_game_info.cpp
         tests/core/test_kv_file.cpp
+        tests/core/test_lang.cpp
         tests/core/test_combo.cpp
         tests/core/test_config.cpp
         tests/core/test_model_fit.cpp

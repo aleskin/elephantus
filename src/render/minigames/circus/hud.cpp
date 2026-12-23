@@ -1,5 +1,7 @@
 #include "render/minigames/circus/hud.hpp"
 
+#include "core/text/lang.hpp"
+
 #include "render/minigames/common/hud_parts.hpp"
 
 #include <string>
@@ -17,18 +19,18 @@ void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels,
 
     const int y = draw_hint_bar();
     int x = 24;
-    x = draw_words("держи", x, y);
+    x = draw_words(core::tr("circus.hold"), x, y);
     x = draw_button(label_of(labels, core::GameButton::A), x, y);
-    x = draw_words("— идти на двух ногах", x, y);
+    x = draw_words(core::tr("circus.walk"), x, y);
     x += 40;
     x = draw_button(label_of(labels, core::GameButton::X), x, y);
-    x = draw_words("потом", x, y);
+    x = draw_words(core::tr("circus.then"), x, y);
     x = draw_button(label_of(labels, core::GameButton::B), x, y);
-    x = draw_words("— сальтуха,", x, y);
+    x = draw_words(core::tr("circus.salto"), x, y);
     x = draw_button(label_of(labels, core::GameButton::B), x, y);
-    x = draw_words("потом", x, y);
+    x = draw_words(core::tr("circus.then"), x, y);
     x = draw_button(label_of(labels, core::GameButton::X), x, y);
-    draw_words("— назад", x, y);
+    draw_words(core::tr("circus.backward"), x, y);
 
     if (draw_run_message(run, labels, holder))
     {
@@ -38,8 +40,8 @@ void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels,
         state == core::circus::ElephantState::Standing ||
         state == core::circus::ElephantState::Rising)
     {
-        draw_big_centred("Держи " + label_of(labels, core::GameButton::A) + "!", 150,
-                         button_colour);
+        draw_big_centred(core::tr("hud.hold", {{"button", label_of(labels, core::GameButton::A)}}),
+                         150, button_colour);
     }
 }
 

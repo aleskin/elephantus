@@ -18,7 +18,8 @@ std::string_view game_version()
 std::span<const CreditsLine> game_credits()
 {
     static constexpr std::array<CreditsLine, 3> lines = {
-        CreditsLine{"Игру сделали", true}, CreditsLine{"папа Саша"}, CreditsLine{"Полина"}};
+        CreditsLine{"credits.made_by", true}, CreditsLine{"credits.papa"},
+        CreditsLine{"credits.polina"}};
     return lines;
 }
 

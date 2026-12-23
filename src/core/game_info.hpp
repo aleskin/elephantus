@@ -13,6 +13,7 @@ std::string_view game_version();
 // One line of the credits: a heading ("who did what") or a name under it.
 struct CreditsLine
 {
+    // The key of the text in the language files: "credits.papa".
     std::string_view text;
     bool heading = false;
 };

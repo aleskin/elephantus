@@ -1,5 +1,6 @@
 #include "app/dev_tools.hpp"
 
+#include "core/text/lang.hpp"
 #include "render/text.hpp"
 
 #include <raylib.h>
@@ -56,12 +57,13 @@ void draw_dev_strip(const core::Minigame* game, int window_width, const core::Fr
         {
             text += "-" + std::to_string(levels);
         }
-        text += ": уровень   R: заново";
+        text += ": " + core::tr("dev.levels");
     }
     if (frames.fps() > 0)
     {
-        text += "   " + std::to_string(frames.fps()) + " fps, худший кадр " +
-                std::to_string(static_cast<int>(std::lround(frames.worst() * 1000.0))) + " мс";
+        const int worst_ms = static_cast<int>(std::lround(frames.worst() * 1000.0));
+        text += "   " + core::tr("dev.frames", {{"fps", std::to_string(frames.fps())},
+                                                {"ms", std::to_string(worst_ms)}});
     }
     const int size = 18;
     const int width = render::measure_text(text, size) + 16;

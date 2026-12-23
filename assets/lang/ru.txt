@@ -1,0 +1,138 @@
+# Elephantus: все надписи игры по-русски (SPEC.md, «Языки»).
+#
+# Ключ слева от «=» не трогать, текст справа — менять. {n}, {name}, {button} и т. п. — места,
+# куда игра подставит число, имя или кнопку. Чего нет здесь, игра берёт из en.txt.
+# Новый язык: скопируй en.txt в <код>.txt (de.txt, fr.txt…), переведи — он появится в
+# «Настройки» → «Язык».
+
+[language]
+name = Русский
+
+[menu]
+minigames = Мини-игры
+records = Рекорды
+settings = Настройки
+credits = Титры
+quit = Выход
+hint_main = Вверх / вниз — выбрать     A — дальше     B — назад
+hint_list = A — играть     B — назад     Esc в игре — сюда
+
+[settings]
+title = Настройки
+controls = Управление
+language = Язык: {name}
+hint = Вверх / вниз — выбрать     Влево / вправо — язык     A — дальше     B — назад
+
+[minigame]
+circus = Цирковой слоник
+snake = Змея и попугай
+
+[title]
+press = Нажми A
+
+[credits]
+made_by = Игру сделали
+papa = папа Саша
+polina = Полина
+hint = A или B — назад
+
+[records]
+title = Рекорды
+hint_more = Влево / вправо — другая мини-игра     A или B — назад
+hint = A или B — назад
+
+[name]
+new_record = Новый рекорд!
+place = Место {n} в таблице!
+points = Очки: {n}
+write = Напиши имя — от {min} до {max} букв
+ok = ОК
+hint_letters = Вверх / вниз — буква     A или вправо — дальше     B или влево — стереть
+hint_keyboard = Или напечатай на клавиатуре, Enter — готово
+
+[controls]
+title = Управление
+keyboard = Клавиатура
+gamepad = Джойстик
+no_pad_1 = не подключён
+no_pad_2 = подключи и включи —
+no_pad_3 = он появится тут
+reset = Сбросить всё
+hint = Стрелки — выбрать     A — поменять     B — назад
+ask_key = Нажми клавишу для «{action}»
+ask_pad = Нажми кнопку джойстика для «{action}»
+cancel_key = Esc — отмена
+cancel_pad = Esc или Start — отмена
+
+[action]
+walk = Идти
+jump_1 = Прыжок 1
+jump_2 = Прыжок 2
+y_unused = Кнопка Y (пока не нужна)
+up = Вверх
+down = Вниз
+
+[key]
+space = Пробел
+right = Вправо
+left = Влево
+down = Вниз
+up = Вверх
+left_shift = Левый Shift
+left_ctrl = Левый Ctrl
+left_alt = Левый Alt
+right_shift = Правый Shift
+right_ctrl = Правый Ctrl
+right_alt = Правый Alt
+other = Клавиша {n}
+
+[pad]
+up = Вверх
+down = Вниз
+dpad_up = Крестовина вверх
+dpad_down = Крестовина вниз
+dpad_left = Крестовина влево
+dpad_right = Крестовина вправо
+left_stick = Левый стик
+right_stick = Правый стик
+
+[gamepad]
+gone = Джойстик «{name}» отключён
+came = Джойстик «{name}» подключён — можно играть на нём
+unknown = Джойстик «{name}» найден, но игра не знает его кнопок
+
+[hud]
+record = Рекорд: {n}
+level = Уровень {n} / {count}
+level_points = Очки уровня: {n}
+total = Всего: {n}
+attempt = Попытка {n} / {count}
+leave = Esc — меню
+hold = Держи {button}!
+oops_again = Ой! Ещё разок…
+oops = Ой!
+attempts_left = Попыток осталось: {n}
+level_lost = Очки уровня не засчитаны: {n}
+level_won = Браво! +{n}
+total_press = Всего: {n}. Нажми {button}
+all_levels = Браво! Все уровни! Очки: {n}
+no_attempts = Попытки кончились! Очки: {n}
+record_press = {record}. Нажми {button}
+
+[circus]
+hold = держи
+walk = — идти на двух ногах
+then = потом
+salto = — сальтуха,
+backward = — назад
+
+[snake]
+hold = держи
+crawl = — ползти
+over_low = — над низом
+under_bar = — под палкой
+under_top = — под верхом
+
+[dev]
+levels = уровень   R: заново
+frames = {fps} fps, худший кадр {ms} мс

@@ -1,3 +1,4 @@
+#include "core/text/lang.hpp"
 #include "render/screens/screens.hpp"
 #include "render/text.hpp"
 
@@ -57,12 +58,13 @@ void draw_name_entry(const core::NameEntry& entry, int points, std::size_t place
     DrawRectangleGradientV(0, 0, width, height, background_top, background_bottom);
 
     const std::string heading = place == 0
-                                    ? std::string{"Новый рекорд!"}
-                                    : "Место " + std::to_string(place + 1) + " в таблице!";
+                                    ? core::tr("name.new_record")
+                                    : core::tr("name.place", {{"n", std::to_string(place + 1)}});
     draw_text_centred(heading, 60, 64, heading_colour);
-    draw_text_centred("Очки: " + std::to_string(points), 150, 44, text_colour);
-    draw_text_centred("Напиши имя — от " + std::to_string(core::min_name_letters) + " до " +
-                          std::to_string(core::max_name_letters) + " букв",
+    draw_text_centred(core::tr("name.points", {{"n", std::to_string(points)}}), 150, 44,
+                      text_colour);
+    draw_text_centred(core::tr("name.write", {{"min", std::to_string(core::min_name_letters)},
+                                              {"max", std::to_string(core::max_name_letters)}}),
                       215, 30, hint_colour);
 
     const auto slots = static_cast<int>(core::max_name_letters);
@@ -106,26 +108,26 @@ void draw_name_entry(const core::NameEntry& entry, int points, std::size_t place
     const Rectangle ok{static_cast<float>(left + slots * (box_width + box_gap) - box_gap + ok_gap),
                        static_cast<float>(top), static_cast<float>(ok_width),
                        static_cast<float>(box_height)};
+    const std::string ok_text = core::tr("name.ok");
     if (!picked)
     {
         DrawRectangleRounded(ok, 0.3F, 8, chosen_colour);
-        draw_centred_in("ОК", ok, 56, dark_colour);
+        draw_centred_in(ok_text, ok, 56, dark_colour);
         draw_arrows(ok, chosen_colour);
     }
     else if (letters.size() >= core::min_name_letters)
     {
         DrawRectangleRoundedLinesEx(ok, 0.3F, 8, 4.0F, chosen_colour);
-        draw_centred_in("ОК", ok, 56, chosen_colour);
+        draw_centred_in(ok_text, ok, 56, chosen_colour);
     }
     else
     {
         DrawRectangleRoundedLinesEx(ok, 0.3F, 8, 3.0F, empty_colour);
-        draw_centred_in("ОК", ok, 56, empty_colour);
+        draw_centred_in(ok_text, ok, 56, empty_colour);
     }
 
-    draw_text_centred("Вверх / вниз — буква     A или вправо — дальше     B или влево — стереть",
-                      height - 110, 26, hint_colour);
-    draw_text_centred("Или напечатай на клавиатуре, Enter — готово", height - 70, 26, hint_colour);
+    draw_text_centred(core::tr("name.hint_letters"), height - 110, 26, hint_colour);
+    draw_text_centred(core::tr("name.hint_keyboard"), height - 70, 26, hint_colour);
 }
 
 } // namespace ce::render

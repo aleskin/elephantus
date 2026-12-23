@@ -546,7 +546,6 @@ TEST(SnakeGame, AHitTakesAnAttemptAndStartsTheLevelOver)
 TEST(SnakeMinigameModule, InfoAndConfig)
 {
     EXPECT_EQ(ce::core::snake::info.id, "snake");
-    EXPECT_FALSE(ce::core::snake::info.title.empty());
     EXPECT_EQ(ce::core::snake::campaign_path("assets"),
               fs::path{"assets/minigames/snake/levels/campaign.txt"});
 

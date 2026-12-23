@@ -1,4 +1,5 @@
 #include "core/game_info.hpp"
+#include "core/text/lang.hpp"
 #include "render/screens/screens.hpp"
 #include "render/text.hpp"
 
@@ -60,18 +61,18 @@ void draw_credits(double time)
         if (line.heading)
         {
             y += gap;
-            draw_text_centred(line.text, y, heading_size, heading_colour);
+            draw_text_centred(core::tr(line.text), y, heading_size, heading_colour);
             y += heading_size + gap;
         }
         else
         {
-            draw_text_centred(line.text, y, name_size, name_colour);
+            draw_text_centred(core::tr(line.text), y, name_size, name_colour);
             y += name_size + gap;
         }
     }
 
     DrawRectangle(0, bottom, width, height - bottom, background_bottom);
-    draw_text_centred("A или B — назад", height - 60, 26, hint_colour);
+    draw_text_centred(core::tr("credits.hint"), height - 60, 26, hint_colour);
 }
 
 } // namespace ce::render

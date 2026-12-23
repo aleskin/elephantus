@@ -12,6 +12,8 @@
 #include "core/party/records.hpp"
 #include "core/settings/config.hpp"
 #include "core/settings/user_files.hpp"
+#include "core/text/kv_file.hpp"
+#include "core/text/lang.hpp"
 #include "core/time/fixed_step.hpp"
 #include "core/time/frame_stats.hpp"
 #include "input/gamepad.hpp"
@@ -44,12 +46,16 @@ namespace fs = std::filesystem;
 constexpr int window_width = 1280;
 constexpr int window_height = 720;
 
-// circus_elephant [--assets DIR] [--level N] [--minigame ID --script FILE [--shots DIR]]
+// circus_elephant [--assets DIR] [--lang CODE] [--level N]
+//                 [--minigame ID --script FILE [--shots DIR]]
 //                 [--minigame ID --perf FILE [--perf-budget MS]] [--screens DIR]
 // Without --script, --perf or --screens: the title, the menus and the mini-games.
 struct Options
 {
     std::optional<fs::path> assets;
+    // The language of the texts, assets/lang/<CODE>.txt; otherwise the one chosen in the
+    // settings, otherwise the computer's. Scripts and shots are Russian unless told.
+    std::optional<std::string> lang;
     // The mini-game a script plays.
     std::string minigame = "circus";
     std::optional<fs::path> script;
@@ -78,6 +84,10 @@ Options parse_options(int argc, char** argv)
         if (name == "--assets")
         {
             options.assets = value;
+        }
+        else if (name == "--lang")
+        {
+            options.lang = value.string();
         }
         else if (name == "--minigame")
         {
@@ -221,6 +231,92 @@ void save_controls(const ce::core::Controls& controls)
     {
         std::cerr << "circus_elephant: controls: " << error.what() << "\n";
     }
+}
+
+// The language chosen in "Settings" -> "Language"; empty when none was chosen.
+std::string saved_language()
+{
+    const fs::path dir = ce::core::user_config_dir();
+    if (dir.empty() || !fs::exists(dir / "settings.txt"))
+    {
+        return {};
+    }
+    try
+    {
+        const ce::core::KvDocument document = ce::core::load_kv_file(dir / "settings.txt");
+        const ce::core::KvSection* game = document.first("game");
+        return game == nullptr ? std::string{} : game->text("language", "");
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "circus_elephant: settings: " << error.what() << "\n";
+        return {};
+    }
+}
+
+void save_language(const std::string& code)
+{
+    const fs::path dir = ce::core::user_config_dir();
+    if (dir.empty())
+    {
+        return;
+    }
+    try
+    {
+        ce::core::write_text_file(dir / "settings.txt",
+                                  "# Elephantus: what was chosen in \"Settings\".\n\n"
+                                  "[game]\nlanguage = " +
+                                      code + "\n");
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "circus_elephant: settings: " << error.what() << "\n";
+    }
+}
+
+// The texts of assets/lang/<code>.txt over English; English alone when that file is missing
+// or broken.
+void set_language(const fs::path& assets, const std::string& code)
+{
+    const fs::path dir = assets / "lang";
+    const ce::core::Language english = ce::core::load_language(dir, ce::core::base_language);
+    if (code != ce::core::base_language)
+    {
+        try
+        {
+            ce::core::use_language(ce::core::load_language(dir, code), english);
+            return;
+        }
+        catch (const std::exception& error)
+        {
+            std::cerr << "circus_elephant: language: " << error.what() << "; using English\n";
+        }
+    }
+    ce::core::use_language(english, english);
+}
+
+// "Settings" -> "Language": `step` languages on, round the list of assets/lang.
+void step_language(const fs::path& assets, int step)
+{
+    const std::vector<ce::core::LanguageInfo> languages =
+        ce::core::list_languages(assets / "lang");
+    if (languages.empty())
+    {
+        return;
+    }
+    const auto count = static_cast<int>(languages.size());
+    int index = 0;
+    for (int i = 0; i < count; ++i)
+    {
+        if (languages[static_cast<std::size_t>(i)].code == ce::core::language_code())
+        {
+            index = i;
+        }
+    }
+    index = ((index + step) % count + count) % count;
+    const std::string& code = languages[static_cast<std::size_t>(index)].code;
+    set_language(assets, code);
+    save_language(code);
 }
 
 std::optional<fs::path> records_path()
@@ -577,7 +673,12 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             const Screen before = flow.screen();
             const std::size_t cursor_before = flow.cursor();
             flow.input(menu_input);
-            play_menu_sound(sounds, menu_input, before != flow.screen(),
+            const int language_step = flow.take_language_step();
+            if (language_step != 0)
+            {
+                step_language(assets, language_step);
+            }
+            play_menu_sound(sounds, menu_input, before != flow.screen() || language_step != 0,
                             cursor_before != flow.cursor());
             if (before == Screen::HighScores && flow.screen() != Screen::HighScores)
             {
@@ -605,6 +706,9 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             break;
         case Screen::MainMenu:
             ce::render::draw_main_menu(flow);
+            break;
+        case Screen::Settings:
+            ce::render::draw_settings(flow, ce::core::tr("language.name"));
             break;
         case Screen::MinigameList:
             ce::render::draw_minigame_list(flow, screen_art);
@@ -667,6 +771,12 @@ int main(int argc, char** argv)
             throw std::invalid_argument("unknown mini-game " + options.minigame);
         }
         const bool scripted = options.script || options.perf || options.screens;
+        std::string language = options.lang.value_or(scripted ? "ru" : saved_language());
+        if (language.empty())
+        {
+            language = ce::core::system_language();
+        }
+        set_language(assets, language);
         // Scripts play with the numbers from the code, so the shots do not depend on the
         // game config; the game itself watches assets/config.txt.
         std::optional<ce::core::ConfigWatcher> config;

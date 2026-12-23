@@ -14,13 +14,15 @@ using ce::core::MenuTracker;
 using ce::core::MinigameInfo;
 using ce::core::PartyFlow;
 using ce::core::Screen;
+using ce::core::settings_items;
+using ce::core::SettingsItem;
 
 namespace
 {
 
 std::vector<MinigameInfo> two_games()
 {
-    return {MinigameInfo{"circus", "Circus Elephant"}, MinigameInfo{"other", "Other"}};
+    return {MinigameInfo{"circus"}, MinigameInfo{"other"}};
 }
 
 MenuInput up()
@@ -99,13 +101,45 @@ TEST(PartyFlow, SettingsAndBack)
     flow.input(down());
     EXPECT_EQ(main_menu_items[flow.cursor()], MainMenuItem::Settings);
     flow.input(confirm());
+    EXPECT_EQ(flow.screen(), Screen::Settings);
+    EXPECT_EQ(settings_items[flow.cursor()], SettingsItem::Controls);
+    flow.input(confirm());
     EXPECT_EQ(flow.screen(), Screen::Controls);
     flow.input(confirm());
     flow.input(down());
     EXPECT_EQ(flow.screen(), Screen::Controls);
     flow.input(back());
+    EXPECT_EQ(flow.screen(), Screen::Settings);
+    flow.input(back());
     EXPECT_EQ(flow.screen(), Screen::MainMenu);
     EXPECT_EQ(main_menu_items[flow.cursor()], MainMenuItem::Settings);
+}
+
+TEST(PartyFlow, SettingsStepTheLanguage)
+{
+    PartyFlow flow{two_games()};
+    flow.input(confirm());
+    flow.input(down());
+    flow.input(down());
+    flow.input(confirm());
+    EXPECT_EQ(flow.take_language_step(), 0);
+    MenuInput right;
+    right.right = true;
+    flow.input(right);
+    EXPECT_EQ(flow.take_language_step(), 0);
+    flow.input(down());
+    EXPECT_EQ(settings_items[flow.cursor()], SettingsItem::Language);
+    flow.input(confirm());
+    flow.input(right);
+    EXPECT_EQ(flow.take_language_step(), 2);
+    EXPECT_EQ(flow.take_language_step(), 0);
+    MenuInput left;
+    left.left = true;
+    flow.input(left);
+    EXPECT_EQ(flow.take_language_step(), -1);
+    EXPECT_EQ(flow.screen(), Screen::Settings);
+    flow.input(down());
+    EXPECT_EQ(settings_items[flow.cursor()], SettingsItem::Controls);
 }
 
 TEST(PartyFlow, CreditsAndBack)

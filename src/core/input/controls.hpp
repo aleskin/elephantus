@@ -75,8 +75,8 @@ struct Controls
 // for the layout, Up and Down are the d-pad.
 Controls default_controls(PadLayout layout);
 
-// What a game button does, for the menu and the hints: "Идти", "Прыжок 1", ...
-std::string_view action_name(GameButton button);
+// What a game button does, for the menu and the hints, in the language in use: "Walk", ...
+std::string action_name(GameButton button);
 
 // Names in the controls file: "a", "left", "space", "key_123" for keys without a name;
 // "dpad_right", "face_down", "l1", ... for gamepad buttons.
@@ -85,8 +85,8 @@ std::optional<int> key_from_name(std::string_view name);
 std::string_view pad_button_name(PadButton button);
 std::optional<PadButton> pad_button_from_name(std::string_view name);
 
-// What the player reads on the screen: "A", "Влево", "Пробел"; face buttons by their
-// letter for the layout, "Крестовина вправо", "L1".
+// What the player reads on the screen, in the language in use: "A", "Left", "Space"; face
+// buttons by their letter for the layout, "D-pad right", "L1".
 std::string key_label(int key);
 std::string pad_button_label(PadButton button, PadLayout layout);
 

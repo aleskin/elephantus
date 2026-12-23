@@ -52,7 +52,10 @@ enum class Screen
     MainMenu,
     MinigameList,
     Minigame,
-    // "Settings": which keys and gamepad buttons the game buttons are (ControlsMenu).
+    // "Settings": the controls and the language.
+    Settings,
+    // "Settings" -> "Controls": which keys and gamepad buttons the game buttons are
+    // (ControlsMenu).
     Controls,
     // A new record: the player writes a name (NameEntry).
     NameEntry,
@@ -77,9 +80,19 @@ inline constexpr std::array<MainMenuItem, 5> main_menu_items = {
     MainMenuItem::Minigames, MainMenuItem::Records, MainMenuItem::Settings, MainMenuItem::Credits,
     MainMenuItem::Quit};
 
+enum class SettingsItem
+{
+    Controls,
+    Language,
+};
+
+inline constexpr std::array<SettingsItem, 2> settings_items = {SettingsItem::Controls,
+                                                               SettingsItem::Language};
+
 // Moves between the screens: title -> main menu -> mini-game list -> mini-game -> back to
-// the list; main menu -> records, settings or credits and back. Knows nothing about drawing or
-// keys. On the settings screen only "back" is handled here, the rest goes to ControlsMenu.
+// the list; main menu -> records, settings or credits and back; settings -> controls and back.
+// Knows nothing about drawing or keys. On the controls screen only "back" is handled here, the
+// rest goes to ControlsMenu.
 class PartyFlow
 {
 public:
@@ -87,7 +100,7 @@ public:
     explicit PartyFlow(std::vector<MinigameInfo> minigames);
 
     Screen screen() const;
-    // The highlighted item of the main menu or of the mini-game list.
+    // The highlighted item of the main menu, the settings or the mini-game list.
     std::size_t cursor() const;
     std::span<const MinigameInfo> minigames() const;
     // The mini-game being played (valid on Screen::Minigame).
@@ -101,6 +114,9 @@ public:
     void minigame_over(bool new_record = false);
     // The name of the new record is written: its records, then back to the list.
     void name_entered();
+    // How many languages to step on the settings screen since the last call: +1 for A or right
+    // on "Language", -1 for left; 0 when there was nothing. The caller switches the language.
+    int take_language_step();
 
 private:
     std::size_t item_count() const;
@@ -109,6 +125,8 @@ private:
     Screen screen_ = Screen::Title;
     std::size_t main_cursor_ = 0;
     std::size_t list_cursor_ = 0;
+    std::size_t settings_cursor_ = 0;
+    int language_step_ = 0;
     std::size_t records_cursor_ = 0;
     // Where the records screen goes back to: the main menu or, after a new record, the list.
     Screen records_back_ = Screen::MainMenu;

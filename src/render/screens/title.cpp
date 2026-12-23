@@ -1,4 +1,5 @@
 #include "core/game_info.hpp"
+#include "core/text/lang.hpp"
 #include "render/screens/screens.hpp"
 #include "render/text.hpp"
 
@@ -127,7 +128,7 @@ void draw_title(ScreenArt& art, double time)
     DrawRectangle(0, height - 150, width, 150, band_colour);
     if (std::fmod(time, 1.0) < 0.65)
     {
-        draw_text_centred("Нажми A", height - 110, 52, text_colour);
+        draw_text_centred(core::tr("title.press"), height - 110, 52, text_colour);
     }
     const std::string version = "v" + std::string{core::game_version()};
     draw_text(version, width - measure_text(version, 22) - 16, height - 36, 22,
