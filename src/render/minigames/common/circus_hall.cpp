@@ -62,6 +62,8 @@ constexpr float visible_half_width = 24.0f;
 constexpr unsigned empty_seat_percent = 8;
 constexpr unsigned pair_percent = 18;
 constexpr float wide_picture = 1.4f;
+// A guest from another mini-game (CEL-00109) sits on so many seats of a thousand.
+constexpr unsigned guest_permille = 12;
 
 std::uint32_t mix(std::uint32_t value)
 {
@@ -149,7 +151,7 @@ void draw_wall(const HallView& view, Range seen, float wall_z)
     }
 }
 
-void draw_row(SpriteSet& audience, const HallView& view, Range seen, int row)
+void draw_row(Audience& audience, const HallView& view, Range seen, int row)
 {
     const float s = view.scale;
     const float front_z = (first_row_z - row_depth * static_cast<float>(row)) * s;
@@ -160,7 +162,8 @@ void draw_row(SpriteSet& audience, const HallView& view, Range seen, int row)
     DrawCube(Vector3{(seen.from + seen.to) / 2.0f, top / 2.0f, front_z - depth / 2.0f}, length,
              top, depth, shade(wood, row * 8));
 
-    const std::vector<Texture2D>& pictures = audience.textures();
+    const std::vector<Texture2D>& pictures = audience.people();
+    const std::vector<Texture2D>& guests = audience.guests();
     if (pictures.empty())
     {
         return;
@@ -185,6 +188,10 @@ void draw_row(SpriteSet& audience, const HallView& view, Range seen, int row)
             return nullptr;
         }
         const bool pair_here = seat % 2 == 0 && (hash / 7U) % 100U < pair_percent;
+        if (!pair_here && !guests.empty() && (hash / 13U) % 1000U < guest_permille)
+        {
+            return &guests[(hash / 13000U) % guests.size()];
+        }
         const std::size_t first_pick = (hash / 100U) % pictures.size();
         for (std::size_t k = 0; k < pictures.size(); ++k)
         {
@@ -248,7 +255,37 @@ void draw_front(const HallView& view, Range seen, float total_from, float total_
 
 } // namespace
 
-void draw_circus_hall(SpriteSet& audience, const HallView& view)
+Audience::Audience(const std::filesystem::path& assets,
+                   const std::vector<core::Character>& guests)
+    : people_(assets / "sprites" / "audience")
+{
+    for (const core::Character& guest : guests)
+    {
+        guest_sets_.push_back(
+            std::make_unique<SpriteSet>(assets / "sprites" / guest.pictures, guest.seat));
+    }
+}
+
+const std::vector<Texture2D>& Audience::people()
+{
+    return people_.textures();
+}
+
+const std::vector<Texture2D>& Audience::guests()
+{
+    if (!guests_loaded_)
+    {
+        guests_loaded_ = true;
+        for (const std::unique_ptr<SpriteSet>& set : guest_sets_)
+        {
+            const std::vector<Texture2D>& pictures = set->textures();
+            guests_.insert(guests_.end(), pictures.begin(), pictures.end());
+        }
+    }
+    return guests_;
+}
+
+void draw_circus_hall(Audience& audience, const HallView& view)
 {
     const float s = view.scale;
     const float total_from = view.from_x - margin * s;

@@ -1,0 +1,32 @@
+# Everybody of Elephantus (CEL-00109): Polina's characters. A hero of one mini-game sits now
+# and then among the spectators of the others - once its own mini-game is open.
+#
+#   id       - the name the code and the other files use
+#   pictures - the folder assets/sprites/<pictures>/
+#   home     - the mini-game where it is the hero; none - not yet
+#   seat     - the picture (without .png) it sits in the hall with; none - it does not sit
+#
+# A new character = a new block here and its pictures (art/README.md).
+
+[character]
+id = elephant
+pictures = elephant
+home = circus
+seat = 02
+
+[character]
+id = parrot
+pictures = parrot
+home = snake
+seat = 02
+
+[character]
+id = snake
+pictures = snake
+home = snake
+seat = 04
+
+# The magic feather (CEL-00110): a thing on the stage in both mini-games.
+[character]
+id = feather
+pictures = feather

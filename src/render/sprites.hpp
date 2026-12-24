@@ -3,6 +3,7 @@
 #include <raylib.h>
 
 #include <filesystem>
+#include <string>
 #include <vector>
 
 namespace ce::render
@@ -11,11 +12,12 @@ namespace ce::render
 // The pictures of one folder, assets/sprites/<set>/*.png, in name order (CEL-00113). They are
 // cut out of the AI pictures by `make art-cut`; a new picture = a new file, no code. Loaded on
 // the first call (a script starts the game before the window opens); no folder - empty, and
-// the scene draws without them. Destroy before the window closes.
+// the scene draws without them. `only` (a file name without .png) takes just that picture.
+// Destroy before the window closes.
 class SpriteSet
 {
 public:
-    explicit SpriteSet(std::filesystem::path dir);
+    explicit SpriteSet(std::filesystem::path dir, std::string only = "");
     SpriteSet(const SpriteSet&) = delete;
     SpriteSet& operator=(const SpriteSet&) = delete;
     ~SpriteSet();
@@ -24,6 +26,7 @@ public:
 
 private:
     std::filesystem::path dir_;
+    std::string only_;
     std::vector<Texture2D> textures_;
     bool loaded_ = false;
 };

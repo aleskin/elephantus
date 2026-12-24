@@ -1,11 +1,13 @@
 #pragma once
 
 #include "core/input/input_frame.hpp"
+#include "core/party/cast.hpp"
 #include "core/text/kv_file.hpp"
 
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace ce::core
 {
@@ -30,6 +32,8 @@ struct MinigameSetup
     std::string record_holder{};
     // The level to begin with, 0 is the first (--level, the dev build).
     int start_level = 0;
+    // Heroes of the other mini-games who sit now and then among the spectators (CEL-00109).
+    std::vector<Character> guests{};
 };
 
 // Turns: exactly one player. Together: from two to max_players.

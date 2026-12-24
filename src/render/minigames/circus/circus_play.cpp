@@ -76,7 +76,7 @@ public:
         : game_(core::circus::load_campaign(core::circus::campaign_path(assets)),
                 load_drawable_level, config, setup)
         , models_(assets / "models")
-        , props_(assets)
+        , props_(assets, setup.guests)
         , record_(setup.record)
         , record_holder_(setup.record_holder)
     {

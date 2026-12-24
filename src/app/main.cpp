@@ -7,6 +7,7 @@
 #include "core/input/controls_menu.hpp"
 #include "core/input/gamepad_watch.hpp"
 #include "core/input/input_frame.hpp"
+#include "core/party/cast.hpp"
 #include "core/party/flow.hpp"
 #include "core/party/name_entry.hpp"
 #include "core/party/progress.hpp"
@@ -432,6 +433,31 @@ void keep_points(ce::core::Progress& progress, const ce::core::Minigame& game)
     save_progress(progress);
 }
 
+// Everybody of the game (CEL-00109); a broken file is told and the hall has no guests.
+ce::core::Cast load_game_cast(const fs::path& assets)
+{
+    try
+    {
+        return ce::core::load_cast(assets / "cast.txt");
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "circus_elephant: cast: " << error.what() << "\n";
+        return {};
+    }
+}
+
+// Every mini-game open: for the scripts and the shots.
+ce::core::Progress all_open()
+{
+    ce::core::Progress progress;
+    for (const ce::core::MinigameInfo& info : ce::app::minigame_infos())
+    {
+        progress.unlock(info.id);
+    }
+    return progress;
+}
+
 // The run's points that wait for the player's name before they go into the records table.
 struct PendingRecord
 {
@@ -589,6 +615,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
     ce::core::Records records = load_saved_records();
     std::string progress_note;
     ce::core::Progress progress = load_saved_progress(progress_note);
+    const ce::core::Cast cast = load_game_cast(assets);
     double progress_note_time = progress_note.empty() ? 0.0 : progress_note_seconds;
     // TODO(CEL-00086): the story opens the mini-games; until then every one is open.
     for (const ce::core::MinigameInfo& info : ce::app::minigame_infos())
@@ -655,6 +682,7 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
                     setup.record_holder = top->name;
                 }
                 setup.start_level = start_level;
+                setup.guests = ce::core::hall_guests(cast, module->info->id, progress);
                 running = module->start(assets, config.config().document, setup);
                 clock = ce::core::FixedStep{};
                 tracker = ce::core::InputTracker{};
@@ -866,6 +894,8 @@ int main(int argc, char** argv)
             // A record to beat in the shots, so the top line shows whose it is.
             setup.record = 100;
             setup.record_holder = "ПОЛИНА";
+            setup.guests =
+                ce::core::hall_guests(load_game_cast(assets), module->info->id, all_open());
             minigame = module->start(assets, ce::core::KvDocument{}, setup);
         }
         else if (!options.screens)

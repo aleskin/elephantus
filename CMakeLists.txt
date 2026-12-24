@@ -52,6 +52,7 @@ add_library(elephant_core STATIC
     src/core/input/controls.cpp
     src/core/input/controls_menu.cpp
     src/core/input/gamepad_watch.cpp
+    src/core/party/cast.cpp
     src/core/party/minigame.cpp
     src/core/party/flow.cpp
     src/core/party/progress.cpp
@@ -166,6 +167,7 @@ if(CE_BUILD_TESTS)
         tests/core/test_controls.cpp
         tests/core/test_controls_menu.cpp
         tests/core/test_gamepad_watch.cpp
+        tests/core/test_cast.cpp
         tests/core/test_minigame.cpp
         tests/core/test_flow.cpp
         tests/core/test_progress.cpp

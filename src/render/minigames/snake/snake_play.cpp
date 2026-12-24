@@ -49,7 +49,7 @@ public:
               core::MinigameSetup setup)
         : game_(core::snake::load_campaign(core::snake::campaign_path(assets)),
                 core::snake::load_level, config, setup)
-        , props_(assets)
+        , props_(assets, setup.guests)
         , record_(setup.record)
         , record_holder_(setup.record_holder)
     {

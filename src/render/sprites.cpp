@@ -11,8 +11,9 @@ namespace ce::render
 
 namespace fs = std::filesystem;
 
-SpriteSet::SpriteSet(fs::path dir)
+SpriteSet::SpriteSet(fs::path dir, std::string only)
     : dir_(std::move(dir))
+    , only_(std::move(only))
 {
 }
 
@@ -38,7 +39,8 @@ const std::vector<Texture2D>& SpriteSet::textures()
     std::vector<fs::path> files;
     for (const fs::directory_entry& entry : fs::directory_iterator(dir_))
     {
-        if (entry.is_regular_file() && entry.path().extension() == ".png")
+        const bool wanted = only_.empty() || entry.path().stem() == only_;
+        if (entry.is_regular_file() && entry.path().extension() == ".png" && wanted)
         {
             files.push_back(entry.path());
         }

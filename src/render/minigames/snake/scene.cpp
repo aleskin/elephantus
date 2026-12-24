@@ -57,7 +57,7 @@ void posts(float x, float top)
     }
 }
 
-void draw_hall(const core::snake::LevelData& level, SpriteSet& audience, float focus_x,
+void draw_hall(const core::snake::LevelData& level, Audience& audience, float focus_x,
                double time)
 {
     const float length = static_cast<float>(level.length);

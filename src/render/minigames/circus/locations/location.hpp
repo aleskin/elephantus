@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/minigames/circus/level/level.hpp"
+#include "render/minigames/common/circus_hall.hpp"
 #include "render/minigames/common/stage.hpp"
 #include "render/sprites.hpp"
 
@@ -13,7 +14,7 @@ namespace ce::render::circus
 // where the elephant's line is.
 struct PlaceContext
 {
-    SpriteSet& audience;
+    Audience& audience;
     float focus_x;
     double time;
     StageLine stage;

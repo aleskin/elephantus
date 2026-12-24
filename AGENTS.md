@@ -328,7 +328,9 @@ assets/models/<имя>.glb         готовая 3D-модель, если бу
   нарисовано, роль: hero / audience / object / style) и `style.md`; непонятно, кто это и где в
   игре, — спросить. Чужой персонаж или чужая картинка на рисунке — в `private/`.
 - **Персонажи Полины переходят между мини-играми** (SPEC «Мир и графика»): любой её герой может
-  быть зрителем, предметом уровня или героем новой мини-игры.
+  быть зрителем, предметом уровня или героем новой мини-игры. Общий список — `assets/cast.txt`
+  (CEL-00109): папка картинок, своя мини-игра (`home`), картинка для зала (`seat`). Новый
+  персонаж = новый блок там; зал сам сажает его к чужим мини-играм.
 - **Сменность.** Игра ищет `assets/models/<имя>.glb` (или `.gltf`, `.obj`); нет файла или не
   грузится — рисует примитивы. Новая модель = новый файл, код не трогается (CEL-00067-02).
   Модель смотрит вдоль +x, ноги на y = 0; подгонка — `<имя>.txt` (`scale`, `turn`, `x`, `y`, `z`).
@@ -388,6 +390,7 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
                            records — 10 лучших результатов каждой мини-игры с именами (records.txt пользователя);
                            name_entry — имя рекордсмена 3–6 букв, как в аркадном автомате
                            progress — что игроки хранят между запусками: очки, открытые мини-игры, покупки (save.txt)
+                           cast — все персонажи игры из assets/cast.txt; hall_guests — кто из чужих героев сидит в зале
   script/                  сценарии нажатий и снимков для make shots (CEL-00023)
   minigames/circus/        мини-игра «Цирковой слоник», ce::core::circus
     circus                 CircusMinigame (Minigame поверх Game) и info: id "circus", по очереди
@@ -404,7 +407,7 @@ src/render/                raylib: рисование
   minigame_play            MinigamePlay — запущенная мини-игра: правила + как её рисовать
   screens/                 экраны вокруг мини-игр, один файл на экран: title, main_menu, minigame_list, controls, name_entry, high_scores
   minigames/common/        общее для мини-игр в цирке: stage (линия сцены), circus_hall (зал со
-                           зрителями), felt (барабан, пьедестал), hoop_parts (кольцо), feather, hud_parts
+                           зрителями, Audience — люди и герои других мини-игр), felt (барабан, пьедестал), hoop_parts (кольцо), feather, hud_parts
   minigames/circus/        ce::render::circus
     circus_play            start(): загрузка уровней, CircusMinigame, draw_scene
     scene                  кадр: место, предметы, слоник
@@ -419,7 +422,7 @@ src/sound/                 звуки, сделанные кодом при ст
 src/app/                   main, главный цикл, параметры запуска, сценарии и скриншоты (screen_shots — экраны меню)
   dev_tools                только в отладочной сборке: прыжок по уровням, полоска DEV
   minigames                реестр мини-игр: id → info + start
-assets/                    config.txt (конфиг игры), fonts/ (Nunito, OFL), models/ (.glb + .txt, когда появятся), позже textures/, sounds/
+assets/                    config.txt (конфиг игры), cast.txt (все персонажи, CEL-00109), fonts/ (Nunito, OFL), models/ (.glb + .txt, когда появятся), позже textures/, sounds/
 assets/minigames/circus/levels/  campaign.txt (порядок уровней), level_01.txt, …
 tests/core/                GoogleTest — только ядро; tests/core/minigames/<id>/ — тесты мини-игры
 tests/scripts/<id>/        сценарии нажатий мини-игры для make shots (CEL-00023)

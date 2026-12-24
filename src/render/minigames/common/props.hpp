@@ -1,8 +1,11 @@
 #pragma once
 
+#include "core/party/cast.hpp"
+#include "render/minigames/common/circus_hall.hpp"
 #include "render/sprites.hpp"
 
 #include <filesystem>
+#include <vector>
 
 namespace ce::render
 {
@@ -11,14 +14,14 @@ namespace ce::render
 // (CEL-00115). A missing folder leaves its set empty and the scene draws a stand-in.
 struct Props
 {
-    explicit Props(const std::filesystem::path& assets)
-        : audience(assets / "sprites" / "audience")
+    Props(const std::filesystem::path& assets, const std::vector<core::Character>& guests)
+        : audience(assets, guests)
         , feather(assets / "sprites" / "feather")
         , cup(assets / "sprites" / "podium")
     {
     }
 
-    SpriteSet audience;
+    Audience audience;
     SpriteSet feather;
     SpriteSet cup;
 };
