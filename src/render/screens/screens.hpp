@@ -12,6 +12,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 
 namespace ce::render
 {
@@ -41,6 +42,9 @@ struct ScreenArt
 void draw_title(ScreenArt& art, double time);
 // `points`: everything the players have earned (CEL-00042).
 void draw_main_menu(const core::PartyFlow& flow, int points);
+// The front views of the heroes of a mini-game, standing at the bottom right; `height_share` is
+// their height as a part of the screen height.
+void draw_minigame_heroes(std::string_view id, ScreenArt& art, float height_share = 0.36F);
 // The list with the heroes of the chosen mini-game beside it.
 void draw_minigame_list(const core::PartyFlow& flow, ScreenArt& art);
 // "Settings": the controls and the language, `language_name` is how the one in use calls itself.
@@ -55,6 +59,22 @@ void draw_name_entry(const core::NameEntry& entry, int points, std::size_t place
 // "Records": the table of flow.records_minigame(); the `fresh` place is highlighted.
 void draw_high_scores(const core::PartyFlow& flow, std::span<const core::RecordEntry> table,
                       std::optional<std::size_t> fresh);
+// The run is over (CEL-00037).
+struct RunResult
+{
+    std::string minigame;
+    bool won = false;
+    int points = 0;
+    // Everything the players have earned, this run counted in.
+    int total = 0;
+    // The best in the records table.
+    bool new_record = false;
+    // The points got into the records table: A goes to the name.
+    bool write_name = false;
+};
+// Made it or not, the points of the run and of all runs, the heroes; `time` is seconds since
+// the screen appeared.
+void draw_result(const RunResult& result, ScreenArt& art, double time);
 // A note about a gamepad that came or went, over any screen; nothing for "".
 void draw_gamepad_note(const std::string& note);
 // "Credits": who made the game, rolling up; `time` is seconds since the screen appeared.

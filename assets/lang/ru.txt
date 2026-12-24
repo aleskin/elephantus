@@ -54,6 +54,15 @@ ok = ОК
 hint_letters = Вверх / вниз — буква     A или вправо — дальше     B или влево — стереть
 hint_keyboard = Или напечатай на клавиатуре, Enter — готово
 
+[result]
+won = Браво!
+lost = Ой! Ещё разок?
+points = Очки за забег: {n}
+total = Всего очков: {n}
+new_record = Новый рекорд!
+hint = A — ещё раз     B — к списку
+hint_record = A — записать имя
+
 [controls]
 title = Управление
 keyboard = Клавиатура

@@ -216,6 +216,50 @@ TEST(PartyFlow, NewRecordAsksForTheNameShowsTheRecordsThenGoesToTheList)
     EXPECT_EQ(flow.screen(), Screen::MinigameList);
 }
 
+TEST(PartyFlow, ResultScreenPlaysAgainOrGoesToTheList)
+{
+    PartyFlow flow{two_games()};
+    flow.input(confirm());
+    flow.input(confirm());
+    flow.input(down());
+    flow.input(confirm());
+    flow.minigame_finished();
+    EXPECT_EQ(flow.screen(), Screen::Result);
+    flow.input(up());
+    EXPECT_EQ(flow.screen(), Screen::Result);
+    flow.input(confirm());
+    EXPECT_EQ(flow.screen(), Screen::Minigame);
+    EXPECT_EQ(flow.chosen().id, "other");
+    flow.minigame_finished();
+    flow.input(back());
+    EXPECT_EQ(flow.screen(), Screen::MinigameList);
+    EXPECT_EQ(flow.cursor(), 1U);
+}
+
+TEST(PartyFlow, ResultScreenWithANewRecordAsksForTheName)
+{
+    for (const MenuInput& input : {confirm(), back()})
+    {
+        PartyFlow flow{two_games()};
+        flow.input(confirm());
+        flow.input(confirm());
+        flow.input(confirm());
+        flow.minigame_finished(true);
+        EXPECT_EQ(flow.screen(), Screen::Result);
+        flow.input(input);
+        EXPECT_EQ(flow.screen(), Screen::NameEntry);
+        flow.name_entered();
+        EXPECT_EQ(flow.screen(), Screen::HighScores);
+    }
+}
+
+TEST(PartyFlow, MinigameFinishedOutsideAMinigameChangesNothing)
+{
+    PartyFlow flow{two_games()};
+    flow.minigame_finished(true);
+    EXPECT_EQ(flow.screen(), Screen::Title);
+}
+
 TEST(PartyFlow, RecordsFromMainMenuAndBack)
 {
     PartyFlow flow{two_games()};

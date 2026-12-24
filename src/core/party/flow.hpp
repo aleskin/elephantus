@@ -57,6 +57,8 @@ enum class Screen
     // "Settings" -> "Controls": which keys and gamepad buttons the game buttons are
     // (ControlsMenu).
     Controls,
+    // The run is over (CEL-00037): made it or not, the points; again, the list or the name.
+    Result,
     // A new record: the player writes a name (NameEntry).
     NameEntry,
     // "Records": the best results of a mini-game with their names.
@@ -109,9 +111,12 @@ public:
     const MinigameInfo& records_minigame() const;
 
     void input(const MenuInput& input);
-    // The mini-game is over, or the player left it: back to the list, or first to the name
-    // when the points got into the records table.
+    // The player left the mini-game: back to the list, or first to the name when the points
+    // got into the records table.
     void minigame_over(bool new_record = false);
+    // The mini-game is played to the end: the result screen. There A plays it again, B goes to
+    // the list; after a new record both go to the name first.
+    void minigame_finished(bool new_record = false);
     // The name of the new record is written: its records, then back to the list.
     void name_entered();
     // How many languages to step on the settings screen since the last call: +1 for A or right
@@ -128,6 +133,7 @@ private:
     std::size_t settings_cursor_ = 0;
     int language_step_ = 0;
     std::size_t records_cursor_ = 0;
+    bool result_new_record_ = false;
     // Where the records screen goes back to: the main menu or, after a new record, the list.
     Screen records_back_ = Screen::MainMenu;
 };

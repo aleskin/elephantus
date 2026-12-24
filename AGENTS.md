@@ -386,7 +386,7 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
                            controls_menu — таблица «Настройки» → «Управление»: выбор клетки, ждёт клавишу, обмен, сброс
   time/                    фиксированный шаг логики (FixedStep), время кадров (FrameStats, FrameMeter)
   party/                   общее для всех мини-игр: Minigame, MinigameInfo, игроки (до 4), PlayStyle;
-                           flow — ход по экранам (заставка, меню, список, мини-игра, настройки, имя, рекорды), кнопки меню;
+                           flow — ход по экранам (заставка, меню, список, мини-игра, итог, настройки, имя, рекорды), кнопки меню;
                            records — 10 лучших результатов каждой мини-игры с именами (records.txt пользователя);
                            name_entry — имя рекордсмена 3–6 букв, как в аркадном автомате
                            progress — что игроки хранят между запусками: очки, открытые мини-игры, покупки (save.txt)
@@ -405,7 +405,7 @@ src/render/                raylib: рисование
   text                     шрифт игры с кириллицей (GameFont), draw_text / measure_text — все надписи через них
   models                   модели из assets/models/ по имени (Models::find), нет файла — nullptr; draw_model
   minigame_play            MinigamePlay — запущенная мини-игра: правила + как её рисовать
-  screens/                 экраны вокруг мини-игр, один файл на экран: title, main_menu, minigame_list, controls, name_entry, high_scores
+  screens/                 экраны вокруг мини-игр, один файл на экран: title, main_menu, minigame_list, controls, result, name_entry, high_scores
   minigames/common/        общее для мини-игр в цирке: stage (линия сцены), circus_hall (зал со
                            зрителями, Audience — люди и герои других мини-игр), felt (барабан, пьедестал), hoop_parts (кольцо), feather, hud_parts
   minigames/circus/        ce::render::circus

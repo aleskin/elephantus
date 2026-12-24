@@ -50,6 +50,8 @@ constexpr int window_width = 1280;
 constexpr int window_height = 720;
 // How long the note about a broken save file stays on the screen.
 constexpr double progress_note_seconds = 8.0;
+// The button that ended the run may still be pressed: the result screen does not listen at first.
+constexpr double result_deaf_time = 0.6;
 
 // circus_elephant [--assets DIR] [--lang CODE] [--level N]
 //                 [--minigame ID --script FILE [--shots DIR]]
@@ -602,6 +604,8 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
     double title_time = 0.0;
     ce::render::ScreenArt screen_art{assets};
     double credits_time = 0.0;
+    ce::render::RunResult result;
+    double result_time = 0.0;
     double since_reload = reloaded_note_time;
     ce::core::GamepadWatch gamepads;
     bool gamepads_logged = false;
@@ -717,11 +721,18 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
                 }
                 if (running->game().outcome() != ce::core::MinigameOutcome::Playing)
                 {
-                    // TODO(CEL-00037): the result screen comes in between.
                     pending_record = record_to_write(records, running->game());
                     keep_points(progress, running->game());
+                    result.minigame = std::string{flow.chosen().id};
+                    result.won =
+                        running->game().outcome() == ce::core::MinigameOutcome::Won;
+                    result.points = running->game().points(0);
+                    result.total = progress.points;
+                    result.write_name = pending_record.has_value();
+                    result.new_record = pending_record && pending_record->place == 0;
                     running.reset();
-                    flow.minigame_over(pending_record.has_value());
+                    result_time = 0.0;
+                    flow.minigame_finished(pending_record.has_value());
                 }
             }
         }
@@ -773,6 +784,10 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
                 save_controls(*saved_controls);
             }
         }
+        else if (flow.screen() == Screen::Result && result_time < result_deaf_time)
+        {
+            result_time += frame;
+        }
         else
         {
             const Screen before = flow.screen();
@@ -795,6 +810,10 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             credits_time = flow.screen() == Screen::Credits && before == Screen::Credits
                                ? credits_time + frame
                                : 0.0;
+            if (flow.screen() == Screen::Result)
+            {
+                result_time += frame;
+            }
         }
 
         if (flow.screen() == Screen::Controls && !controls_menu)
@@ -849,6 +868,9 @@ void play(const fs::path& assets, ce::core::ConfigWatcher& config, int start_lev
             break;
         case Screen::Credits:
             ce::render::draw_credits(credits_time);
+            break;
+        case Screen::Result:
+            ce::render::draw_result(result, screen_art, result_time);
             break;
         case Screen::Quit:
             ClearBackground(BLACK);

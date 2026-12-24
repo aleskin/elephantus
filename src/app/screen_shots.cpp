@@ -185,6 +185,23 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
                 render::draw_credits(8.0);
             },
             dir / "credits.png");
+
+        render::RunResult won{"circus", true, 120, 540, true, true};
+        save(
+            target,
+            [&]
+            {
+                render::draw_result(won, art, 0.2);
+            },
+            dir / "result_won.png");
+        render::RunResult lost{"snake", false, 30, 570, false, false};
+        save(
+            target,
+            [&]
+            {
+                render::draw_result(lost, art, 0.2);
+            },
+            dir / "result_lost.png");
     }
     catch (...)
     {

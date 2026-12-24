@@ -5,6 +5,10 @@
 
 #include <raylib.h>
 
+#include <cstddef>
+#include <string_view>
+#include <vector>
+
 namespace ce::render
 {
 
@@ -20,7 +24,55 @@ constexpr Color chosen_box{250, 204, 80, 255};
 constexpr Color hint_colour{150, 150, 170, 255};
 constexpr Color note_box{40, 46, 80, 235};
 
+struct Hero
+{
+    SpriteSet* pictures;
+    std::size_t view;
+};
+
+// The front views of the heroes of a mini-game; nobody for a game without pictures yet.
+std::vector<Hero> heroes_of(std::string_view id, ScreenArt& art)
+{
+    if (id == "circus")
+    {
+        return {{&art.elephant, 1}};
+    }
+    if (id == "snake")
+    {
+        return {{&art.snake, 3}, {&art.parrot, 2}};
+    }
+    return {};
+}
+
+void draw_heroes(const std::vector<Hero>& heroes, float height_share)
+{
+    const float size = static_cast<float>(GetScreenHeight()) * height_share;
+    const float floor = static_cast<float>(GetScreenHeight()) - 110.0F;
+    float x = static_cast<float>(GetScreenWidth()) - 40.0F;
+    for (auto hero = heroes.rbegin(); hero != heroes.rend(); ++hero)
+    {
+        const std::vector<Texture2D>& views = hero->pictures->textures();
+        if (views.size() <= hero->view)
+        {
+            continue;
+        }
+        const Texture2D& picture = views[hero->view];
+        const float w = static_cast<float>(picture.width);
+        const float h = static_cast<float>(picture.height);
+        const float width = size * w / h;
+        DrawTexturePro(picture, Rectangle{0.0F, 0.0F, w, h},
+                       Rectangle{x - width, floor - size, width, size}, {0.0F, 0.0F}, 0.0F,
+                       WHITE);
+        x -= width + 10.0F;
+    }
+}
+
 } // namespace
+
+void draw_minigame_heroes(std::string_view id, ScreenArt& art, float height_share)
+{
+    draw_heroes(heroes_of(id, art), height_share);
+}
 
 void draw_gamepad_note(const std::string& note)
 {

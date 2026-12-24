@@ -54,6 +54,15 @@ ok = OK
 hint_letters = Up / down — letter     A or right — next     B or left — erase
 hint_keyboard = Or type it on the keyboard, Enter — done
 
+[result]
+won = Bravo!
+lost = Oh no! Try again
+points = Points this run: {n}
+total = Points altogether: {n}
+new_record = New record!
+hint = A — once more     B — to the list
+hint_record = A — write your name
+
 [controls]
 title = Controls
 keyboard = Keyboard
