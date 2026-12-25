@@ -6,8 +6,10 @@
 #include <fstream>
 #include <string>
 #include <variant>
+#include <vector>
 
 using ce::core::KvError;
+using ce::core::circus::Clown;
 using ce::core::parse_kv;
 using ce::core::circus::Hoop;
 using ce::core::circus::LevelData;
@@ -132,6 +134,38 @@ TEST(Level, MiceErrorsPointAtTheRightLine)
     EXPECT_EQ(error_line(head + "[mice]\nx = 10\ngain = -1\n"), 6);
 }
 
+TEST(Level, ParsesTheClownAndHisStages)
+{
+    const LevelData level = level_from("[level]\nlocation = arena\nlength = 400\n"
+                                       "[clown]\nhearts = 2\nreach = 9\n"
+                                       "[stage]\nthrows = 8 14,5\nmice = 21\n"
+                                       "[stage]\nthrows = 6\nmice = 9\nbehind = 14\n");
+    ASSERT_TRUE(level.clown);
+    const Clown& clown = *level.clown;
+    EXPECT_EQ(clown.hearts, 2);
+    EXPECT_DOUBLE_EQ(clown.reach, 9.0);
+    EXPECT_DOUBLE_EQ(clown.ahead, Clown::default_ahead);
+    ASSERT_EQ(clown.stages.size(), 2u);
+    EXPECT_EQ(clown.stages[0].throws, (std::vector<double>{8.0, 14.5}));
+    EXPECT_DOUBLE_EQ(clown.stages[0].mice.x, 21.0);
+    EXPECT_DOUBLE_EQ(clown.stages[0].mice.behind, Mice::default_behind);
+    EXPECT_DOUBLE_EQ(clown.stages[1].mice.behind, 14.0);
+    EXPECT_TRUE(level.objects.empty());
+}
+
+TEST(Level, ClownErrorsPointAtTheRightLine)
+{
+    const std::string head = "[level]\nlocation = arena\nlength = 400\n";
+    const std::string stage = "[stage]\nthrows = 8\nmice = 9\n";
+    EXPECT_EQ(error_line(head + "[clown]\n"), 4);
+    EXPECT_EQ(error_line(head + stage), 4);
+    EXPECT_EQ(error_line(head + "[clown]\nhearts = 0\n" + stage), 5);
+    EXPECT_EQ(error_line(head + "[clown]\n" + stage + "[clown]\n"), 8);
+    EXPECT_EQ(error_line(head + "[clown]\n" + stage + "[hoop]\nx = 10\n"), 4);
+    EXPECT_EQ(error_line(head + "[clown]\n[stage]\nthrows = 8 8\nmice = 9\n"), 6);
+    EXPECT_EQ(error_line(head + "[clown]\n[stage]\nthrows = 8\n"), 5);
+}
+
 TEST(Level, PodiumErrorsPointAtTheRightLine)
 {
     const std::string head = "[level]\nlocation = arena\nlength = 20\n";
@@ -217,6 +251,10 @@ TEST(Assets, EveryLevelHasOneFeather)
     {
         SCOPED_TRACE(path.string());
         const LevelData level = ce::core::circus::load_level(path);
+        if (level.clown)
+        {
+            continue; // the clown throws whatever he has
+        }
         int feathers = 0;
         for (const auto& object : level.objects)
         {

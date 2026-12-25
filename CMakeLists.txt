@@ -71,6 +71,7 @@ add_library(elephant_core STATIC
     src/core/minigames/circus/objects/hoop.cpp
     src/core/minigames/circus/objects/podium.cpp
     src/core/minigames/circus/objects/mice.cpp
+    src/core/minigames/circus/objects/clown.cpp
     src/core/minigames/circus/objects/level_object.cpp
     src/core/minigames/circus/level/level.cpp
     src/core/minigames/circus/settings/tunables.cpp

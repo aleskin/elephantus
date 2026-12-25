@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <utility>
 #include <variant>
 
 namespace ce::core::circus
@@ -66,10 +67,27 @@ LevelData parse_level(const KvDocument& document)
 
     bool has_podium = false;
     bool has_feather = false;
+    std::vector<ClownStage> stages;
+    std::vector<int> stage_lines;
     for (const KvSection& section : document.sections)
     {
         if (section.name().empty() || &section == &header)
         {
+            continue;
+        }
+        if (section.name() == "clown")
+        {
+            if (level.clown)
+            {
+                throw KvError(section.line(), "only one [clown] per level");
+            }
+            level.clown = parse_clown(section);
+            continue;
+        }
+        if (section.name() == "stage")
+        {
+            stages.push_back(parse_clown_stage(section));
+            stage_lines.push_back(section.line());
             continue;
         }
         std::optional<LevelObject> object = parse_object(section);
@@ -104,6 +122,23 @@ LevelData parse_level(const KvDocument& document)
             has_feather = true;
         }
         level.objects.push_back(std::move(*object));
+    }
+    if (!stages.empty() && !level.clown)
+    {
+        throw KvError(stage_lines.front(), "[stage] without [clown]");
+    }
+    if (level.clown)
+    {
+        if (stages.empty())
+        {
+            throw KvError(document.first("clown")->line(), "[clown] needs at least one [stage]");
+        }
+        if (!level.objects.empty())
+        {
+            throw KvError(document.first("clown")->line(),
+                          "a level with [clown] gets its objects from the stages");
+        }
+        level.clown->stages = std::move(stages);
     }
     std::stable_sort(level.objects.begin(), level.objects.end(),
                      [](const LevelObject& a, const LevelObject& b)

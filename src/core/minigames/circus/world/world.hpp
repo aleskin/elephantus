@@ -35,6 +35,11 @@ enum class EventKind
     MiceRun,     // a pack of mice sets off after the elephant: "pee-pee-pee" (CEL-00057)
     MicePassed,  // the pack ran under the salto backward
     MiceHit,     // the mice hit the legs: the level starts over
+    // The fight with the clown (CEL-00138):
+    ClownThrow, // he throws the next thing to jump over
+    ClownHit,   // the mice ran into his leg: the next stage
+    ClownFell,  // the last leg: he lies down, the podium to land on
+    HeartLost,  // a mistake in the fight: minus a heart, the stage starts over
     LevelFinished,
 };
 
@@ -51,6 +56,20 @@ struct Event
 // TODO(CEL-00030): through the ring for now; over it, if Polina says so.
 bool touches_hoop(const Hoop& hoop, double x, double centre_y, double radius);
 
+// The fight with the clown going on (CEL-00138).
+struct ClownFight
+{
+    std::size_t stage = 0;
+    int hearts = 0;
+    int legs = 0;            // legs hit by the mice
+    double x = 0.0;          // where the clown is
+    bool down = false;       // fallen after the last leg: the podium
+    double stage_start = 0.0;
+    int stage_speed_ups = 0; // the speed the stage starts with, again after a lost heart
+    std::size_t thrown = 0;  // throws of the stage made so far
+    double down_for = 0.0;   // how long the elephant has been down after a lost heart
+};
+
 // One level being played: the elephant, the objects and the rules from SPEC.md.
 class World
 {
@@ -65,12 +84,20 @@ public:
     double time() const;
     // The packs of mice of the level, in the order of their x (CEL-00057).
     const std::vector<MicePack>& mice() const;
+    // Hoops on the path now: the level's, or the ones the clown threw, sorted by x.
+    const std::vector<Hoop>& hoops() const;
+    // The podium now: the level's, or the clown lying on the floor.
+    const std::optional<Podium>& podium() const;
+    // The fight, on a level with [clown].
+    const std::optional<ClownFight>& fight() const;
     // Walking speed now: the walk speed plus the level's speed_up for every speed-up.
     double speed() const;
     // How many times the level has sped up so far (CEL-00072): one for every hoop passed,
     // minus the slowdowns of the saltos backward (CEL-00082).
     int speed_ups() const;
     bool finished() const;
+    // The elephant is down and the level starts over. In the fight only once the hearts are
+    // out: before that it gets up and the stage starts over.
     bool failed() const;
 
     std::vector<Event> step(const InputFrame& input, double dt);
@@ -88,6 +115,11 @@ private:
     void check_podium(std::vector<Event>& events);
     void run_mice(double dt, std::vector<Event>& events);
     void run_away(double dt);
+    void run_clown(std::vector<Event>& events);
+    // Lays out the throws and the mice of the stage from where the elephant is.
+    void start_stage(bool again);
+    void get_up();
+    bool fallen() const;
     void finish(std::vector<Event>& events);
     void fall(EventKind why, std::vector<Event>& events);
     void call_tricks(std::vector<Event>& events);
@@ -104,6 +136,8 @@ private:
     int speed_ups_ = 0;
     std::optional<Podium> podium_;
     std::vector<MicePack> mice_;
+    std::optional<ClownFight> fight_;
+    std::size_t stage_first_ = 0; // the first hoop of the stage going on
     Combo salto_;          // X then B: the salto forward
     Combo backward_salto_; // B then X: the salto backward
     Elephant elephant_;

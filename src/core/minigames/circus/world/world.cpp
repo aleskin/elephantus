@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 #include <utility>
 #include <variant>
 
@@ -83,6 +84,13 @@ World::World(LevelData level, Tunables tunables)
 {
     elephant_.x = level_.start_x;
     previous_elephant_ = elephant_;
+    if (level_.clown)
+    {
+        fight_ = ClownFight{};
+        fight_->hearts = level_.clown->hearts;
+        fight_->x = elephant_.x + level_.clown->ahead;
+        start_stage(false);
+    }
 }
 
 const LevelData& World::level() const
@@ -132,7 +140,27 @@ bool World::finished() const
 
 bool World::failed() const
 {
+    return fallen() && (!fight_ || fight_->hearts == 0);
+}
+
+bool World::fallen() const
+{
     return elephant_.state == ElephantState::Fallen;
+}
+
+const std::vector<Hoop>& World::hoops() const
+{
+    return hoops_;
+}
+
+const std::optional<Podium>& World::podium() const
+{
+    return podium_;
+}
+
+const std::optional<ClownFight>& World::fight() const
+{
+    return fight_;
 }
 
 void World::hold()
@@ -150,8 +178,16 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         run_away(dt);
         return events;
     }
-    if (failed())
+    if (fallen())
     {
+        if (fight_ && fight_->hearts > 0)
+        {
+            fight_->down_for += dt;
+            if (fight_->down_for >= tunables_.restart_delay)
+            {
+                get_up();
+            }
+        }
         return events;
     }
     time_ += dt;
@@ -201,17 +237,21 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     case ElephantState::Greeting:
         break;
     }
-    if (failed())
+    if (fallen())
     {
         return events;
     }
 
     check_hoops(events);
-    if (!failed())
+    if (!fallen())
     {
         run_mice(dt, events);
     }
-    if (landed_ && !failed())
+    if (fight_ && !fallen())
+    {
+        run_clown(events);
+    }
+    if (landed_ && !fallen())
     {
         if (elephant_.backward)
         {
@@ -223,7 +263,7 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
             events.push_back(Event{EventKind::FreeTrick});
         }
     }
-    if (on_podium_ && !failed())
+    if (on_podium_ && !fallen())
     {
         finish(events);
     }
@@ -231,11 +271,11 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     {
         check_podium(events);
     }
-    else if (!failed() && elephant_.x >= level_.length)
+    else if (!fight_ && !fallen() && elephant_.x >= level_.length)
     {
         finish(events);
     }
-    if (!finished_ && !failed())
+    if (!finished_ && !fallen())
     {
         call_tricks(events);
     }
@@ -374,7 +414,7 @@ void World::check_hoops(std::vector<Event>& events)
 
 void World::check_podium(std::vector<Event>& events)
 {
-    if (finished_ || failed())
+    if (finished_ || fallen())
     {
         return;
     }
@@ -436,6 +476,103 @@ void World::run_away(double dt)
     }
 }
 
+void World::run_clown(std::vector<Event>& events)
+{
+    const Clown& clown = *level_.clown;
+    ClownFight& fight = *fight_;
+    if (fight.down)
+    {
+        return;
+    }
+    fight.x = elephant_.x + clown.ahead;
+    while (stage_first_ + fight.thrown < hoops_.size() &&
+           elephant_.x >= hoops_[stage_first_ + fight.thrown].x - clown.reach)
+    {
+        ++fight.thrown;
+        events.push_back(Event{EventKind::ClownThrow});
+    }
+    const bool hit = std::any_of(mice_.begin(), mice_.end(),
+                                 [&fight](const MicePack& pack)
+                                 {
+                                     return pack.state == PackState::Gone && pack.front >= fight.x;
+                                 });
+    if (!hit)
+    {
+        return;
+    }
+    ++fight.legs;
+    events.push_back(Event{EventKind::ClownHit});
+    if (fight.stage + 1 < clown.stages.size())
+    {
+        ++fight.stage;
+        start_stage(false);
+        return;
+    }
+    fight.down = true;
+    mice_.clear();
+    const double after_hoops = hoops_.empty() ? fight.x : hoops_.back().x + clown.lying_width;
+    podium_ = clown.lying_at(std::max(fight.x, after_hoops));
+    events.push_back(Event{EventKind::ClownFell});
+}
+
+void World::start_stage(bool again)
+{
+    const Clown& clown = *level_.clown;
+    ClownFight& fight = *fight_;
+    if (again)
+    {
+        hoops_.resize(stage_first_);
+    }
+    // The hoops of the stages before stay where they were thrown, while they can be seen.
+    constexpr double kept_behind = 30.0;
+    const auto gone = std::find_if(hoops_.begin(), hoops_.end(),
+                                   [this](const Hoop& hoop)
+                                   {
+                                       return hoop.x >= elephant_.x - kept_behind;
+                                   });
+    hoops_.erase(hoops_.begin(), gone);
+    stage_first_ = hoops_.size();
+    next_hoop_ = stage_first_;
+    next_call_ = stage_first_;
+    fight.stage_start = elephant_.x;
+    fight.stage_speed_ups = speed_ups_;
+    fight.thrown = 0;
+    if (fight.down)
+    {
+        // Down already: only the jump onto him again, from a run-up.
+        hoops_.clear();
+        stage_first_ = next_hoop_ = next_call_ = 0;
+        podium_ = clown.lying_at(elephant_.x + clown.ahead);
+        return;
+    }
+    const ClownStage& stage = clown.stages[fight.stage];
+    for (std::size_t i = 0; i < stage.throws.size(); ++i)
+    {
+        Hoop hoop;
+        hoop.x = elephant_.x + stage.throws[i];
+        hoop.look = std::string{pick_hoop_look(level_.seed, fight.stage * 32 + i)};
+        hoops_.push_back(hoop);
+    }
+    Mice mice = stage.mice;
+    mice.x += elephant_.x;
+    mice_ = {MicePack{mice}};
+}
+
+void World::get_up()
+{
+    Elephant fresh;
+    fresh.x = elephant_.x;
+    elephant_ = fresh;
+    previous_elephant_ = elephant_;
+    salto_.reset();
+    backward_salto_.reset();
+    salto_hoops_ = 0;
+    speed_ups_ = fight_->stage_speed_ups;
+    fight_->down_for = 0.0;
+    fight_->x = elephant_.x + level_.clown->ahead;
+    start_stage(true);
+}
+
 void World::finish(std::vector<Event>& events)
 {
     finished_ = true;
@@ -491,6 +628,12 @@ void World::fall(EventKind why, std::vector<Event>& events)
     elephant_.vy = 0.0;
     elephant_.salto = 0.0;
     events.push_back(Event{why});
+    if (fight_)
+    {
+        --fight_->hearts;
+        fight_->down_for = 0.0;
+        events.push_back(Event{EventKind::HeartLost});
+    }
 }
 
 } // namespace ce::core::circus

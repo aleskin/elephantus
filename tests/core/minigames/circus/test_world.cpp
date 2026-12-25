@@ -1438,7 +1438,7 @@ TEST(Assets, JumpingOnTheAlleOpFinishesEveryLevel)
     {
         SCOPED_TRACE(path.string());
         const LevelData data = ce::core::circus::load_level(path);
-        if (has_mice(data))
+        if (has_mice(data) || data.clown)
         {
             continue;
         }
@@ -1502,6 +1502,14 @@ void follow_the_voice_and_the_squeak(Player& player, long empty_after = -1)
     bool empty_done = false;
     for (int i = 0; i < 40000 && !world.failed() && !world.finished(); ++i)
     {
+        if (world.elephant().state == ElephantState::Standing)
+        {
+            // Up again after a lost heart: a fresh press of A.
+            player.run(dt, "");
+            player.stand_up();
+            countdown = -1;
+            calls = count_of(player, EventKind::TrickCall);
+        }
         player.run(dt, "a");
         if (count_of(player, EventKind::TrickCall) > calls)
         {
@@ -1607,5 +1615,145 @@ TEST(Assets, LevelFourHidesATrickBeforeTheLastMice)
     follow_the_voice_and_the_squeak(tricky_player, 9);
     EXPECT_TRUE(tricky.finished());
     EXPECT_EQ(count_of(tricky_player, EventKind::MicePassed), 3);
+    EXPECT_FALSE(tricky_player.saw(EventKind::HoopTouched));
+}
+
+namespace
+{
+
+using ce::core::circus::Clown;
+using ce::core::circus::ClownStage;
+
+// The fight on a short floor: one throw 8 m ahead and the mice at 12 m, for every stage.
+LevelData level_with_clown(int stages)
+{
+    LevelData data = level(400.0, 2.0);
+    Clown clown;
+    for (int i = 0; i < stages; ++i)
+    {
+        ClownStage stage;
+        stage.throws = {8.0};
+        stage.mice = Mice{12.0};
+        clown.stages.push_back(stage);
+    }
+    data.clown = clown;
+    return data;
+}
+
+LevelData level_five()
+{
+    const auto dir = std::filesystem::path{CE_ASSETS_DIR} / "minigames" / "circus" / "levels";
+    return ce::core::circus::load_level(dir / "level_05.txt");
+}
+
+} // namespace
+
+TEST(World, TheClownThrowsWhenTheElephantIsInHisReach)
+{
+    World world{level_with_clown(1)};
+    ASSERT_TRUE(world.fight());
+    ASSERT_EQ(world.hoops().size(), 1u);
+    const double hoop = world.hoops().front().x;
+    const double reach = world.level().clown->reach;
+    Player player{world};
+    player.stand_up();
+    while (world.elephant().x < hoop - reach - 0.5)
+    {
+        player.run(dt, "a");
+    }
+    EXPECT_FALSE(player.saw(EventKind::ClownThrow));
+    player.run(0.5, "a");
+    EXPECT_EQ(count_of(player, EventKind::ClownThrow), 1);
+    EXPECT_EQ(world.fight()->thrown, 1u);
+    EXPECT_GT(world.fight()->x, world.elephant().x);
+}
+
+TEST(World, AMistakeInTheFightCostsAHeartAndTheStageStartsOver)
+{
+    World world{level_with_clown(2)};
+    Player player{world};
+    player.stand_up();
+    player.run(1.0, "a");
+    player.run(world.tunables().fall_grace + 2.0 * dt, ""); // let go of A: down
+    EXPECT_TRUE(player.saw(EventKind::HeartLost));
+    EXPECT_EQ(world.fight()->hearts, 2);
+    EXPECT_FALSE(world.failed());
+
+    player.run(world.tunables().restart_delay + dt, "");
+    EXPECT_EQ(world.elephant().state, ElephantState::Standing);
+    ASSERT_EQ(world.hoops().size(), 1u);
+    EXPECT_NEAR(world.hoops().front().x, world.elephant().x + 8.0, 1e-9);
+    ASSERT_EQ(world.mice().size(), 1u);
+    EXPECT_EQ(world.mice().front().state, PackState::Waiting);
+    EXPECT_EQ(world.fight()->thrown, 0u);
+
+    for (int heart = 0; heart < 2; ++heart)
+    {
+        player.stand_up();
+        player.run(0.5, "a");
+        player.run(world.tunables().fall_grace + 2.0 * dt, "");
+        player.run(world.tunables().restart_delay + dt, "");
+    }
+    EXPECT_EQ(world.fight()->hearts, 0);
+    EXPECT_TRUE(world.failed());
+}
+
+TEST(World, EveryPackOfMiceHitsALegAndTheLastOneFellsTheClown)
+{
+    World world{level_with_clown(2)};
+    Player player{world};
+    follow_the_voice_and_the_squeak(player);
+    EXPECT_EQ(count_of(player, EventKind::ClownHit), 2);
+    EXPECT_EQ(count_of(player, EventKind::ClownFell), 1);
+    EXPECT_EQ(world.fight()->legs, 2);
+    EXPECT_TRUE(world.fight()->down);
+    ASSERT_TRUE(world.podium());
+    EXPECT_TRUE(world.finished());
+    EXPECT_FALSE(player.saw(EventKind::HeartLost));
+}
+
+TEST(World, NoFinishOnTheFloorInTheFight)
+{
+    LevelData data = level_with_clown(1);
+    data.length = 10.0;
+    data.clown->stages[0].throws = {30.0};
+    data.clown->stages[0].mice.x = 40.0;
+    World world{data};
+    Player player{world};
+    player.stand_up();
+    for (int i = 0; i < 2000 && world.elephant().x < 10.5; ++i)
+    {
+        player.run(dt, "a");
+    }
+    EXPECT_GT(world.elephant().x, 10.0);
+    EXPECT_FALSE(world.finished());
+}
+
+// Owner (2026-12-24, CEL-00138): 3, 5 and 7 throws, mice after each stage, the hidden trick
+// before the last mice.
+TEST(Assets, LevelFiveIsTheFightWithTheTrickBeforeTheLastMice)
+{
+    const LevelData data = level_five();
+    ASSERT_TRUE(data.clown);
+    ASSERT_EQ(data.clown->stages.size(), 3u);
+    EXPECT_EQ(data.clown->stages[0].throws.size(), 3u);
+    EXPECT_EQ(data.clown->stages[1].throws.size(), 5u);
+    EXPECT_EQ(data.clown->stages[2].throws.size(), 7u);
+
+    World plain{data};
+    Player plain_player{plain};
+    follow_the_voice_and_the_squeak(plain_player);
+    EXPECT_TRUE(plain_player.saw(EventKind::MiceHit));
+    EXPECT_TRUE(plain_player.saw(EventKind::HeartLost));
+    EXPECT_EQ(count_of(plain_player, EventKind::ClownHit), 2);
+    EXPECT_FALSE(plain.finished());
+
+    World tricky{data};
+    Player tricky_player{tricky};
+    follow_the_voice_and_the_squeak(tricky_player, 14);
+    EXPECT_TRUE(tricky.finished());
+    EXPECT_EQ(count_of(tricky_player, EventKind::ClownHit), 3);
+    EXPECT_EQ(count_of(tricky_player, EventKind::ClownThrow), 15);
+    EXPECT_FALSE(tricky_player.saw(EventKind::HeartLost));
     EXPECT_FALSE(tricky_player.saw(EventKind::HoopTouched));
 }

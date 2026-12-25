@@ -1,11 +1,13 @@
 #pragma once
 
+#include "core/minigames/circus/objects/clown.hpp"
 #include "core/minigames/circus/objects/level_object.hpp"
 #include "core/minigames/common/campaign.hpp"
 #include "core/text/kv_file.hpp"
 
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -30,10 +32,14 @@ struct LevelData
     // Hoops with look = random get their look from this number: change it to reshuffle.
     std::uint64_t seed = 0;
     std::vector<LevelObject> objects; // sorted by x
+    // The fight with the clown (CEL-00138): no objects then, the stages bring them, and the
+    // path has no end - the elephant finishes on the fallen clown.
+    std::optional<Clown> clown;
 };
 
 // Level file: one [level] section (title, location, length, start, speed_up, seed) and one section
-// per object ([hoop], [podium], ...); at most one [podium].
+// per object ([hoop], [podium], ...); at most one [podium]. Or, for the fight: one [clown] and
+// its [stage] sections in order, without objects.
 LevelData parse_level(const KvDocument& document);
 LevelData load_level(const std::filesystem::path& path);
 
