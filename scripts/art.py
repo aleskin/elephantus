@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Child's drawing + brief -> Together AI -> candidate pictures (CEL-00067-03).
+"""Child's drawing + brief -> Together AI or fal.ai -> candidate pictures (CEL-00067-03, CEL-00139).
 
   art.py models                         image models in Together with prices
   art.py gen OBJ [--model M] [--n N]    one model, N pictures
@@ -13,7 +13,8 @@
 
 Inputs:  drawings from the '## Source' list of art/<OBJ>/brief.md, else art/original/<OBJ>.jpg,
          else none (text only); --src overrides. art/<OBJ>/brief.md (prompt), art/style.md (rules),
-         art/models.txt (how each model takes the drawing), .env (TOGETHER_API_KEY).
+         art/models.txt (how each model takes the drawing, `provider = fal` for fal.ai),
+         .env (TOGETHER_API_KEY, FAL_KEY).
 Outputs: art/<OBJ>/candidates/<model>/*.png, art/<OBJ>/candidates/index.html (+ sheet.png),
          art/<OBJ>/prompts/<date>.txt (what was asked, kept in git).
 Only the standard library is needed; Pillow, if present, also makes sheet.png.
@@ -30,12 +31,14 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from array import array
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, "art")
 API = "https://api.together.xyz/v1"
+FAL_API = "https://fal.run/"
 
 
 def read_kv(path):
@@ -55,16 +58,16 @@ def read_kv(path):
     return sections
 
 
-def api_key():
-    key = os.environ.get("TOGETHER_API_KEY", "")
+def api_key(name="TOGETHER_API_KEY"):
+    key = os.environ.get(name, "")
     env = os.path.join(ROOT, ".env")
     if not key and os.path.exists(env):
         with open(env, encoding="utf-8") as f:
             for line in f:
-                if line.startswith("TOGETHER_API_KEY="):
+                if line.startswith(name + "="):
                     key = line.split("=", 1)[1].strip().strip('"').strip("'")
     if not key:
-        sys.exit("art: no TOGETHER_API_KEY - copy .env.example to .env and put the key there")
+        sys.exit(f"art: no {name} - copy .env.example to .env and put the key there")
     return key
 
 
@@ -84,7 +87,24 @@ def request(method, path, body=None, timeout=300):
         return json.load(resp)
 
 
-def slug(model_id):
+def fal_request(endpoint, body, timeout=300):
+    req = urllib.request.Request(
+        FAL_API + endpoint,
+        data=json.dumps(body).encode(),
+        method="POST",
+        headers={
+            "Authorization": "Key " + api_key("FAL_KEY"),
+            "Content-Type": "application/json",
+            "User-Agent": "elephantus-art/1",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.load(resp)
+
+
+def slug(model_id, model=None):
+    if model and model.get("slug"):
+        return model["slug"]
     return re.sub(r"[^A-Za-z0-9.-]+", "_", model_id.split("/")[-1])
 
 
@@ -146,7 +166,56 @@ def model_table():
     return {m["id"]: m for m in read_kv(os.path.join(ART, "models.txt"))}
 
 
+def fal_body(model, prompt, srcs):
+    width, height = (int(v) for v in model.get("size", "1024x1024").split("x"))
+    body = {
+        "prompt": prompt,
+        "image_size": {"width": width, "height": height},
+        "num_images": 1,
+        "output_format": "png",
+        "enable_safety_checker": True,
+    }
+    if srcs:
+        limit = int(model.get("refs", len(srcs)))
+        if len(srcs) > limit:
+            print(f"art: {model['id']} takes at most {limit} drawings - the rest are skipped")
+        body["image_urls"] = [data_uri(src) for src in srcs[:limit]]
+        return model["id"] + "/" + model.get("edit", "edit"), body
+    return model["id"] + "/" + model.get("text", "text-to-image"), body
+
+
+def generate_fal(model, prompt, srcs, out_dir, n, seed):
+    endpoint, body = fal_body(model, prompt, srcs)
+    os.makedirs(out_dir, exist_ok=True)
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    files = []
+    started = time.time()
+    for i in range(n):
+        if seed is not None:
+            body["seed"] = seed + i
+        try:
+            result = fal_request(endpoint, body)
+        except urllib.error.HTTPError as e:
+            return files, f"HTTP {e.code}: {e.read().decode(errors='replace')[:300]}", 0.0
+        except (urllib.error.URLError, TimeoutError) as e:
+            return files, f"network: {e}", 0.0
+        for k, item in enumerate(result.get("images", [])):
+            path = os.path.join(out_dir, f"{stamp}-{i + 1}{'-' + str(k + 1) if k else ''}.png")
+            url = item.get("url", "")
+            if url.startswith("data:"):
+                with open(path, "wb") as f:
+                    f.write(base64.b64decode(url.split(",", 1)[1]))
+            elif url:
+                urllib.request.urlretrieve(url, path)
+            else:
+                continue
+            files.append(path)
+    return files, None, time.time() - started
+
+
 def generate(model, prompt, srcs, out_dir, n, seed):
+    if model.get("provider") == "fal":
+        return generate_fal(model, prompt, srcs, out_dir, n, seed)
     width, height = (int(v) for v in model.get("size", "1024x1024").split("x"))
     body = {
         "model": model["id"],
@@ -302,7 +371,7 @@ def run(obj, src, model_ids, n, seed):
     out = os.path.join(ART, obj, "candidates")
 
     def one(model):
-        files, error, seconds = generate(model, prompt, srcs, os.path.join(out, slug(model["id"])), n, seed)
+        files, error, seconds = generate(model, prompt, srcs, os.path.join(out, slug(model["id"], model)), n, seed)
         status = error if error else f"{len(files)} picture(s), {seconds:.0f} s"
         print(f"  {obj} / {model['id']}: {status}", flush=True)
         return model["id"], files, error, seconds
@@ -455,12 +524,15 @@ def fill_holes(picture, mask, tolerance):
 
 
 def figures(mask, width, height, min_area):
-    label = bytearray(width * height)
+    """Boxes of the figures, top row first, and the figure id of every pixel (0 - background),
+    so a sprite keeps only its own figure, not the bits of neighbours inside its box."""
+    label = array("i", bytes(4 * width * height))
     boxes = []
     for start in range(width * height):
         if mask[start] or label[start]:
             continue
-        label[start] = 1
+        figure = len(boxes) + 1
+        label[start] = figure
         queue = deque([start])
         area, x0, y0, x1, y1 = 0, width, height, 0, 0
         while queue:
@@ -471,10 +543,10 @@ def figures(mask, width, height, min_area):
             for j in (i - 1 if x > 0 else -1, i + 1 if x < width - 1 else -1,
                       i - width if y > 0 else -1, i + width if y < height - 1 else -1):
                 if j >= 0 and not mask[j] and not label[j]:
-                    label[j] = 1
+                    label[j] = figure
                     queue.append(j)
-        if area >= min_area:
-            boxes.append((x0, y0, x1 + 1, y1 + 1))
+        boxes.append((x0, y0, x1 + 1, y1 + 1, figure, area))
+    boxes = [b[:5] for b in boxes if b[5] >= min_area]
     rows = []
     for box in sorted(boxes, key=lambda b: (b[1] + b[3]) / 2):
         middle = (box[1] + box[3]) / 2
@@ -482,7 +554,7 @@ def figures(mask, width, height, min_area):
             rows[-1][1].append(box)
         else:
             rows.append([middle, [box]])
-    return [box for _, row in rows for box in sorted(row)]
+    return [box for _, row in rows for box in sorted(row)], label
 
 
 def cmd_cut(args):
@@ -510,19 +582,20 @@ def cmd_cut(args):
     mask = background_mask(picture, args.tolerance, args.step)
     if args.holes:
         fill_holes(picture, mask, args.holes)
-    boxes = figures(mask, width, height, int(width * height * args.min_area))
+    boxes, label = figures(mask, width, height, int(width * height * args.min_area))
     if not boxes:
         sys.exit(f"art: no figures found in {os.path.relpath(src, ROOT)}")
-    alpha = Image.frombytes("L", (width, height), bytes(0 if m else 255 for m in mask))
-    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
-    cut = picture.convert("RGBA")
-    cut.putalpha(alpha)
     os.makedirs(out, exist_ok=True)
     for old in os.listdir(out):
         if old.endswith((".png", ".jpg")):
             os.remove(os.path.join(out, old))
-    for number, box in enumerate(boxes, 1):
-        figure = cut.crop(box)
+    for number, (x0, y0, x1, y1, figure_id) in enumerate(boxes, 1):
+        own = bytes(255 if label[y * width + x] == figure_id else 0
+                    for y in range(y0, y1) for x in range(x0, x1))
+        alpha = Image.frombytes("L", (x1 - x0, y1 - y0), own)
+        alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+        figure = picture.crop((x0, y0, x1, y1)).convert("RGBA")
+        figure.putalpha(alpha)
         scale = args.height / figure.height
         if scale < 1:
             figure = figure.resize((max(1, round(figure.width * scale)), args.height), Image.LANCZOS)

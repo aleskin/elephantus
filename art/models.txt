@@ -1,4 +1,4 @@
-# Модели Together AI для `make art` и `make art-compare` (CEL-00067-03).
+# Модели Together AI и fal.ai для `make art` и `make art-compare` (CEL-00067-03, CEL-00139).
 #
 # Одна секция — одна модель, имя секции — id модели в Together.
 #   input   — как модель получает рисунок: image_url (одна картинка) или reference_images (список);
@@ -6,7 +6,10 @@
 #   compare — yes: модель участвует в `make art-compare` по умолчанию;
 #   size    — размер картинки ШИРИНАxВЫСОТА, если модели нужен не 1024x1024;
 #   refs    — сколько рисунков модель берёт за раз (лишние из `## Source` отбрасываются);
-#   note    — что про неё известно.
+#   note    — что про неё известно;
+#   provider — fal: модель на fal.ai (ключ FAL_KEY в .env), иначе Together (TOGETHER_API_KEY);
+#              у fal id — путь модели, к нему дописывается edit (с рисунками) или text-to-image;
+#   slug    — имя папки в candidates/, если последнее слово id не годится.
 # Весь список моделей и цены: `make art-models`.
 # Модель по умолчанию для `make art` — секция с default = yes.
 
@@ -66,10 +69,20 @@ price = 0.035
 compare = yes
 size = 2048x2048
 refs = 4
-default = yes
-note = требует от 3.7 до 10.4 Мп; 2026-12-13 выбрали папа с Полиной (войлочная игрушка, держит рисунок), ~60 с на картинку
+note = 2026-12-24: Together убрал модели картинок из Serverless — теперь та же модель на fal (ниже). Требует от 3.7 до 10.4 Мп; 2026-12-13 выбрали папа с Полиной (войлочная игрушка, держит рисунок), ~60 с на картинку
 
 [Qwen/Qwen-Image-2.0]
 input = reference_images
 price = 0.035
 compare = yes
+
+[bytedance/seedream/v5/lite]
+provider = fal
+input = reference_images
+price = 0.035
+compare = yes
+size = 2048x2048
+refs = 4
+slug = Seedream-5.0-lite
+default = yes
+note = 2026-12-24: та же Seedream 5.0 lite, что выбрали 2026-12-13, но на fal.ai
