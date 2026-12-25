@@ -3,6 +3,7 @@
 #include "render/camera.hpp"
 #include "render/minigames/circus/elephant_view.hpp"
 #include "render/minigames/circus/locations/location.hpp"
+#include "render/minigames/circus/mice_view.hpp"
 #include "render/minigames/circus/object_views.hpp"
 #include "render/minigames/common/stage.hpp"
 
@@ -69,6 +70,7 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
         draw_floor_shadow(elephant_feet_x(shown, elephant != nullptr), shadow_half_width(shown.y),
                           elephant_shadow_half_depth);
         draw_elephant(shown, elephant, world.time());
+        draw_mice(world.mice(), props.mice, focus_x, world.time());
     }
     EndMode3D();
     return GetWorldToScreen(Vector3{static_cast<float>(shown.x),

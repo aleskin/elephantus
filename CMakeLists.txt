@@ -70,6 +70,7 @@ add_library(elephant_core STATIC
     src/core/minigames/circus/circus.cpp
     src/core/minigames/circus/objects/hoop.cpp
     src/core/minigames/circus/objects/podium.cpp
+    src/core/minigames/circus/objects/mice.cpp
     src/core/minigames/circus/objects/level_object.cpp
     src/core/minigames/circus/level/level.cpp
     src/core/minigames/circus/settings/tunables.cpp
@@ -125,6 +126,7 @@ set(CE_GAME_SOURCES
     src/render/minigames/circus/circus_play.cpp
     src/render/minigames/circus/elephant_view.cpp
     src/render/minigames/circus/scene.cpp
+    src/render/minigames/circus/mice_view.cpp
     src/render/minigames/circus/hud.cpp
     src/render/minigames/circus/object_views.cpp
     src/render/minigames/circus/locations/registry.cpp

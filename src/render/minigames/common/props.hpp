@@ -18,12 +18,14 @@ struct Props
         : audience(assets, guests)
         , feather(assets / "sprites" / "feather")
         , cup(assets / "sprites" / "podium")
+        , mice(assets / "sprites" / "mouse")
     {
     }
 
     Audience audience;
     SpriteSet feather;
     SpriteSet cup;
+    SpriteSet mice;
 };
 
 } // namespace ce::render

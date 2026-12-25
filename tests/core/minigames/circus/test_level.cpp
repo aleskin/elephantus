@@ -11,6 +11,7 @@ using ce::core::KvError;
 using ce::core::parse_kv;
 using ce::core::circus::Hoop;
 using ce::core::circus::LevelData;
+using ce::core::circus::Mice;
 using ce::core::circus::Podium;
 
 namespace
@@ -106,6 +107,29 @@ TEST(Level, ParsesPodium)
     EXPECT_DOUBLE_EQ(podium.left(), 16.5);
     EXPECT_DOUBLE_EQ(podium.right(), 19.5);
     EXPECT_DOUBLE_EQ(podium.height, 0.8);
+}
+
+TEST(Level, ParsesMice)
+{
+    const LevelData level = level_from("[level]\nlocation = arena\nlength = 40\n"
+                                       "[mice]\nx = 20\n"
+                                       "[mice]\nx = 10\nbehind = 12\ngain = 3\n");
+    ASSERT_EQ(level.objects.size(), 2u);
+    const Mice& first = std::get<Mice>(level.objects[0]);
+    EXPECT_DOUBLE_EQ(first.x, 10.0);
+    EXPECT_DOUBLE_EQ(first.behind, 12.0);
+    EXPECT_DOUBLE_EQ(first.gain, 3.0);
+    const Mice& second = std::get<Mice>(level.objects[1]);
+    EXPECT_DOUBLE_EQ(second.behind, Mice::default_behind);
+    EXPECT_DOUBLE_EQ(second.gain, Mice::default_gain);
+}
+
+TEST(Level, MiceErrorsPointAtTheRightLine)
+{
+    const std::string head = "[level]\nlocation = arena\nlength = 40\n";
+    EXPECT_EQ(error_line(head + "[mice]\nbehind = 2\n"), 4);
+    EXPECT_EQ(error_line(head + "[mice]\nx = 10\nbehind = 0\n"), 6);
+    EXPECT_EQ(error_line(head + "[mice]\nx = 10\ngain = -1\n"), 6);
 }
 
 TEST(Level, PodiumErrorsPointAtTheRightLine)

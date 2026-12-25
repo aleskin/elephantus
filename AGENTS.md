@@ -396,7 +396,7 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
     circus                 CircusMinigame (Minigame поверх Game) и info: id "circus", по очереди
     settings/              все числа слоника (Tunables) с TODO(CEL-…); config — секции [circus.*]
     elephant/              слоник: явные состояния (стоит, встаёт, идёт, прыгает, упал, приветствует)
-    objects/               предметы уровня, один файл на вид: hoop, podium (финиш), позже cup, …
+    objects/               предметы уровня, один файл на вид: hoop, podium (финиш), mice (стая сзади), позже cup, …
     level/                 LevelData (место, длина, предметы), загрузка уровня, список уровней
     world/                 World::step(input, dt) — слоник + предметы + правила → события
     game/                  ход игры: уровень идёт → упал — уровень сначала / пройден → следующий
@@ -414,6 +414,7 @@ src/render/                raylib: рисование
     hud                    надписи поверх: подсказка кнопок, номер уровня, «упал» / «пройден»
     elephant_view          как выглядит слоник: модель elephant из assets/models/, иначе серые блоки
     object_views           как выглядят предметы
+    mice_view              стая мышей: кадры бега из assets/sprites/mouse, иначе серые шары
     locations/             одно место — один файл: arena, позже street, …; реестр по имени
     obstacles/             вид обруча — один файл: stand, drum, позже клоун, лев, …; реестр по имени
 src/input/                 клавиатура и джойстики (raylib) → ButtonsDown по привязкам core::Controls;

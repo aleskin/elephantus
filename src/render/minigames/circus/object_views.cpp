@@ -33,6 +33,10 @@ void draw_object(const core::circus::LevelObject& object, Props& props)
             {
                 draw_podium(podium, props);
             },
+            [](const core::circus::Mice&)
+            {
+                // The pack is drawn from the world while it runs (mice_view.hpp).
+            },
         },
         object);
 }

@@ -13,6 +13,7 @@
 #include <map>
 #include <string>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 using ce::core::ButtonsDown;
@@ -1331,6 +1332,8 @@ void jump_on_the_call(Player& player)
     }
 }
 
+bool has_mice(const LevelData& data);
+
 long count_of(const Player& player, EventKind kind)
 {
     return std::count(player.events.begin(), player.events.end(), kind);
@@ -1426,7 +1429,7 @@ TEST(World, NoCheerRightBeforeTheAlleOp)
 }
 
 // Owner (2026-12-19, CEL-00128): the voice is a hint, so following it finishes every level,
-// one "Alle-op!" for every object.
+// one "Alle-op!" for every object. The mice have their own squeak (below).
 TEST(Assets, JumpingOnTheAlleOpFinishesEveryLevel)
 {
     const auto dir = std::filesystem::path{CE_ASSETS_DIR} / "minigames" / "circus" / "levels";
@@ -1435,6 +1438,10 @@ TEST(Assets, JumpingOnTheAlleOpFinishesEveryLevel)
     {
         SCOPED_TRACE(path.string());
         const LevelData data = ce::core::circus::load_level(path);
+        if (has_mice(data))
+        {
+            continue;
+        }
         World world{data};
         Player player{world};
         jump_on_the_call(player);
@@ -1442,4 +1449,163 @@ TEST(Assets, JumpingOnTheAlleOpFinishesEveryLevel)
         EXPECT_EQ(count_of(player, EventKind::TrickCall), static_cast<long>(data.objects.size()));
         EXPECT_FALSE(player.saw(EventKind::HoopTouched));
     }
+}
+
+namespace
+{
+
+using ce::core::circus::Mice;
+using ce::core::circus::PackState;
+
+LevelData level_with_mice(double x)
+{
+    LevelData data = level(40.0, 2.0);
+    data.objects.push_back(Mice{x});
+    return data;
+}
+
+bool has_mice(const LevelData& data)
+{
+    return std::any_of(data.objects.begin(), data.objects.end(),
+                       [](const auto& object) { return std::holds_alternative<Mice>(object); });
+}
+
+// Is a running pack so close that a salto backward started now lets it run under?
+bool mice_due(const World& world)
+{
+    const double air = world.tunables().air_time();
+    for (const auto& pack : world.mice())
+    {
+        if (pack.state != PackState::Running)
+        {
+            continue;
+        }
+        const double middle = pack.front - Mice::length / 2.0;
+        if ((world.elephant().x - middle) / pack.speed <= air / 2.0 + 2.0 * dt)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Jumps on every "Alle-op!" and does the salto backward when a pack is right behind. With
+// `empty_after` set, also does one salto backward on the empty floor right after landing
+// from that hoop (the hidden trick of level 4).
+void follow_the_voice_and_the_squeak(Player& player, long empty_after = -1)
+{
+    World& world = player.world;
+    player.stand_up();
+    const int wait = steps_in(world.tunables().call_lead - 2.0 * dt);
+    long calls = 0;
+    int countdown = -1;
+    bool empty_done = false;
+    for (int i = 0; i < 40000 && !world.failed() && !world.finished(); ++i)
+    {
+        player.run(dt, "a");
+        if (count_of(player, EventKind::TrickCall) > calls)
+        {
+            calls = count_of(player, EventKind::TrickCall);
+            countdown = wait;
+        }
+        const bool walking = world.elephant().state == ElephantState::Walking;
+        if (countdown >= 0 && --countdown < 0)
+        {
+            player.jump("a");
+        }
+        else if (walking && !empty_done && count_of(player, EventKind::HoopPassed) == empty_after)
+        {
+            empty_done = true;
+            backward_salto(world, player);
+        }
+        else if (walking && mice_due(world))
+        {
+            backward_salto(world, player);
+        }
+    }
+}
+
+} // namespace
+
+TEST(World, MiceSetOffWhenTheElephantWalksPastTheirPlace)
+{
+    World world{level_with_mice(8.0)};
+    Player player{world};
+    player.stand_up();
+    while (world.elephant().x < 7.9)
+    {
+        player.run(dt, "a");
+    }
+    EXPECT_FALSE(player.saw(EventKind::MiceRun));
+    EXPECT_EQ(world.mice().front().state, PackState::Waiting);
+    player.run(0.1, "a");
+    EXPECT_EQ(count_of(player, EventKind::MiceRun), 1);
+    EXPECT_EQ(world.mice().front().state, PackState::Running);
+    EXPECT_NEAR(world.mice().front().front, world.elephant().x - Mice::default_behind, 0.5);
+}
+
+TEST(World, MiceKnockAWalkingElephantDown)
+{
+    World world{level_with_mice(8.0)};
+    Player player{world};
+    player.stand_up();
+    player.run(5.0, "a");
+    EXPECT_TRUE(player.saw(EventKind::MiceHit));
+    EXPECT_TRUE(world.failed());
+    EXPECT_FALSE(player.saw(EventKind::MicePassed));
+}
+
+// Owner (2026-12-24, CEL-00057): only the salto backward gets over the mice.
+TEST(World, TheSaltoBackwardLetsTheMiceRunUnder)
+{
+    World world{level_with_mice(8.0)};
+    Player player{world};
+    follow_the_voice_and_the_squeak(player);
+    EXPECT_TRUE(world.finished());
+    EXPECT_TRUE(player.saw(EventKind::MicePassed));
+    EXPECT_FALSE(player.saw(EventKind::MiceHit));
+    // The pack counts as an object jumped over: no "free trick" cheer.
+    EXPECT_TRUE(player.saw(EventKind::SaltoDone));
+    EXPECT_FALSE(player.saw(EventKind::FreeTrick));
+    EXPECT_EQ(world.mice().front().state, PackState::Gone);
+}
+
+TEST(World, NoSaltoForwardGetsOverTheMice)
+{
+    for (double ahead = 0.0; ahead <= 1.5; ahead += 0.05)
+    {
+        SCOPED_TRACE(ahead);
+        World world{level_with_mice(8.0)};
+        Player player{world};
+        player.stand_up();
+        while (!world.failed() && !mice_due(world))
+        {
+            player.run(dt, "a");
+        }
+        player.run(ahead, "a");
+        player.jump("a");
+        player.run(3.0, "a");
+        EXPECT_TRUE(player.saw(EventKind::MiceHit));
+    }
+}
+
+TEST(Assets, LevelFourHidesATrickBeforeTheLastMice)
+{
+    const auto dir = std::filesystem::path{CE_ASSETS_DIR} / "minigames" / "circus" / "levels";
+    const LevelData data = ce::core::circus::load_level(dir / "level_04.txt");
+    ASSERT_TRUE(has_mice(data));
+
+    World plain{data};
+    Player plain_player{plain};
+    follow_the_voice_and_the_squeak(plain_player);
+    EXPECT_TRUE(plain_player.saw(EventKind::MiceHit));
+    EXPECT_EQ(count_of(plain_player, EventKind::MicePassed), 2);
+    EXPECT_EQ(count_of(plain_player, EventKind::HoopPassed), 10);
+
+    World tricky{data};
+    Player tricky_player{tricky};
+    follow_the_voice_and_the_squeak(tricky_player, 9);
+    EXPECT_TRUE(tricky.finished());
+    EXPECT_EQ(count_of(tricky_player, EventKind::MicePassed), 3);
+    EXPECT_FALSE(tricky_player.saw(EventKind::HoopTouched));
 }

@@ -43,6 +43,22 @@ std::optional<Podium> podium_of(const LevelData& level)
     return std::nullopt;
 }
 
+std::vector<MicePack> mice_of(const LevelData& level)
+{
+    std::vector<MicePack> packs;
+    for (const LevelObject& object : level.objects)
+    {
+        if (const Mice* mice = std::get_if<Mice>(&object))
+        {
+            packs.push_back(MicePack{*mice});
+        }
+    }
+    return packs;
+}
+
+// A pack that ran past the elephant shoots off like a bullet (owner, 2026-12-24).
+constexpr double run_away_boost = 12.0;
+
 } // namespace
 
 bool touches_hoop(const Hoop& hoop, double x, double centre_y, double radius)
@@ -61,6 +77,7 @@ World::World(LevelData level, Tunables tunables)
     , tunables_(tunables)
     , hoops_(hoops_of(level_))
     , podium_(podium_of(level_))
+    , mice_(mice_of(level_))
     , salto_({GameButton::X, GameButton::B}, tunables_.salto_window)
     , backward_salto_({GameButton::B, GameButton::X}, tunables_.salto_window)
 {
@@ -91,6 +108,11 @@ const Elephant& World::previous_elephant() const
 double World::time() const
 {
     return time_;
+}
+
+const std::vector<MicePack>& World::mice() const
+{
+    return mice_;
 }
 
 double World::speed() const
@@ -125,6 +147,7 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     if (finished_)
     {
         elephant_.greeting += dt;
+        run_away(dt);
         return events;
     }
     if (failed())
@@ -184,6 +207,10 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     }
 
     check_hoops(events);
+    if (!failed())
+    {
+        run_mice(dt, events);
+    }
     if (landed_ && !failed())
     {
         if (elephant_.backward)
@@ -357,6 +384,55 @@ void World::check_podium(std::vector<Event>& events)
     if (in_front && reaches && elephant_.y < podium_->height)
     {
         fall(EventKind::PodiumHit, events);
+    }
+}
+
+void World::run_mice(double dt, std::vector<Event>& events)
+{
+    run_away(dt);
+    for (MicePack& pack : mice_)
+    {
+        if (pack.state == PackState::Waiting && elephant_.x >= pack.mice.x)
+        {
+            pack.state = PackState::Running;
+            pack.front = elephant_.x - pack.mice.behind;
+            pack.speed = speed() + pack.mice.gain;
+            events.push_back(Event{EventKind::MiceRun});
+            continue;
+        }
+        if (pack.state != PackState::Running)
+        {
+            continue;
+        }
+        pack.front += pack.speed * dt;
+        const bool under = pack.front > elephant_.x - Elephant::body_radius &&
+                           pack.back() < elephant_.x + Elephant::body_radius;
+        if (under && elephant_.y < Mice::height)
+        {
+            fall(EventKind::MiceHit, events);
+            return;
+        }
+        if (pack.back() >= elephant_.x + Elephant::body_radius)
+        {
+            pack.state = PackState::Gone;
+            if (elephant_.state == ElephantState::Jumping || landed_)
+            {
+                ++salto_hoops_;
+            }
+            events.push_back(Event{EventKind::MicePassed});
+        }
+    }
+}
+
+void World::run_away(double dt)
+{
+    for (MicePack& pack : mice_)
+    {
+        if (pack.state == PackState::Gone)
+        {
+            pack.speed += run_away_boost * dt;
+            pack.front += pack.speed * dt;
+        }
     }
 }
 

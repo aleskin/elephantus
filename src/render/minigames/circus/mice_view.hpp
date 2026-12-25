@@ -1,0 +1,18 @@
+#pragma once
+
+#include "core/minigames/circus/objects/mice.hpp"
+#include "render/sprites.hpp"
+
+#include <vector>
+
+namespace ce::render::circus
+{
+
+// The packs of mice on the run (CEL-00057), drawn inside the stage line after the elephant: a
+// few felt mice of assets/sprites/mouse (01, 02 - two steps of the run) one after another along
+// the pack, a little in front of the line, so they are seen running under the salto. Without
+// pictures - grey balls.
+void draw_mice(const std::vector<core::circus::MicePack>& packs, SpriteSet& pictures,
+               double focus_x, double time);
+
+} // namespace ce::render::circus

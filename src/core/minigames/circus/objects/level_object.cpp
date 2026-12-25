@@ -13,6 +13,10 @@ std::optional<LevelObject> parse_object(const KvSection& section)
     {
         return parse_podium(section);
     }
+    if (section.name() == "mice")
+    {
+        return parse_mice(section);
+    }
     return std::nullopt;
 }
 

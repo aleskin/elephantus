@@ -1,0 +1,64 @@
+# Level 4: the ten hoops of level 3 with mice (CEL-00057) - the training before the clown.
+# Owner (2026-12-24): after the 3rd, 6th and 9th hoop a pack of mice runs at the elephant from
+# behind; only a salto backward lets them run under. Every hoop speeds up, every salto backward
+# slows down.
+# Owner (2026-12-24): a hidden trick after the 9th hoop, with no hint. Just walking on, the mice
+# catch the elephant right at the 10th hoop. A salto backward on the empty floor first, then one
+# more over the mice. The numbers of the last pack are checked by tests/core/minigames/circus.
+
+[level]
+title = Mice!
+location = arena
+length = 94
+start = 2
+speed_up = 0.25
+seed = 4
+
+[hoop]
+x = 12
+
+[hoop]
+x = 18
+
+[hoop]
+x = 24
+
+[mice]
+x = 25
+behind = 6
+
+[hoop]
+x = 34
+
+[hoop]
+x = 40
+
+[hoop]
+x = 46
+look = feather
+height = 1.85
+
+[mice]
+x = 47
+behind = 6
+
+[hoop]
+x = 56
+
+[hoop]
+x = 62
+
+[hoop]
+x = 68
+
+[mice]
+x = 69
+behind = 14
+
+[hoop]
+x = 82
+
+[podium]
+x = 91
+width = 2
+height = 0.5

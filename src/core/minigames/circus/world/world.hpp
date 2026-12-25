@@ -5,6 +5,7 @@
 #include "core/minigames/circus/elephant/elephant.hpp"
 #include "core/minigames/circus/level/level.hpp"
 #include "core/minigames/circus/objects/hoop.hpp"
+#include "core/minigames/circus/objects/mice.hpp"
 #include "core/minigames/circus/objects/podium.hpp"
 #include "core/minigames/circus/settings/tunables.hpp"
 
@@ -23,13 +24,17 @@ enum class EventKind
     Jumped,
     Landed,
     HoopPassed,
-    SaltoDone,   // landed on the feet after a salto; `hoops` - how many it flew through,
-                 // `speed_ups` - how many times the level sped up before the take-off
+    SaltoDone,   // landed on the feet after a salto; `hoops` - how many hoops and packs of
+                 // mice it got over, `speed_ups` - how many times the level sped up before
+                 // the take-off
     FreeTrick,   // a salto of its own, over nothing and not onto the podium: the ringmaster
                  // cheers (CEL-00129)
     HoopTouched, // the level starts over
     Fell,        // back on four legs: the level starts over
     PodiumHit,   // ran into the side of the podium: the level starts over
+    MiceRun,     // a pack of mice sets off after the elephant: "pee-pee-pee" (CEL-00057)
+    MicePassed,  // the pack ran under the salto backward
+    MiceHit,     // the mice hit the legs: the level starts over
     LevelFinished,
 };
 
@@ -58,6 +63,8 @@ public:
     // The elephant before the last step, to draw it between the steps (CEL-00069).
     const Elephant& previous_elephant() const;
     double time() const;
+    // The packs of mice of the level, in the order of their x (CEL-00057).
+    const std::vector<MicePack>& mice() const;
     // Walking speed now: the walk speed plus the level's speed_up for every speed-up.
     double speed() const;
     // How many times the level has sped up so far (CEL-00072): one for every hoop passed,
@@ -79,6 +86,8 @@ private:
     void fly(double dt, std::vector<Event>& events);
     void check_hoops(std::vector<Event>& events);
     void check_podium(std::vector<Event>& events);
+    void run_mice(double dt, std::vector<Event>& events);
+    void run_away(double dt);
     void finish(std::vector<Event>& events);
     void fall(EventKind why, std::vector<Event>& events);
     void call_tricks(std::vector<Event>& events);
@@ -94,6 +103,7 @@ private:
     std::size_t next_call_ = 0; // the next hoop (or, after them, the podium) to call
     int speed_ups_ = 0;
     std::optional<Podium> podium_;
+    std::vector<MicePack> mice_;
     Combo salto_;          // X then B: the salto forward
     Combo backward_salto_; // B then X: the salto backward
     Elephant elephant_;

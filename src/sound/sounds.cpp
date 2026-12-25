@@ -21,8 +21,8 @@ namespace
 {
 
 constexpr int sample_rate = 44100;
-constexpr std::size_t cue_count = 12;
-static_assert(static_cast<std::size_t>(Cue::Sigh) + 1 == cue_count);
+constexpr std::size_t cue_count = 13;
+static_assert(static_cast<std::size_t>(Cue::Squeak) + 1 == cue_count);
 
 enum class Shape
 {
@@ -149,6 +149,12 @@ std::vector<short> make(Cue cue)
         sound.insert(sound.end(), crowd.begin(), crowd.end());
         return sound;
     }
+    case Cue::Squeak:
+        return synthesize({{2600, 3400, 0.07, Shape::Sine, 0.45},
+                           {0, 0, 0.05, Shape::Sine, 0.0},
+                           {2800, 3600, 0.07, Shape::Sine, 0.45},
+                           {0, 0, 0.05, Shape::Sine, 0.0},
+                           {3000, 3900, 0.09, Shape::Sine, 0.45}});
     case Cue::AlleOp:
     case Cue::Bravo:
     case Cue::Praise:
