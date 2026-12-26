@@ -48,7 +48,7 @@ public:
     double time() const;
     // Crawling speed now: the crawl speed plus the level's speed_up for every speed-up.
     double speed() const;
-    // One for every obstacle passed.
+    // One for every obstacle passed on a level with a speed_up.
     int speed_ups() const;
     bool finished() const;
     bool failed() const;

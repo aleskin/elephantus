@@ -454,6 +454,20 @@ TEST(SnakeWorld, PassedObstaclesSpeedThePairUp)
     EXPECT_DOUBLE_EQ(driver.world.speed(), driver.world.tunables().crawl_speed + 0.5);
 }
 
+TEST(SnakeWorld, NoSpeedUpsOnALevelWithoutASpeedUp)
+{
+    Driver driver{one_obstacle(Place::Top, 6.0)};
+    driver.join();
+    while (driver.world.pair().x < 6.0 - 1.2)
+    {
+        driver.step(buttons(true));
+    }
+    driver.combo(GameButton::Down, GameButton::Down);
+    driver.hold_a(2.0);
+    ASSERT_EQ(driver.count(EventKind::ObstaclePassed), 1);
+    EXPECT_EQ(driver.world.speed_ups(), 0);
+}
+
 TEST(SnakeWorld, PointsForMovesTwiceOverAnObstacle)
 {
     const Tunables tunables;

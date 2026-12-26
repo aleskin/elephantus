@@ -356,7 +356,10 @@ void World::check_obstacles(std::vector<Event>& events)
            level_.obstacles[next_obstacle_].right() < pair_.x - Pair::snake_length / 2.0)
     {
         ++next_obstacle_;
-        ++speed_ups_;
+        if (level_.speed_up > 0.0)
+        {
+            ++speed_ups_;
+        }
         if (is_move(pair_.pose))
         {
             ++move_obstacles_;
