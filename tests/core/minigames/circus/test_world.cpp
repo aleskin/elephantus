@@ -1753,7 +1753,7 @@ TEST(Assets, LevelFiveIsTheFightWithTheTrickBeforeTheLastMice)
     follow_the_voice_and_the_squeak(tricky_player, 14);
     EXPECT_TRUE(tricky.finished());
     EXPECT_EQ(count_of(tricky_player, EventKind::ClownHit), 3);
-    EXPECT_EQ(count_of(tricky_player, EventKind::ClownThrow), 15);
+    EXPECT_EQ(count_of(tricky_player, EventKind::ClownThrow), 14);
     EXPECT_FALSE(tricky_player.saw(EventKind::HeartLost));
     EXPECT_FALSE(tricky_player.saw(EventKind::HoopTouched));
 }

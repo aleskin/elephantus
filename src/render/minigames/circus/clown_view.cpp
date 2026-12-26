@@ -1,0 +1,176 @@
+#include "render/minigames/circus/clown_view.hpp"
+
+#include "render/minigames/circus/object_views.hpp"
+#include "render/minigames/common/stage.hpp"
+#include "render/soft_shapes.hpp"
+
+#include <raylib.h>
+#include <rlgl.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <numbers>
+
+namespace ce::render::circus
+{
+
+namespace
+{
+
+constexpr double visible_half_width = 16.0;
+// Owner (2026-12-24): the clown is 4-5 times bigger than the elephant.
+constexpr float standing_height = 4.6f;
+constexpr float lying_height = 1.7f;
+// A little behind the line: the thrown hoops land in front of him.
+constexpr float behind_line = -0.6f;
+constexpr float shadow_half_width = 1.3f;
+constexpr float shadow_half_depth = 0.6f;
+constexpr float walk_bob = 0.06f;
+constexpr float walk_rate = 6.0f;
+constexpr float limp_degrees = 7.0f;
+constexpr float limp_rate = 4.0f;
+constexpr float hop_height = 0.45f;
+constexpr float hop_rate = 5.0f;
+// The thrown hoop: from his hand, metres in front of him and up, over this much of the
+// elephant's way.
+constexpr float hand_front = 0.9f;
+constexpr float hand_height = 3.2f;
+constexpr float arc_height = 0.8f;
+constexpr double flight_metres = 2.5;
+constexpr Color stand_in_red{200, 40, 40, 255};
+constexpr Color stand_in_white{240, 236, 228, 255};
+
+enum Picture : std::size_t
+{
+    Whole = 0,
+    Limping = 1,
+    Hopping = 2,
+    Lying = 3,
+};
+
+void draw_stand_in(float x, float lift, float height)
+{
+    constexpr int bands = 6;
+    const float band = height / bands;
+    for (int i = 0; i < bands; ++i)
+    {
+        const Vector3 middle{x, lift + band * (static_cast<float>(i) + 0.5f), behind_line};
+        DrawCube(middle, height / 4.0f, band, 0.5f, i % 2 == 0 ? stand_in_red : stand_in_white);
+    }
+}
+
+void draw_standing(const std::vector<Texture2D>& pictures, int legs, float x, double time)
+{
+    const float t = static_cast<float>(time);
+    float lift = walk_bob * std::abs(std::sin(t * walk_rate));
+    float tilt = 0.0f;
+    Picture picture = Whole;
+    if (legs == 1)
+    {
+        picture = Limping;
+        tilt = limp_degrees * std::sin(t * limp_rate);
+    }
+    else if (legs >= 2)
+    {
+        picture = Hopping;
+        lift = hop_height * std::abs(std::sin(t * hop_rate));
+    }
+    draw_floor_shadow(x, shadow_half_width * (1.0f - lift / 2.0f), shadow_half_depth);
+    rlPushMatrix();
+    rlTranslatef(x, 0.0f, behind_line);
+    rlRotatef(tilt, 0.0f, 0.0f, 1.0f);
+    rlTranslatef(-x, 0.0f, -behind_line);
+    if (pictures.size() <= picture)
+    {
+        draw_stand_in(x, lift, standing_height);
+    }
+    else
+    {
+        const NoDepthWrites flat;
+        // The picture points right; he points at the elephant behind him.
+        draw_picture(pictures[picture], Vector3{x, lift, behind_line}, standing_height, WHITE,
+                     picture == Whole);
+    }
+    rlPopMatrix();
+}
+
+void draw_lying(const std::vector<Texture2D>& pictures, const core::circus::Podium& podium)
+{
+    const float x = static_cast<float>(podium.x);
+    draw_floor_shadow(x, shadow_half_width * 1.4f, shadow_half_depth);
+    if (pictures.size() <= Lying)
+    {
+        DrawCube(Vector3{x, static_cast<float>(podium.height) / 2.0f, line_middle},
+                 static_cast<float>(podium.width), static_cast<float>(podium.height), 1.0f,
+                 stand_in_red);
+        return;
+    }
+    const NoDepthWrites flat;
+    draw_picture(pictures[Lying], Vector3{x, 0.0f, behind_line}, lying_height, WHITE);
+}
+
+} // namespace
+
+void draw_clown(const core::circus::World& world, double elephant_x, Props& props, double time)
+{
+    const std::optional<core::circus::ClownFight>& fight = world.fight();
+    if (!fight || !world.level().clown)
+    {
+        return;
+    }
+    const std::vector<Texture2D>& pictures = props.clown.textures();
+    if (fight->down)
+    {
+        if (world.podium())
+        {
+            draw_lying(pictures, *world.podium());
+        }
+        return;
+    }
+    const double x = elephant_x + world.level().clown->ahead;
+    draw_standing(pictures, fight->legs, static_cast<float>(x), time);
+}
+
+void draw_thrown_hoops(const core::circus::World& world, double elephant_x, Props& props,
+                       double focus_x)
+{
+    const std::vector<core::circus::Hoop>& hoops = world.hoops();
+    std::size_t seen = hoops.size();
+    double reach = 0.0;
+    double ahead = 0.0;
+    if (const std::optional<core::circus::ClownFight>& fight = world.fight();
+        fight && world.level().clown)
+    {
+        seen = std::min(seen, fight->first_throw + fight->thrown);
+        reach = world.level().clown->reach;
+        ahead = world.level().clown->ahead;
+    }
+    for (std::size_t i = 0; i < seen; ++i)
+    {
+        const core::circus::Hoop& hoop = hoops[i];
+        if (std::abs(hoop.x - focus_x) > visible_half_width)
+        {
+            continue;
+        }
+        const double thrown_at = hoop.x - reach;
+        const double p = world.fight() ? (elephant_x - thrown_at) / flight_metres : 1.0;
+        if (p >= 1.0)
+        {
+            draw_hoop(hoop, props);
+            continue;
+        }
+        // From the hand where he stood when he threw it, along an arc down to its place.
+        const float k = static_cast<float>(std::clamp(p, 0.0, 1.0));
+        const float from_x = static_cast<float>(ahead - reach) - hand_front;
+        const float dx = from_x * (1.0f - k);
+        const float dy = hand_height * (1.0f - k) +
+                         arc_height * std::sin(k * std::numbers::pi_v<float>);
+        rlPushMatrix();
+        rlTranslatef(dx, dy, 0.0f);
+        draw_hoop(hoop, props);
+        rlPopMatrix();
+    }
+}
+
+} // namespace ce::render::circus

@@ -485,8 +485,8 @@ void World::run_clown(std::vector<Event>& events)
         return;
     }
     fight.x = elephant_.x + clown.ahead;
-    while (stage_first_ + fight.thrown < hoops_.size() &&
-           elephant_.x >= hoops_[stage_first_ + fight.thrown].x - clown.reach)
+    while (fight.first_throw + fight.thrown < hoops_.size() &&
+           elephant_.x >= hoops_[fight.first_throw + fight.thrown].x - clown.reach)
     {
         ++fight.thrown;
         events.push_back(Event{EventKind::ClownThrow});
@@ -500,6 +500,10 @@ void World::run_clown(std::vector<Event>& events)
     {
         return;
     }
+    // A hit leg ends the throwing of the stage: what he has not thrown yet is never thrown.
+    hoops_.resize(fight.first_throw + fight.thrown);
+    next_hoop_ = std::min(next_hoop_, hoops_.size());
+    next_call_ = std::min(next_call_, hoops_.size());
     ++fight.legs;
     events.push_back(Event{EventKind::ClownHit});
     if (fight.stage + 1 < clown.stages.size())
@@ -521,7 +525,7 @@ void World::start_stage(bool again)
     ClownFight& fight = *fight_;
     if (again)
     {
-        hoops_.resize(stage_first_);
+        hoops_.resize(fight.first_throw);
     }
     // The hoops of the stages before stay where they were thrown, while they can be seen.
     constexpr double kept_behind = 30.0;
@@ -531,9 +535,9 @@ void World::start_stage(bool again)
                                        return hoop.x >= elephant_.x - kept_behind;
                                    });
     hoops_.erase(hoops_.begin(), gone);
-    stage_first_ = hoops_.size();
-    next_hoop_ = stage_first_;
-    next_call_ = stage_first_;
+    fight.first_throw = hoops_.size();
+    next_hoop_ = fight.first_throw;
+    next_call_ = fight.first_throw;
     fight.stage_start = elephant_.x;
     fight.stage_speed_ups = speed_ups_;
     fight.thrown = 0;
@@ -541,7 +545,7 @@ void World::start_stage(bool again)
     {
         // Down already: only the jump onto him again, from a run-up.
         hoops_.clear();
-        stage_first_ = next_hoop_ = next_call_ = 0;
+        fight.first_throw = next_hoop_ = next_call_ = 0;
         podium_ = clown.lying_at(elephant_.x + clown.ahead);
         return;
     }

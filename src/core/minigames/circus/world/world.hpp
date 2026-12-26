@@ -66,7 +66,8 @@ struct ClownFight
     bool down = false;       // fallen after the last leg: the podium
     double stage_start = 0.0;
     int stage_speed_ups = 0; // the speed the stage starts with, again after a lost heart
-    std::size_t thrown = 0;  // throws of the stage made so far
+    std::size_t first_throw = 0; // where the throws of the stage start in hoops()
+    std::size_t thrown = 0;      // throws of the stage made so far
     double down_for = 0.0;   // how long the elephant has been down after a lost heart
 };
 
@@ -137,7 +138,6 @@ private:
     std::optional<Podium> podium_;
     std::vector<MicePack> mice_;
     std::optional<ClownFight> fight_;
-    std::size_t stage_first_ = 0; // the first hoop of the stage going on
     Combo salto_;          // X then B: the salto forward
     Combo backward_salto_; // B then X: the salto backward
     Elephant elephant_;

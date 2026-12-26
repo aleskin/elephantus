@@ -41,7 +41,7 @@ constexpr std::array<Place, 5> places{{
 } // namespace
 
 void draw_mice(const std::vector<core::circus::MicePack>& packs, SpriteSet& pictures,
-               double focus_x, double time)
+               double focus_x, double end_x, double time)
 {
     const std::vector<Texture2D>& steps = pictures.textures();
     for (const core::circus::MicePack& pack : packs)
@@ -54,6 +54,10 @@ void draw_mice(const std::vector<core::circus::MicePack>& packs, SpriteSet& pict
         for (std::size_t i = 0; i < places.size(); ++i)
         {
             const float x = static_cast<float>(pack.front) - places[i].back;
+            if (x >= end_x)
+            {
+                continue;
+            }
             const float phase = static_cast<float>(time) * steps_per_second + static_cast<float>(i);
             const float lift = hop * std::abs(std::sin(phase * 1.7f));
             draw_floor_shadow(x, shadow_half_width, shadow_half_depth);

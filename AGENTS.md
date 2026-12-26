@@ -410,10 +410,11 @@ src/render/                raylib: рисование
                            зрителями, Audience — люди и герои других мини-игр), felt (барабан, пьедестал), hoop_parts (кольцо), feather, hud_parts
   minigames/circus/        ce::render::circus
     circus_play            start(): загрузка уровней, CircusMinigame, draw_scene
-    scene                  кадр: место, предметы, слоник
-    hud                    надписи поверх: подсказка кнопок, номер уровня, «упал» / «пройден»
+    scene                  кадр: место, предметы (world.hoops/podium), клоун, слоник, мыши
+    hud                    надписи поверх: подсказка кнопок, номер уровня, «упал» / «пройден», мордочки попыток, сердечки
     elephant_view          как выглядит слоник: модель elephant из assets/models/, иначе серые блоки
     object_views           как выглядят предметы
+    clown_view             бой с клоуном: клоун из assets/sprites/clown (целый, хромает, скачет, лежит), полёт бросков
     mice_view              стая мышей: кадры бега из assets/sprites/mouse, иначе серые шары
     locations/             одно место — один файл: arena, позже street, …; реестр по имени
     obstacles/             вид обруча — один файл: stand, drum, позже клоун, лев, …; реестр по имени

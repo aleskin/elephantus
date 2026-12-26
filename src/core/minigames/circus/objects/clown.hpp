@@ -26,7 +26,7 @@ struct ClownStage
 struct Clown
 {
     static constexpr int default_hearts = 3;
-    static constexpr double default_ahead = 16.0;
+    static constexpr double default_ahead = 8.0;
     static constexpr double default_reach = 6.0;
     // The clown lying on the floor, a podium to land on.
     static constexpr double lying_width = 2.0;

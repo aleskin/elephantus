@@ -19,6 +19,7 @@ struct Props
         , feather(assets / "sprites" / "feather")
         , cup(assets / "sprites" / "podium")
         , mice(assets / "sprites" / "mouse")
+        , clown(assets / "sprites" / "clown")
     {
     }
 
@@ -26,6 +27,7 @@ struct Props
     SpriteSet feather;
     SpriteSet cup;
     SpriteSet mice;
+    SpriteSet clown;
 };
 
 } // namespace ce::render

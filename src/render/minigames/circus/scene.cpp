@@ -1,6 +1,7 @@
 #include "render/minigames/circus/scene.hpp"
 
 #include "render/camera.hpp"
+#include "render/minigames/circus/clown_view.hpp"
 #include "render/minigames/circus/elephant_view.hpp"
 #include "render/minigames/circus/locations/location.hpp"
 #include "render/minigames/circus/mice_view.hpp"
@@ -11,6 +12,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace ce::render::circus
 {
@@ -60,17 +62,22 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
     {
         const OnStageLine on_stage(stage);
         // The obstacles first: the drum and the feather write no depth, the elephant is in front.
-        for (const core::circus::LevelObject& object : level.objects)
+        draw_clown(world, shown.x, props, world.time());
+        draw_thrown_hoops(world, shown.x, props, focus_x);
+        const bool clown_down = world.fight() && world.fight()->down;
+        if (world.podium() && !clown_down &&
+            std::abs(world.podium()->x - focus_x) <= visible_half_width)
         {
-            if (std::abs(core::circus::object_x(object) - focus_x) <= visible_half_width)
-            {
-                draw_object(object, props);
-            }
+            draw_podium(*world.podium(), props);
         }
         draw_floor_shadow(elephant_feet_x(shown, elephant != nullptr), shadow_half_width(shown.y),
                           elephant_shadow_half_depth);
         draw_elephant(shown, elephant, world.time());
-        draw_mice(world.mice(), props.mice, focus_x, world.time());
+        // In the fight the mice run into the clown's leg and are gone.
+        const double mice_end = world.fight() && level.clown && !world.fight()->down
+                                    ? shown.x + level.clown->ahead
+                                    : std::numeric_limits<double>::infinity();
+        draw_mice(world.mice(), props.mice, focus_x, mice_end, world.time());
     }
     EndMode3D();
     return GetWorldToScreen(Vector3{static_cast<float>(shown.x),

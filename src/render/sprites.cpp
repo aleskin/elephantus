@@ -61,23 +61,25 @@ const std::vector<Texture2D>& SpriteSet::textures()
     return textures_;
 }
 
-void draw_picture(const Texture2D& texture, Vector3 feet, float height, Color tint)
+void draw_picture(const Texture2D& texture, Vector3 feet, float height, Color tint, bool mirrored)
 {
     const float width = height * static_cast<float>(texture.width) / texture.height;
     const float left = feet.x - width / 2.0f;
     const float right = feet.x + width / 2.0f;
     const float top = feet.y + height;
+    const float u_left = mirrored ? 1.0f : 0.0f;
+    const float u_right = 1.0f - u_left;
     rlSetTexture(texture.id);
     rlBegin(RL_QUADS);
     rlColor4ub(tint.r, tint.g, tint.b, tint.a);
     rlNormal3f(0.0f, 0.0f, 1.0f);
-    rlTexCoord2f(0.0f, 0.0f);
+    rlTexCoord2f(u_left, 0.0f);
     rlVertex3f(left, top, feet.z);
-    rlTexCoord2f(0.0f, 1.0f);
+    rlTexCoord2f(u_left, 1.0f);
     rlVertex3f(left, feet.y, feet.z);
-    rlTexCoord2f(1.0f, 1.0f);
+    rlTexCoord2f(u_right, 1.0f);
     rlVertex3f(right, feet.y, feet.z);
-    rlTexCoord2f(1.0f, 0.0f);
+    rlTexCoord2f(u_right, 0.0f);
     rlVertex3f(right, top, feet.z);
     rlEnd();
     rlSetTexture(rlGetTextureIdDefault());

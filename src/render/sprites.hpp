@@ -32,6 +32,8 @@ private:
 };
 
 // A flat picture standing upright and facing the camera (+z), its bottom middle at `feet`.
-void draw_picture(const Texture2D& texture, Vector3 feet, float height, Color tint);
+// `mirrored` turns it left to right.
+void draw_picture(const Texture2D& texture, Vector3 feet, float height, Color tint,
+                  bool mirrored = false);
 
 } // namespace ce::render
