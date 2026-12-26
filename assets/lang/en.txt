@@ -133,6 +133,7 @@ no_attempts = No tries left! Points: {n}
 record_press = {record}. Press {button}
 
 [circus]
+get_up = Ouch! Press {button} to get up!
 hold = hold
 walk = — walk on two legs
 then = then

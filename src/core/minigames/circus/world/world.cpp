@@ -89,7 +89,7 @@ World::World(LevelData level, Tunables tunables)
         fight_ = ClownFight{};
         fight_->hearts = level_.clown->hearts;
         fight_->x = elephant_.x + level_.clown->ahead;
-        start_stage(false);
+        start_stage();
     }
 }
 
@@ -183,7 +183,8 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         if (fight_ && fight_->hearts > 0)
         {
             fight_->down_for += dt;
-            if (fight_->down_for >= tunables_.restart_delay)
+            run_away(dt);
+            if (input.pressed(GameButton::A))
             {
                 get_up();
             }
@@ -469,7 +470,7 @@ void World::run_away(double dt)
 {
     for (MicePack& pack : mice_)
     {
-        if (pack.state == PackState::Gone)
+        if (pack.state == PackState::Gone || pack.state == PackState::Fled)
         {
             pack.speed += run_away_boost * dt;
             pack.front += pack.speed * dt;
@@ -510,72 +511,109 @@ void World::run_clown(std::vector<Event>& events)
     if (fight.stage + 1 < clown.stages.size())
     {
         ++fight.stage;
-        start_stage(false);
+        start_stage();
         return;
     }
     fight.down = true;
-    mice_.clear();
+    std::erase_if(mice_,
+                  [](const MicePack& pack)
+                  {
+                      return pack.state != PackState::Fled;
+                  });
     const double after_hoops = hoops_.empty() ? fight.x : hoops_.back().x + clown.lying_width;
     podium_ = clown.lying_at(std::max(fight.x, after_hoops));
     events.push_back(Event{EventKind::ClownFell});
 }
 
-void World::start_stage(bool again)
+void World::start_stage()
 {
-    const Clown& clown = *level_.clown;
-    ClownFight& fight = *fight_;
-    if (again)
-    {
-        hoops_.resize(fight.first_throw);
-    }
+    drop_far_hoops();
+    fight_->first_throw = hoops_.size();
+    fight_->on_floor = 0;
+    fight_->stage_speed_ups = speed_ups_;
+    lay_out_stage(elephant_.x, std::nullopt);
+}
+
+void World::drop_far_hoops()
+{
     // The hoops of the stages before stay where they were thrown, while they can be seen.
     constexpr double kept_behind = 30.0;
-    const auto gone = std::find_if(hoops_.begin(), hoops_.end(),
-                                   [this](const Hoop& hoop)
-                                   {
-                                       return hoop.x >= elephant_.x - kept_behind;
-                                   });
-    hoops_.erase(hoops_.begin(), gone);
-    fight.first_throw = hoops_.size();
-    next_hoop_ = fight.first_throw;
-    next_call_ = fight.first_throw;
-    fight.stage_start = elephant_.x;
-    fight.stage_speed_ups = speed_ups_;
-    fight.thrown = 0;
-    if (fight.down)
-    {
-        // Down already: only the jump onto him again, from a run-up.
-        hoops_.clear();
-        fight.first_throw = next_hoop_ = next_call_ = 0;
-        podium_ = clown.lying_at(elephant_.x + clown.ahead);
-        return;
-    }
-    const ClownStage& stage = clown.stages[fight.stage];
+    std::erase_if(hoops_,
+                  [this](const Hoop& hoop)
+                  {
+                      return hoop.x < elephant_.x - kept_behind;
+                  });
+}
+
+void World::lay_out_stage(double from, std::optional<Hoop> reused)
+{
+    ClownFight& fight = *fight_;
+    const ClownStage& stage = level_.clown->stages[fight.stage];
+    fight.thrown = reused ? 1 : 0;
     for (std::size_t i = 0; i < stage.throws.size(); ++i)
     {
         Hoop hoop;
-        hoop.x = elephant_.x + stage.throws[i];
+        hoop.x = from + stage.throws[i];
         hoop.look = std::string{pick_hoop_look(level_.seed, fight.stage * 32 + i)};
-        hoops_.push_back(hoop);
+        hoops_.push_back(i == 0 && reused ? *reused : hoop);
     }
+    next_hoop_ = fight.first_throw;
+    next_call_ = fight.first_throw;
     Mice mice = stage.mice;
-    mice.x += elephant_.x;
-    mice_ = {MicePack{mice}};
+    mice.x += from;
+    std::erase_if(mice_,
+                  [](const MicePack& pack)
+                  {
+                      return pack.state != PackState::Fled;
+                  });
+    mice_.push_back(MicePack{mice});
+}
+
+double World::run_up() const
+{
+    return speed() * (tunables_.call_lead + tunables_.air_time() / 2.0) + Elephant::body_radius;
 }
 
 void World::get_up()
 {
+    ClownFight& fight = *fight_;
     Elephant fresh;
     fresh.x = elephant_.x;
+    fresh.state = ElephantState::Rising;
     elephant_ = fresh;
     previous_elephant_ = elephant_;
     salto_.reset();
     backward_salto_.reset();
     salto_hoops_ = 0;
-    speed_ups_ = fight_->stage_speed_ups;
-    fight_->down_for = 0.0;
-    fight_->x = elephant_.x + level_.clown->ahead;
-    start_stage(true);
+    speed_ups_ = fight.stage_speed_ups;
+    fight.down_for = 0.0;
+    if (fight.down)
+    {
+        // Down already: only the jump onto him again. Too close for a run-up - he crawls away.
+        if (podium_->left() < elephant_.x + run_up())
+        {
+            podium_ = level_.clown->lying_at(elephant_.x + level_.clown->ahead);
+        }
+        next_hoop_ = hoops_.size();
+        next_call_ = hoops_.size();
+        return;
+    }
+    // What he has thrown stays on the floor. The elephant walks past what it ran into; what lies
+    // farther ahead is the first throw of the stage again.
+    hoops_.resize(fight.first_throw + fight.thrown);
+    std::optional<Hoop> reused;
+    while (!hoops_.empty() && hoops_.back().x >= elephant_.x + run_up())
+    {
+        reused = hoops_.back();
+        hoops_.pop_back();
+    }
+    drop_far_hoops();
+    fight.first_throw = hoops_.size();
+    fight.on_floor = hoops_.size() + (reused ? 1 : 0);
+    const double first = level_.clown->stages[fight.stage].throws.empty()
+                             ? 0.0
+                             : level_.clown->stages[fight.stage].throws.front();
+    lay_out_stage(reused ? reused->x - first : elephant_.x, reused);
 }
 
 void World::finish(std::vector<Event>& events)
@@ -629,6 +667,10 @@ void World::fall(EventKind why, std::vector<Event>& events)
     {
         --fight_->hearts;
         fight_->down_for = 0.0;
+        for (MicePack& pack : mice_)
+        {
+            pack.state = pack.state == PackState::Waiting ? pack.state : PackState::Fled;
+        }
         events.push_back(Event{EventKind::HeartLost});
     }
 }

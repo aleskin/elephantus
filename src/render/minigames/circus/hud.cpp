@@ -103,6 +103,14 @@ void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels,
     {
         return;
     }
+    if (game.world().elephant().state == core::circus::ElephantState::Fallen)
+    {
+        // Only in the fight with a heart left: elsewhere the run message is up (CEL-00150).
+        draw_big_centred(
+            core::tr("circus.get_up", {{"button", label_of(labels, core::GameButton::A)}}), 150,
+            button_colour);
+        return;
+    }
     if (const auto state = game.world().elephant().state;
         state == core::circus::ElephantState::Standing ||
         state == core::circus::ElephantState::Rising)

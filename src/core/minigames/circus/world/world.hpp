@@ -39,7 +39,7 @@ enum class EventKind
     ClownThrow, // he throws the next thing to jump over
     ClownHit,   // the mice ran into his leg: the next stage
     ClownFell,  // the last leg: he lies down, the podium to land on
-    HeartLost,  // a mistake in the fight: minus a heart, the stage starts over
+    HeartLost,  // a mistake in the fight: minus a heart, A gets the elephant up
     LevelFinished,
 };
 
@@ -64,11 +64,11 @@ struct ClownFight
     int legs = 0;            // legs hit by the mice
     double x = 0.0;          // where the clown is
     bool down = false;       // fallen after the last leg: the podium
-    double stage_start = 0.0;
     int stage_speed_ups = 0; // the speed the stage starts with, again after a lost heart
     std::size_t first_throw = 0; // where the throws of the stage start in hoops()
     std::size_t thrown = 0;      // throws of the stage made so far
-    double down_for = 0.0;   // how long the elephant has been down after a lost heart
+    std::size_t on_floor = 0;    // hoops() before this one landed while the elephant was down
+    double down_for = 0.0;       // how long it has been down after a lost heart
 };
 
 // One level being played: the elephant, the objects and the rules from SPEC.md.
@@ -98,7 +98,7 @@ public:
     int speed_ups() const;
     bool finished() const;
     // The elephant is down and the level starts over. In the fight only once the hearts are
-    // out: before that it gets up and the stage starts over.
+    // out: before that A gets it up and the fight goes on from the same place.
     bool failed() const;
 
     std::vector<Event> step(const InputFrame& input, double dt);
@@ -117,9 +117,16 @@ private:
     void run_mice(double dt, std::vector<Event>& events);
     void run_away(double dt);
     void run_clown(std::vector<Event>& events);
-    // Lays out the throws and the mice of the stage from where the elephant is.
-    void start_stage(bool again);
+    // The throws and the mice of the stage from where the elephant is, all of them to do; what
+    // lies on the floor stays. `reused` - lands as the first throw what lies ahead already.
+    void start_stage();
+    void lay_out_stage(double from, std::optional<Hoop> reused);
+    void drop_far_hoops();
+    // Owner (2026-12-26, CEL-00150): after a lost heart the screen stays as it is; A gets the
+    // elephant up, and it has to do all the throws of the stage again before the mice.
     void get_up();
+    // The shortest way to an obstacle that still leaves time for "Alle-op!" and the jump.
+    double run_up() const;
     bool fallen() const;
     void finish(std::vector<Event>& events);
     void fall(EventKind why, std::vector<Event>& events);

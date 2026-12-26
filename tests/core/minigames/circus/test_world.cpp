@@ -1495,14 +1495,18 @@ bool mice_due(const World& world)
 void follow_the_voice_and_the_squeak(Player& player, long empty_after = -1)
 {
     World& world = player.world;
-    player.stand_up();
+    if (world.elephant().state == ElephantState::Standing ||
+        world.elephant().state == ElephantState::Rising)
+    {
+        player.stand_up();
+    }
     const int wait = steps_in(world.tunables().call_lead - 2.0 * dt);
     long calls = 0;
     int countdown = -1;
     bool empty_done = false;
     for (int i = 0; i < 40000 && !world.failed() && !world.finished(); ++i)
     {
-        if (world.elephant().state == ElephantState::Standing)
+        if (world.elephant().state == ElephantState::Fallen)
         {
             // Up again after a lost heart: a fresh press of A.
             player.run(dt, "");
@@ -1668,7 +1672,8 @@ TEST(World, TheClownThrowsWhenTheElephantIsInHisReach)
     EXPECT_GT(world.fight()->x, world.elephant().x);
 }
 
-TEST(World, AMistakeInTheFightCostsAHeartAndTheStageStartsOver)
+// Owner (2026-12-26, CEL-00150): after a lost heart nothing on the screen changes until A.
+TEST(World, AfterALostHeartTheElephantLiesUntilAIsPressed)
 {
     World world{level_with_clown(2)};
     Player player{world};
@@ -1679,23 +1684,109 @@ TEST(World, AMistakeInTheFightCostsAHeartAndTheStageStartsOver)
     EXPECT_EQ(world.fight()->hearts, 2);
     EXPECT_FALSE(world.failed());
 
-    player.run(world.tunables().restart_delay + dt, "");
-    EXPECT_EQ(world.elephant().state, ElephantState::Standing);
-    ASSERT_EQ(world.hoops().size(), 1u);
-    EXPECT_NEAR(world.hoops().front().x, world.elephant().x + 8.0, 1e-9);
+    const double x = world.elephant().x;
+    player.run(5.0, "");
+    EXPECT_EQ(world.elephant().state, ElephantState::Fallen);
+    EXPECT_DOUBLE_EQ(world.elephant().x, x);
+
+    player.stand_up();
+    EXPECT_EQ(world.elephant().state, ElephantState::Walking);
+    EXPECT_NEAR(world.elephant().x, x, 0.1);
     ASSERT_EQ(world.mice().size(), 1u);
     EXPECT_EQ(world.mice().front().state, PackState::Waiting);
-    EXPECT_EQ(world.fight()->thrown, 0u);
 
     for (int heart = 0; heart < 2; ++heart)
     {
-        player.stand_up();
         player.run(0.5, "a");
         player.run(world.tunables().fall_grace + 2.0 * dt, "");
-        player.run(world.tunables().restart_delay + dt, "");
+        player.run(dt, "a");
     }
     EXPECT_EQ(world.fight()->hearts, 0);
     EXPECT_TRUE(world.failed());
+}
+
+// Owner (2026-12-26, CEL-00150): "passed four and fell at the fifth - get up, five again, and
+// then the mice"; what has been thrown stays on the floor.
+TEST(World, AfterALostHeartAllTheThrowsOfTheStageAreToDoAgain)
+{
+    LevelData data = level_with_clown(1);
+    data.clown->stages[0].throws = {8.0, 14.0, 20.0};
+    data.clown->stages[0].mice = Mice{21.0};
+    World world{data};
+    Player player{world};
+    player.stand_up();
+    const double second = world.hoops()[1].x;
+    const int wait = steps_in(world.tunables().call_lead - 2.0 * dt);
+    while (!player.saw(EventKind::TrickCall))
+    {
+        player.run(dt, "a");
+    }
+    player.run(wait * dt, "a");
+    player.jump("a");
+    while (world.elephant().state != ElephantState::Fallen) // walks into the second one
+    {
+        player.run(dt, "a");
+    }
+    EXPECT_TRUE(player.saw(EventKind::HoopTouched));
+    player.run(1.0, "");
+    player.run(dt, "a");
+    ASSERT_EQ(world.hoops().size(), 5u); // two on the floor, three to do
+    EXPECT_DOUBLE_EQ(world.hoops()[1].x, second);
+    EXPECT_EQ(world.fight()->first_throw, 2u);
+    EXPECT_GT(world.hoops()[2].x, world.elephant().x + 4.0);
+    EXPECT_NEAR(world.mice().back().mice.x, world.hoops()[4].x + 1.0, 1e-9);
+
+    follow_the_voice_and_the_squeak(player);
+    EXPECT_TRUE(world.finished());
+    EXPECT_EQ(count_of(player, EventKind::HeartLost), 1);
+    EXPECT_EQ(count_of(player, EventKind::HoopPassed), 4);
+}
+
+TEST(World, AThrowStillAheadOfTheFallenElephantIsTheFirstOneAgain)
+{
+    LevelData data = level_with_clown(1);
+    data.clown->stages[0].throws = {8.0, 14.0};
+    data.clown->stages[0].mice = Mice{15.0};
+    World world{data};
+    Player player{world};
+    player.stand_up();
+    const double first = world.hoops().front().x;
+    while (!player.saw(EventKind::ClownThrow))
+    {
+        player.run(dt, "a");
+    }
+    player.run(world.tunables().fall_grace + 2.0 * dt, "");
+    ASSERT_EQ(world.elephant().state, ElephantState::Fallen);
+    player.run(dt, "a");
+    ASSERT_EQ(world.hoops().size(), 2u);
+    EXPECT_DOUBLE_EQ(world.hoops()[0].x, first);
+    EXPECT_DOUBLE_EQ(world.hoops()[1].x, first + 6.0);
+    EXPECT_EQ(world.fight()->thrown, 1u);
+}
+
+TEST(World, MiceThatHitTheElephantRunOnAndHitNobody)
+{
+    World world{level_with_clown(1)};
+    Player player{world};
+    player.stand_up();
+    const int wait = steps_in(world.tunables().call_lead - 2.0 * dt);
+    while (!player.saw(EventKind::TrickCall))
+    {
+        player.run(dt, "a");
+    }
+    player.run(wait * dt, "a");
+    player.jump("a");
+    while (world.elephant().state != ElephantState::Fallen)
+    {
+        player.run(dt, "a");
+    }
+    EXPECT_TRUE(player.saw(EventKind::MiceHit));
+    const double front = world.mice().front().front;
+    player.run(3.0, "");
+    EXPECT_GT(world.mice().front().front, front + 10.0);
+    player.stand_up();
+    player.run(0.5, "a");
+    EXPECT_FALSE(player.saw(EventKind::ClownHit));
 }
 
 TEST(World, EveryPackOfMiceHitsALegAndTheLastOneFellsTheClown)

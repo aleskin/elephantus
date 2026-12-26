@@ -42,6 +42,7 @@ constexpr float hand_front = 0.9f;
 constexpr float hand_height = 3.2f;
 constexpr float arc_height = 0.8f;
 constexpr double flight_metres = 2.5;
+constexpr double fall_down_time = 0.5;
 constexpr Color stand_in_red{200, 40, 40, 255};
 constexpr Color stand_in_white{240, 236, 228, 255};
 
@@ -161,7 +162,11 @@ void draw_thrown_hoops(const core::circus::World& world, double elephant_x, Prop
             continue;
         }
         const double thrown_at = hoop.x - reach;
-        const double p = world.fight() ? (elephant_x - thrown_at) / flight_metres : 1.0;
+        // While the elephant is down the thing in the air comes down by itself.
+        const double p = world.fight() && i >= world.fight()->on_floor
+                             ? (elephant_x - thrown_at) / flight_metres +
+                                   world.fight()->down_for / fall_down_time
+                             : 1.0;
         if (p >= 1.0)
         {
             draw_hoop(hoop, props);

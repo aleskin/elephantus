@@ -31,6 +31,7 @@ enum class PackState
     Waiting, // the elephant has not reached x yet
     Running, // after the elephant
     Gone,    // ran past it: off they go, faster and faster
+    Fled,    // the elephant fell in the fight: they run on too, but hit nobody
 };
 
 // One pack on its run.

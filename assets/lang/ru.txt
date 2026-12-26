@@ -133,6 +133,7 @@ no_attempts = Попытки кончились! Очки: {n}
 record_press = {record}. Нажми {button}
 
 [circus]
+get_up = Ой! Нажми {button} — вставай!
 hold = держи
 walk = — идти на двух ногах
 then = потом
