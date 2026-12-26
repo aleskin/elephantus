@@ -184,38 +184,7 @@ def fal_body(model, prompt, srcs):
     return model["id"] + "/" + model.get("text", "text-to-image"), body
 
 
-def generate_fal(model, prompt, srcs, out_dir, n, seed):
-    endpoint, body = fal_body(model, prompt, srcs)
-    os.makedirs(out_dir, exist_ok=True)
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    files = []
-    started = time.time()
-    for i in range(n):
-        if seed is not None:
-            body["seed"] = seed + i
-        try:
-            result = fal_request(endpoint, body)
-        except urllib.error.HTTPError as e:
-            return files, f"HTTP {e.code}: {e.read().decode(errors='replace')[:300]}", 0.0
-        except (urllib.error.URLError, TimeoutError) as e:
-            return files, f"network: {e}", 0.0
-        for k, item in enumerate(result.get("images", [])):
-            path = os.path.join(out_dir, f"{stamp}-{i + 1}{'-' + str(k + 1) if k else ''}.png")
-            url = item.get("url", "")
-            if url.startswith("data:"):
-                with open(path, "wb") as f:
-                    f.write(base64.b64decode(url.split(",", 1)[1]))
-            elif url:
-                urllib.request.urlretrieve(url, path)
-            else:
-                continue
-            files.append(path)
-    return files, None, time.time() - started
-
-
-def generate(model, prompt, srcs, out_dir, n, seed):
-    if model.get("provider") == "fal":
-        return generate_fal(model, prompt, srcs, out_dir, n, seed)
+def together_body(model, prompt, srcs):
     width, height = (int(v) for v in model.get("size", "1024x1024").split("x"))
     body = {
         "model": model["id"],
@@ -233,6 +202,28 @@ def generate(model, prompt, srcs, out_dir, n, seed):
         if len(srcs) > limit:
             print(f"art: {model['id']} takes at most {limit} drawings - the rest are skipped")
         body["reference_images"] = [data_uri(src) for src in srcs[:limit]]
+    return body
+
+
+def save_image(item, path):
+    """Saves one picture of an answer: base64, a data: link or a web link. False - no picture."""
+    url = item.get("url") or ""
+    encoded = item.get("b64_json") or (url.split(",", 1)[1] if url.startswith("data:") else "")
+    if encoded:
+        with open(path, "wb") as f:
+            f.write(base64.b64decode(encoded))
+    elif url:
+        urllib.request.urlretrieve(url, path)
+    return bool(encoded or url)
+
+
+def generate(model, prompt, srcs, out_dir, n, seed):
+    if model.get("provider") == "fal":
+        endpoint, body = fal_body(model, prompt, srcs)
+        ask, pictures = (lambda: fal_request(endpoint, body)), "images"
+    else:
+        body = together_body(model, prompt, srcs)
+        ask, pictures = (lambda: request("POST", "/images/generations", body)), "data"
     os.makedirs(out_dir, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     files = []
@@ -241,21 +232,15 @@ def generate(model, prompt, srcs, out_dir, n, seed):
         if seed is not None:
             body["seed"] = seed + i
         try:
-            result = request("POST", "/images/generations", body)
+            result = ask()
         except urllib.error.HTTPError as e:
             return files, f"HTTP {e.code}: {e.read().decode(errors='replace')[:300]}", 0.0
         except (urllib.error.URLError, TimeoutError) as e:
             return files, f"network: {e}", 0.0
-        for item in result.get("data", []):
-            path = os.path.join(out_dir, f"{stamp}-{i + 1}.png")
-            if "b64_json" in item:
-                with open(path, "wb") as f:
-                    f.write(base64.b64decode(item["b64_json"]))
-            elif "url" in item:
-                urllib.request.urlretrieve(item["url"], path)
-            else:
-                continue
-            files.append(path)
+        for k, item in enumerate(result.get(pictures, [])):
+            path = os.path.join(out_dir, f"{stamp}-{i + 1}{'-' + str(k + 1) if k else ''}.png")
+            if save_image(item, path):
+                files.append(path)
     return files, None, time.time() - started
 
 
