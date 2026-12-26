@@ -426,7 +426,7 @@ src/render/                raylib: рисование
     obstacles/             вид обруча — один файл: stand, drum, позже клоун, лев, …; реестр по имени
 src/input/                 клавиатура и джойстики (raylib) → ButtonsDown по привязкам core::Controls;
                            menu — кнопки меню (стрелки, A/B, Esc/Start — выйти из мини-игры)
-src/sound/                 звуки, сделанные кодом при старте, и голоса диктора и клоуна из assets/sounds/voice/: Cue — какой звук, Tune — какая музыка (assets/sounds/music/), Sounds — играть
+src/sound/                 звуки, сделанные кодом при старте, и голоса диктора и клоуна из assets/sounds/voice/, крики попугая и змеи из assets/sounds/animals/: Cue — какой звук, Tune — какая музыка (assets/sounds/music/), Sounds — играть
 src/app/                   main — окно и режим запуска; options — параметры запуска; game_app — GameApp, главный цикл по экранам;
                            player_files — файлы игрока (кнопки, язык, рекорды, сохранение); сценарии и скриншоты (screen_shots — экраны меню)
   dev_tools                только в отладочной сборке: прыжок по уровням, полоска DEV

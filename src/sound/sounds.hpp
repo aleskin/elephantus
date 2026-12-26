@@ -9,8 +9,9 @@
 namespace ce::sound
 {
 
-// Opens the audio device and makes the sounds in code; only the ringmaster's and the clown's
-// voices come from files in assets/sounds/voice/ (CEL-00128, CEL-00129, CEL-00131, CEL-00138). A missing voice file is
+// Opens the audio device and makes the sounds in code; only the cries of the parrot and the
+// snake (assets/sounds/animals/) and the ringmaster's and the clown's voices come from files in
+// assets/sounds/voice/ (CEL-00128, CEL-00129, CEL-00131, CEL-00138). A missing voice file is
 // silent. Without an audio device the game stays silent and plays on.
 class Sounds
 {

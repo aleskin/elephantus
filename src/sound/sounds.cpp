@@ -26,7 +26,7 @@ constexpr float music_volume = 0.4f;
 constexpr double music_fade = 0.5; // seconds
 // A long frame must not leave the music without samples.
 constexpr int music_buffer = 8192;
-constexpr std::size_t cue_count = 16;
+constexpr std::size_t cue_count = 18;
 static_assert(static_cast<std::size_t>(Cue::ClownHurt) + 1 == cue_count);
 
 enum class Shape
@@ -164,6 +164,8 @@ std::vector<short> make(Cue cue)
     case Cue::Bravo:
     case Cue::Praise:
     case Cue::Sigh:
+    case Cue::ParrotCry:
+    case Cue::SnakeHiss:
     case Cue::ClownAlleOp:
     case Cue::ClownLaugh:
     case Cue::ClownHurt:
@@ -202,7 +204,7 @@ const char* music_file(Tune tune)
     return nullptr;
 }
 
-// Every assets/sounds/voice/<prefix>*.wav, sorted, so a new cheer or sigh needs no code.
+// Every <prefix>*.wav of the folder, sorted, so a new cheer, sigh or cry needs no code.
 std::vector<std::filesystem::path> voice_files(const std::filesystem::path& voice,
                                                const std::string& prefix)
 {
@@ -262,6 +264,8 @@ struct Sounds::Bank
     Group sighs;
     Group clown_laughs;
     Group clown_hurts;
+    Group parrot_cries;
+    Group snake_hisses;
     std::mt19937 random{std::random_device{}()};
     std::filesystem::path music_dir;
     Music music{};
@@ -282,6 +286,8 @@ Sounds::Sounds(const std::filesystem::path& assets)
     bank_->sighs.load(assets / "sounds" / "voice", "sigh_");
     bank_->clown_laughs.load(assets / "sounds" / "voice", "clown_laugh_");
     bank_->clown_hurts.load(assets / "sounds" / "voice", "clown_hurt_");
+    bank_->parrot_cries.load(assets / "sounds" / "animals", "parrot_");
+    bank_->snake_hisses.load(assets / "sounds" / "animals", "snake_");
     for (std::size_t i = 0; i < cue_count; ++i)
     {
         if (const char* file = voice_file(static_cast<Cue>(i)))
@@ -319,8 +325,8 @@ Sounds::~Sounds()
                 UnloadSound(sound);
             }
         }
-        for (const Group* group :
-             {&bank_->praises, &bank_->sighs, &bank_->clown_laughs, &bank_->clown_hurts})
+        for (const Group* group : {&bank_->praises, &bank_->sighs, &bank_->clown_laughs,
+                                   &bank_->clown_hurts, &bank_->parrot_cries, &bank_->snake_hisses})
         {
             for (const Sound& sound : group->sounds)
             {
@@ -364,6 +370,11 @@ void Sounds::play(Cue cue)
     {
         hush_voice();
         play_one_of(cue == Cue::ClownLaugh ? bank_->clown_laughs : bank_->clown_hurts);
+        return;
+    }
+    if (cue == Cue::ParrotCry || cue == Cue::SnakeHiss)
+    {
+        play_one_of(cue == Cue::ParrotCry ? bank_->parrot_cries : bank_->snake_hisses);
         return;
     }
     if (cue == Cue::AlleOp || cue == Cue::ClownAlleOp)

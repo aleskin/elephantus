@@ -15,15 +15,35 @@ namespace ce::render::snake
 namespace
 {
 
-// Owner (2026-12-19, CEL-00128): the ringmaster calls the trick and says "bravo" on the podium.
-std::vector<sound::Cue> cues_for(core::snake::EventKind kind)
+// Owner (2026-12-26, CEL-00154): the parrot cries when it flies up, the snake hisses when it
+// presses itself down; up, down does both.
+std::vector<sound::Cue> move_cues(core::snake::Pose pose)
 {
-    switch (kind)
+    switch (pose)
+    {
+    case core::snake::Pose::FlyTogether:
+        return {sound::Cue::Jump, sound::Cue::ParrotCry};
+    case core::snake::Pose::ParrotUp:
+        return {sound::Cue::ParrotCry, sound::Cue::SnakeHiss};
+    case core::snake::Pose::Ducked:
+        return {sound::Cue::SnakeHiss};
+    case core::snake::Pose::Normal:
+    case core::snake::Pose::WingsOpen:
+    case core::snake::Pose::Pressed:
+        return {};
+    }
+    return {};
+}
+
+// Owner (2026-12-19, CEL-00128): the ringmaster calls the trick and says "bravo" on the podium.
+std::vector<sound::Cue> cues_for(const core::snake::Event& event)
+{
+    switch (event.kind)
     {
     case core::snake::EventKind::TrickCall:
         return {sound::Cue::AlleOp};
     case core::snake::EventKind::MoveStarted:
-        return {sound::Cue::Jump};
+        return move_cues(event.pose);
     case core::snake::EventKind::Landed:
         return {sound::Cue::Land};
     case core::snake::EventKind::ObstaclePassed:
@@ -69,7 +89,7 @@ protected:
 
     std::vector<sound::Cue> cues_of(const core::snake::Event& event) const override
     {
-        return cues_for(event.kind);
+        return cues_for(event);
     }
 };
 

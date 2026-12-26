@@ -12,6 +12,9 @@ The ringmaster voice in `assets/sounds/voice/` is generated with Together AI tex
 (Cartesia sonic-3) from the lines in `art/voice/lines.txt`; it is shared under the MIT license with
 the code.
 
+The cries of the parrot and the snake in `assets/sounds/animals/` are generated with ElevenLabs
+sound effects through fal.ai; they are shared under the MIT license with the code.
+
 The music in `assets/sounds/music/` is made from tunes hummed by Polina Leskina, written down in
 `art/music/`; it is shared under the MIT license with the code.
 
