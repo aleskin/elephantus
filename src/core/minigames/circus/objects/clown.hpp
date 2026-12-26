@@ -29,11 +29,10 @@ struct Clown
     static constexpr double default_ahead = 8.0;
     static constexpr double default_reach = 6.0;
     // Owner (2026-12-26): the clown lying on the floor is big, and the elephant lands on his
-    // belly - the podium is the top of the belly, just under the top of the 1.3 m jump. He is
-    // a wall only to walk into: any jump is over his soft shoes.
+    // belly - the podium is the top of the belly, just under the top of the 1.3 m jump. Nobody
+    // runs into him, he is not a wall: the elephant stops at his shoes.
     static constexpr double lying_width = 1.6;
     static constexpr double lying_height = 1.2;
-    static constexpr double lying_wall = 0.05;
     // From the middle of the belly to the tips of his shoes.
     static constexpr double lying_feet = 1.3;
 

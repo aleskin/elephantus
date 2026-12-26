@@ -180,10 +180,14 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     }
     if (fallen())
     {
-        if (fight_ && fight_->hearts > 0)
+        if (fight_)
         {
             fight_->down_for += dt;
             run_away(dt);
+        }
+        if (fight_ && fight_->hearts > 0)
+        {
+            run_clown(events);
             if (input.pressed(GameButton::A))
             {
                 get_up();
@@ -366,7 +370,12 @@ void World::leap_onto_clown()
         return;
     }
     const double way = podium_->x - elephant_.x;
-    const double usual = tunables_.time_down_to(podium_->height);
+    // Whatever the jump of the config is, the top is this much over the belly: with less, a step
+    // of the simulation could miss it.
+    constexpr double over_belly = 0.1;
+    const double usual =
+        (std::sqrt(2.0 * tunables_.gravity * (podium_->height + over_belly)) / tunables_.gravity) +
+        std::sqrt(2.0 * over_belly / tunables_.gravity);
     // Halfway between "the same jump, only faster" and "the same speed, only higher".
     const double time = std::max(usual, std::sqrt(usual * way / speed()));
     leap_ = Leap{way / time, time};
@@ -447,14 +456,15 @@ void World::check_hoops(std::vector<Event>& events)
 
 void World::check_podium(std::vector<Event>& events)
 {
-    if (finished_ || fallen())
+    // The lying clown is not a wall: nobody runs into him.
+    if (finished_ || fallen() || fight_)
     {
         return;
     }
     // TODO(CEL-00053): running into the side of the podium is a fall for now.
     const bool in_front = elephant_.x < podium_->left();
     const bool reaches = elephant_.x + Elephant::body_radius > podium_->left();
-    if (in_front && reaches && elephant_.y < podium_->wall_height())
+    if (in_front && reaches && elephant_.y < podium_->height)
     {
         fall(EventKind::PodiumHit, events);
     }
@@ -524,11 +534,12 @@ void World::run_clown(std::vector<Event>& events)
         ++fight.thrown;
         events.push_back(Event{EventKind::ClownThrow});
     }
-    const bool hit = std::any_of(mice_.begin(), mice_.end(),
-                                 [&fight](const MicePack& pack)
-                                 {
-                                     return pack.state == PackState::Gone && pack.front >= fight.x;
-                                 });
+    const bool hit =
+        std::erase_if(mice_,
+                      [&fight](const MicePack& pack)
+                      {
+                          return pack.state == PackState::Gone && pack.front >= fight.x;
+                      }) > 0;
     if (!hit)
     {
         return;
@@ -551,9 +562,8 @@ void World::run_clown(std::vector<Event>& events)
                   {
                       return pack.state != PackState::Fled;
                   });
-    // Room to land after the last hoop before his shoes.
-    const double room =
-        speed() * tunables_.air_time() / 2.0 + Clown::lying_feet + 2.0 * Elephant::body_radius;
+    // The latest jump over the last hoop still lands before his shoes.
+    const double room = speed() * tunables_.air_time() + Clown::lying_feet + Elephant::body_radius;
     const double after_hoops = hoops_.empty() ? fight.x : hoops_.back().x + room;
     podium_ = clown.lying_at(std::max(fight.x, after_hoops));
     events.push_back(Event{EventKind::ClownFell});
@@ -598,7 +608,7 @@ void World::lay_out_stage(double from, std::optional<Hoop> reused)
     std::erase_if(mice_,
                   [](const MicePack& pack)
                   {
-                      return pack.state != PackState::Fled;
+                      return pack.state == PackState::Waiting || pack.state == PackState::Running;
                   });
     mice_.push_back(MicePack{mice});
 }
@@ -623,13 +633,20 @@ void World::get_up()
     fight.down_for = 0.0;
     if (fight.down)
     {
-        // Down already: only the jump onto him again. Fell past his shoes - he crawls away.
-        if (elephant_.x > stop_at_clown() + 0.01)
+        // Down already: on to the jump onto him. Fell on him - he crawls away.
+        if (elephant_.x >= podium_->left())
         {
             podium_ = level_.clown->lying_at(elephant_.x + level_.clown->ahead);
         }
-        next_hoop_ = hoops_.size();
-        next_call_ = hoops_.size();
+        // What he has thrown farther than the run-up is still to be jumped.
+        next_hoop_ =
+            static_cast<std::size_t>(std::count_if(hoops_.begin(), hoops_.end(),
+                                                   [near = elephant_.x + run_up()](const Hoop& hoop)
+                                                   {
+                                                       return hoop.x < near;
+                                                   }));
+        next_call_ = next_hoop_;
+        fight.on_floor = hoops_.size();
         return;
     }
     // What he has thrown stays on the floor. The elephant walks past what it ran into; what lies
@@ -703,7 +720,8 @@ void World::fall(EventKind why, std::vector<Event>& events)
         fight_->down_for = 0.0;
         for (MicePack& pack : mice_)
         {
-            pack.state = pack.state == PackState::Waiting ? pack.state : PackState::Fled;
+            // Owner (2026-12-26): mice jumped well still hit the clown, whatever happens next.
+            pack.state = pack.state == PackState::Running ? PackState::Fled : pack.state;
         }
         events.push_back(Event{EventKind::HeartLost});
     }

@@ -1493,7 +1493,8 @@ bool mice_due(const World& world)
 // `empty_after` set, also does one salto backward on the empty floor right after landing
 // from that hoop (the hidden trick of level 4).
 void follow_the_voice_and_the_squeak(Player& player, long empty_after = -1,
-                                     bool until_clown_falls = false)
+                                     bool until_clown_falls = false, long until_mice = 0,
+                                     long until_hoops = 0)
 {
     World& world = player.world;
     if (world.elephant().state == ElephantState::Standing ||
@@ -1507,7 +1508,9 @@ void follow_the_voice_and_the_squeak(Player& player, long empty_after = -1,
     bool empty_done = false;
     for (int i = 0; i < 40000 && !world.failed() && !world.finished(); ++i)
     {
-        if (until_clown_falls && world.fight()->down)
+        if ((until_clown_falls && world.fight()->down) ||
+            (until_mice > 0 && count_of(player, EventKind::MicePassed) >= until_mice) ||
+            (until_hoops > 0 && count_of(player, EventKind::HoopPassed) >= until_hoops))
         {
             return;
         }
@@ -1866,6 +1869,194 @@ TEST(World, AfterAFallAtTheLyingClownHeStaysWhereHeIs)
     ASSERT_EQ(world.elephant().state, ElephantState::Fallen);
     player.stand_up();
     EXPECT_DOUBLE_EQ(world.podium()->x, clown);
+    player.jump("a");
+    player.run(1.0, "a");
+    EXPECT_TRUE(world.finished());
+}
+
+TEST(World, TheBellyIsReachedWithAnyJumpHeightOfTheConfig)
+{
+    for (const double height : {0.8, 1.0, 1.1, 1.2, 1.25, 1.3, 2.0})
+    {
+        for (const double speed : {3.0, 4.5, 6.0})
+        {
+            SCOPED_TRACE(testing::Message() << height << " m, " << speed << " m/s");
+            World world{level_with_clown(1)};
+            Player player{world};
+            fell_the_clown(player);
+            Tunables tunables = world.tunables();
+            tunables.jump_height = height;
+            tunables.walk_speed = speed;
+            world.set_tunables(tunables);
+            player.run(4.0, "a");
+            player.jump("a");
+            player.run(1.5, "a");
+            EXPECT_TRUE(world.finished());
+            EXPECT_FALSE(player.saw(EventKind::HeartLost));
+        }
+    }
+}
+
+// The clown falls with his last throw still ahead: a jump that clears it late must not end in him.
+TEST(World, AnyCleanJumpOverTheLastThrowLeavesRoomBeforeTheLyingClown)
+{
+    LevelData data = level_with_clown(1);
+    data.clown->stages[0].throws = {8.0, 23.0};
+    Tunables tunables;
+    tunables.walk_speed = 4.65;
+    int clean = 0;
+    for (double before = 0.45; before < 3.0; before += 0.02)
+    {
+        SCOPED_TRACE(before);
+        World world{data, tunables};
+        Player player{world};
+        fell_the_clown(player);
+        ASSERT_EQ(world.hoops().size(), 2u);
+        const double hoop = world.hoops().back().x;
+        ASSERT_GT(hoop - world.elephant().x, 3.0);
+        for (int i = 0; i < 1000 && hoop - world.elephant().x > before; ++i)
+        {
+            player.run(dt, "a");
+        }
+        player.jump("a");
+        player.run(1.0, "a");
+        if (player.saw(EventKind::HoopTouched))
+        {
+            continue;
+        }
+        ++clean;
+        EXPECT_FALSE(player.saw(EventKind::HeartLost));
+        player.run(3.0, "a");
+        player.jump("a");
+        player.run(1.5, "a");
+        EXPECT_TRUE(world.finished());
+    }
+    EXPECT_GT(clean, 5);
+}
+
+// Owner (2026-12-26): "jumped the mice well" is enough - they hit the clown even when the
+// elephant falls right after.
+TEST(World, MiceJumpedWellHitTheClownThoughTheElephantFalls)
+{
+    for (const double lying : {0.05, 5.0})
+    {
+        SCOPED_TRACE(lying);
+        World world{level_with_clown(2)};
+        Player player{world};
+        follow_the_voice_and_the_squeak(player, -1, false, 1);
+        ASSERT_TRUE(player.saw(EventKind::MicePassed));
+        ASSERT_FALSE(player.saw(EventKind::ClownHit));
+        for (int i = 0; i < 200 && world.elephant().state != ElephantState::Fallen; ++i)
+        {
+            player.run(dt, "");
+        }
+        player.run(lying, "");
+        player.stand_up();
+        player.run(1.0, "a");
+        EXPECT_EQ(count_of(player, EventKind::ClownHit), 1);
+        EXPECT_EQ(world.fight()->stage, 1u);
+        EXPECT_EQ(world.fight()->hearts, 2);
+        follow_the_voice_and_the_squeak(player);
+        EXPECT_TRUE(world.finished());
+        EXPECT_EQ(count_of(player, EventKind::ClownHit), 2);
+    }
+}
+
+// The speed of the config can change before the jump over the last throw: landing close to the
+// lying clown does not hurt, and one fall costs one heart.
+TEST(World, LandingTooCloseToTheLyingClownIsNotATrap)
+{
+    LevelData data = level_with_clown(1);
+    data.clown->stages[0].throws = {8.0, 23.0};
+    for (double speed = 5.0; speed < 9.0; speed += 0.1)
+    {
+        SCOPED_TRACE(speed);
+        Tunables tunables;
+        tunables.walk_speed = 4.65;
+        World world{data, tunables};
+        Player player{world};
+        fell_the_clown(player);
+        const double hoop = world.hoops().back().x;
+        for (int i = 0; i < 1000 && hoop - world.elephant().x > 1.0; ++i)
+        {
+            player.run(dt, "a");
+        }
+        tunables.walk_speed = speed;
+        world.set_tunables(tunables);
+        player.jump("a");
+        player.run(1.0, "a");
+        EXPECT_FALSE(player.saw(EventKind::PodiumHit));
+        const long lost = count_of(player, EventKind::HeartLost);
+        player.run(dt, "");
+        player.stand_up();
+        player.run(1.0, "a");
+        EXPECT_EQ(count_of(player, EventKind::HeartLost), lost);
+        player.jump("a");
+        player.run(1.5, "a");
+        EXPECT_TRUE(world.finished());
+    }
+}
+
+TEST(World, AThrowAheadIsStillToJumpAfterAFallBeforeTheLyingClown)
+{
+    LevelData data = level_with_clown(1);
+    data.clown->stages[0].throws = {8.0, 23.0};
+    Tunables tunables;
+    tunables.walk_speed = 4.65;
+    World world{data, tunables};
+    Player player{world};
+    fell_the_clown(player);
+    const double hoop = world.hoops().back().x;
+    ASSERT_GT(hoop, world.elephant().x + 4.0);
+    while (world.elephant().state != ElephantState::Fallen)
+    {
+        // Slower, so that the hoop stays farther than the run-up.
+        tunables.walk_speed = 1.0;
+        world.set_tunables(tunables);
+        player.run(dt, "");
+    }
+    player.stand_up();
+    player.run(6.0, "a");
+    EXPECT_TRUE(player.saw(EventKind::HoopTouched));
+}
+
+TEST(World, TheThrownThingLandsWhileTheElephantLiesWithoutHearts)
+{
+    LevelData data = level_with_clown(1);
+    data.clown->hearts = 1;
+    World world{data};
+    Player player{world};
+    player.stand_up();
+    player.run(world.tunables().fall_grace + 1.0, "");
+    ASSERT_TRUE(world.failed());
+    EXPECT_GT(world.fight()->down_for, 0.5);
+}
+
+TEST(World, AfterALostHeartTheStageStartsWithItsOwnSpeed)
+{
+    LevelData data = level_with_clown(1);
+    data.speed_up = 0.5;
+    World world{data};
+    Player player{world};
+    follow_the_voice_and_the_squeak(player, -1, false, 0, 1);
+    ASSERT_EQ(world.speed_ups(), 1);
+    player.run(2.0, "");
+    ASSERT_EQ(world.elephant().state, ElephantState::Fallen);
+    player.stand_up();
+    EXPECT_EQ(world.speed_ups(), 0);
+}
+
+TEST(World, ASaltoBackwardAtTheLyingClownIsAJumpInPlace)
+{
+    World world{level_with_clown(1)};
+    Player player{world};
+    fell_the_clown(player);
+    player.run(4.0, "a");
+    const double x = world.elephant().x;
+    backward_salto(world, player);
+    player.run(1.0, "a");
+    EXPECT_FALSE(player.saw(EventKind::HeartLost));
+    EXPECT_DOUBLE_EQ(world.elephant().x, x);
     player.jump("a");
     player.run(1.0, "a");
     EXPECT_TRUE(world.finished());
