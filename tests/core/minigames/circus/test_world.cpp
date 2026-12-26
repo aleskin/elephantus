@@ -1492,7 +1492,8 @@ bool mice_due(const World& world)
 // Jumps on every "Alle-op!" and does the salto backward when a pack is right behind. With
 // `empty_after` set, also does one salto backward on the empty floor right after landing
 // from that hoop (the hidden trick of level 4).
-void follow_the_voice_and_the_squeak(Player& player, long empty_after = -1)
+void follow_the_voice_and_the_squeak(Player& player, long empty_after = -1,
+                                     bool until_clown_falls = false)
 {
     World& world = player.world;
     if (world.elephant().state == ElephantState::Standing ||
@@ -1506,6 +1507,10 @@ void follow_the_voice_and_the_squeak(Player& player, long empty_after = -1)
     bool empty_done = false;
     for (int i = 0; i < 40000 && !world.failed() && !world.finished(); ++i)
     {
+        if (until_clown_falls && world.fight()->down)
+        {
+            return;
+        }
         if (world.elephant().state == ElephantState::Fallen)
         {
             // Up again after a lost heart: a fresh press of A.
@@ -1535,6 +1540,11 @@ void follow_the_voice_and_the_squeak(Player& player, long empty_after = -1)
             backward_salto(world, player);
         }
     }
+}
+
+void fell_the_clown(Player& player)
+{
+    follow_the_voice_and_the_squeak(player, -1, true);
 }
 
 } // namespace
@@ -1803,6 +1813,39 @@ TEST(World, EveryPackOfMiceHitsALegAndTheLastOneFellsTheClown)
     EXPECT_FALSE(player.saw(EventKind::HeartLost));
     EXPECT_DOUBLE_EQ(world.elephant().y, Clown::lying_height);
     EXPECT_NEAR(world.elephant().x, world.podium()->x, 0.4);
+}
+
+// Owner (2026-12-26, CEL-00153): when the clown is down, a salto from anywhere before him ends
+// right on his belly.
+TEST(World, AnySaltoLandsOnTheBellyOfTheLyingClown)
+{
+    for (const double way : {7.5, 6.0, 4.5, 3.0, 2.0, 1.6})
+    {
+        World world{level_with_clown(1)};
+        Player player{world};
+        fell_the_clown(player);
+        ASSERT_TRUE(world.podium()) << way;
+        while (world.podium()->x - world.elephant().x > way)
+        {
+            player.run(dt, "a");
+        }
+        player.jump("a");
+        player.run(1.5, "a");
+        EXPECT_TRUE(world.finished()) << way;
+        EXPECT_FALSE(player.saw(EventKind::HeartLost)) << way;
+        EXPECT_NEAR(world.elephant().x, world.podium()->x, 0.1) << way;
+        EXPECT_DOUBLE_EQ(world.elephant().y, Clown::lying_height) << way;
+    }
+}
+
+TEST(World, WalkingIntoTheLyingClownCostsAHeart)
+{
+    World world{level_with_clown(1)};
+    Player player{world};
+    fell_the_clown(player);
+    player.run(4.0, "a");
+    EXPECT_TRUE(player.saw(EventKind::PodiumHit));
+    EXPECT_FALSE(world.finished());
 }
 
 TEST(World, NoFinishOnTheFloorInTheFight)

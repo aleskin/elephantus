@@ -109,9 +109,19 @@ public:
     void set_tunables(const Tunables& tunables);
 
 private:
+    // A jump that comes down on the belly of the clown lying on the floor.
+    struct Leap
+    {
+        double speed = 0.0; // along the path
+        double time = 0.0;  // until the landing
+    };
+
     void rise(bool a_held, double dt);
     void walk(bool jump, bool backward, bool a_held, double dt, std::vector<Event>& events);
     void fly(double dt, std::vector<Event>& events);
+    // Owner (2026-12-26, CEL-00153): the clown is down - any salto forward ends right on his
+    // belly, the farther from him the higher and longer.
+    void leap_onto_clown();
     void check_hoops(std::vector<Event>& events);
     void check_podium(std::vector<Event>& events);
     void run_mice(double dt, std::vector<Event>& events);
@@ -151,6 +161,7 @@ private:
     Elephant previous_elephant_;
     int salto_hoops_ = 0;     // hoops passed in the jump going on
     int salto_speed_ups_ = 0; // speed-ups before the take-off of the jump going on
+    std::optional<Leap> leap_; // the jump going on is onto the clown
     bool landed_ = false;     // the jump ended in this step
     bool on_podium_ = false;  // ... on top of the podium
     double time_ = 0.0;

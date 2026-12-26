@@ -326,6 +326,11 @@ void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<E
         elephant_.salto = 0.0;
         elephant_.backward = backward;
         elephant_.without_a = 0.0;
+        leap_.reset();
+        if (!backward)
+        {
+            leap_onto_clown();
+        }
         salto_hoops_ = 0;
         salto_speed_ups_ = speed_ups();
         events.push_back(Event{EventKind::Jumped});
@@ -343,19 +348,34 @@ void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<E
     }
 }
 
+void World::leap_onto_clown()
+{
+    if (!fight_ || !fight_->down || next_hoop_ < hoops_.size())
+    {
+        return;
+    }
+    const double way = podium_->x - elephant_.x;
+    const double usual = tunables_.time_down_to(podium_->height);
+    // Halfway between "the same jump, only faster" and "the same speed, only higher".
+    const double time = std::max(usual, std::sqrt(usual * way / speed()));
+    leap_ = Leap{way / time, time};
+    elephant_.vy = podium_->height / time + tunables_.gravity * time / 2.0;
+}
+
 void World::fly(double dt, std::vector<Event>& events)
 {
     // Owner (2026-11-29): the salto backward is a jump in place; it does not carry the
     // elephant over a hoop, later it lets the mice run past (CEL-00057).
     if (!elephant_.backward)
     {
-        elephant_.x += speed() * dt;
+        elephant_.x += (leap_ ? leap_->speed : speed()) * dt;
     }
     elephant_.vy -= tunables_.gravity * dt;
     const double was_y = elephant_.y;
     elephant_.y += elephant_.vy * dt;
     elephant_.air_time += dt;
-    elephant_.salto = std::min(1.0, elephant_.air_time / tunables_.air_time());
+    elephant_.salto =
+        std::min(1.0, elephant_.air_time / (leap_ ? leap_->time : tunables_.air_time()));
 
     // Landing on the podium: coming down through its top with the middle above it.
     if (podium_ && was_y >= podium_->height && elephant_.y <= podium_->height &&
