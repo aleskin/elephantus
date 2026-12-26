@@ -6,6 +6,8 @@
 #include "render/minigames/snake/snake_play.hpp"
 
 #include <array>
+#include <exception>
+#include <iostream>
 
 namespace ce::app
 {
@@ -45,6 +47,19 @@ std::vector<core::MinigameInfo> minigame_infos()
         infos.push_back(*module.info);
     }
     return infos;
+}
+
+core::Cast load_game_cast(const std::filesystem::path& assets)
+{
+    try
+    {
+        return core::load_cast(assets / "cast.txt");
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "circus_elephant: cast: " << error.what() << "\n";
+        return {};
+    }
 }
 
 } // namespace ce::app

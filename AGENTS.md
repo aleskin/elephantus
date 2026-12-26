@@ -393,6 +393,8 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
                            progress — что игроки хранят между запусками: очки, открытые мини-игры, покупки (save.txt)
                            cast — все персонажи игры из assets/cast.txt; hall_guests — кто из чужих героев сидит в зале
   script/                  сценарии нажатий и снимков для make shots (CEL-00023)
+  minigames/common/        общее для мини-игр с уровнями: LevelGame (ход игры), LevelMinigame<Rules> (она же как Minigame),
+                           campaign, level_header ([level], [podium]), knobs (числа из конфига), trick_call («Алле-оп!»)
   minigames/circus/        мини-игра «Цирковой слоник», ce::core::circus
     circus                 CircusMinigame (Minigame поверх Game) и info: id "circus", по очереди
     settings/              все числа слоника (Tunables) с TODO(CEL-…); config — секции [circus.*]
@@ -404,11 +406,12 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
 src/render/                raylib: рисование
   camera                   камера сбоку, следует по x
   text                     шрифт игры с кириллицей (GameFont), draw_text / measure_text — все надписи через них
+  palette                  цвета, которые нужны больше чем в одном месте
   models                   модели из assets/models/ по имени (Models::find), нет файла — nullptr; draw_model
   minigame_play            MinigamePlay — запущенная мини-игра: правила + как её рисовать
   screens/                 экраны вокруг мини-игр, один файл на экран: title, main_menu, minigame_list, controls, result, name_entry, high_scores
   minigames/common/        общее для мини-игр в цирке: stage (линия сцены), circus_hall (зал со
-                           зрителями, Audience — люди и герои других мини-игр), felt (барабан, пьедестал), hoop_parts (кольцо), feather, hud_parts
+                           зрителями, Audience — люди и герои других мини-игр), level_play (LevelPlay — основа *_play), felt (барабан, пьедестал), hoop_parts (кольцо), feather, hud_parts
   minigames/circus/        ce::render::circus
     circus_play            start(): загрузка уровней, CircusMinigame, draw_scene
     scene                  кадр: место, предметы (world.hoops/podium), клоун, слоник, мыши
@@ -422,7 +425,8 @@ src/render/                raylib: рисование
 src/input/                 клавиатура и джойстики (raylib) → ButtonsDown по привязкам core::Controls;
                            menu — кнопки меню (стрелки, A/B, Esc/Start — выйти из мини-игры)
 src/sound/                 звуки, сделанные кодом при старте, и голоса диктора и клоуна из assets/sounds/voice/: Cue — какой звук, Sounds — играть
-src/app/                   main, главный цикл, параметры запуска, сценарии и скриншоты (screen_shots — экраны меню)
+src/app/                   main — окно и режим запуска; options — параметры запуска; game_app — GameApp, главный цикл по экранам;
+                           player_files — файлы игрока (кнопки, язык, рекорды, сохранение); сценарии и скриншоты (screen_shots — экраны меню)
   dev_tools                только в отладочной сборке: прыжок по уровням, полоска DEV
   minigames                реестр мини-игр: id → info + start
 assets/                    config.txt (конфиг игры), cast.txt (все персонажи, CEL-00109), fonts/ (Nunito, OFL), models/ (.glb + .txt, когда появятся), позже textures/, sounds/
@@ -439,9 +443,9 @@ tests/scripts/<id>/        сценарии нажатий мини-игры д�
 `core::Minigame`: `step(кнопки каждого игрока, dt)`, `outcome()` (идёт / выиграл / проиграл),
 `points(игрок)`, `apply_config(конфиг)`; что внутри — дело мини-игры.
 
-**Новая мини-игра.** `src/core/minigames/<id>/` — класс от `core::Minigame` и `MinigameInfo`
+**Новая мини-игра.** `src/core/minigames/<id>/` — `Rules` для `LevelMinigame` (или свой класс от `core::Minigame`) и `MinigameInfo`
 (id, имя для меню, по очереди или вместе, `check_config` своих секций `[<id>.…]`);
-`src/render/minigames/<id>/` — класс от `render::MinigamePlay` и функция `start`; одна строка в
+`src/render/minigames/<id>/` — класс от `render::LevelPlay` (или `MinigamePlay`) и функция `start`; одна строка в
 реестре `src/app/minigames.cpp`; файлы в `CMakeLists.txt`; данные — `assets/minigames/<id>/`,
 тесты — `tests/core/minigames/<id>/`, сценарии — `tests/scripts/<id>/`. Мини-игра сама появляется
 в списке меню (порядок — как в реестре); `--minigame ID` — только для сценариев.

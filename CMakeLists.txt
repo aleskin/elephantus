@@ -95,6 +95,9 @@ include(cmake/raylib.cmake)
 # The game: window, drawing, keyboard on top of the core.
 set(CE_GAME_SOURCES
     src/app/main.cpp
+    src/app/options.cpp
+    src/app/player_files.cpp
+    src/app/game_app.cpp
     src/app/dev_tools.cpp
     src/app/save_picture.cpp
     src/app/script_run.cpp

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/party/cast.hpp"
 #include "core/party/minigame.hpp"
 #include "core/text/kv_file.hpp"
 #include "render/minigame_play.hpp"
@@ -29,5 +30,8 @@ std::span<const MinigameModule> minigames();
 const MinigameModule* find_minigame(std::string_view id);
 // For the game config: which [<id>.…] sections exist and how to check them.
 std::vector<core::MinigameInfo> minigame_infos();
+
+// Everybody of the game (CEL-00109); a broken file is told and the hall has no guests.
+core::Cast load_game_cast(const std::filesystem::path& assets);
 
 } // namespace ce::app
