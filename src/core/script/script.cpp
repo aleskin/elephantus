@@ -129,18 +129,11 @@ Script parse_script(const KvDocument& document, double step_rate)
 
 Script load_script(const std::filesystem::path& path, double step_rate)
 {
-    try
-    {
-        return parse_script(load_kv_file(path), step_rate);
-    }
-    catch (const KvError& error)
-    {
-        if (!error.file().empty())
-        {
-            throw;
-        }
-        throw KvError(error.line(), error.detail(), path.filename().string());
-    }
+    return with_file_name(path,
+                          [&]
+                          {
+                              return parse_script(load_kv_file(path), step_rate);
+                          });
 }
 
 ScriptPlayer::ScriptPlayer(Script script)

@@ -76,4 +76,21 @@ double parse_number(const KvEntry& entry);
 // yes/no, true/false, on/off, 1/0.
 bool parse_flag(const KvEntry& entry);
 
+// Runs parse(); a KvError without a file name gets the name of path.
+template <typename Parse> auto with_file_name(const std::filesystem::path& path, Parse parse)
+{
+    try
+    {
+        return parse();
+    }
+    catch (const KvError& error)
+    {
+        if (!error.file().empty())
+        {
+            throw;
+        }
+        throw KvError(error.line(), error.detail(), path.filename().string());
+    }
+}
+
 } // namespace ce::core

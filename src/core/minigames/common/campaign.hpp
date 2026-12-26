@@ -22,21 +22,4 @@ Campaign load_campaign(const std::filesystem::path& path);
 // Keys before the first section are a mistake: they belong under [section].
 void reject_loose_keys(const KvDocument& document, std::string_view section);
 
-// Runs parse(); a KvError without a file name gets the name of path.
-template <typename Parse> auto with_file_name(const std::filesystem::path& path, Parse parse)
-{
-    try
-    {
-        return parse();
-    }
-    catch (const KvError& error)
-    {
-        if (!error.file().empty())
-        {
-            throw;
-        }
-        throw KvError(error.line(), error.detail(), path.filename().string());
-    }
-}
-
 } // namespace ce::core

@@ -405,18 +405,11 @@ std::optional<Controls> load_controls(const std::filesystem::path& path, PadLayo
     {
         return std::nullopt;
     }
-    try
-    {
-        return parse_controls(load_kv_file(path), layout);
-    }
-    catch (const KvError& error)
-    {
-        if (!error.file().empty())
-        {
-            throw;
-        }
-        throw KvError(error.line(), error.detail(), path.filename().string());
-    }
+    return with_file_name(path,
+                          [&]
+                          {
+                              return parse_controls(load_kv_file(path), layout);
+                          });
 }
 
 } // namespace ce::core

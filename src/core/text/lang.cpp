@@ -98,14 +98,11 @@ Language load_language(const std::filesystem::path& dir, std::string_view code)
 {
     const std::filesystem::path path = dir / (std::string{code} + ".txt");
     const KvDocument document = load_kv_file(path);
-    try
-    {
-        return Language{std::string{code}, document};
-    }
-    catch (const KvError& error)
-    {
-        throw KvError(error.line(), error.detail(), path.filename().string());
-    }
+    return with_file_name(path,
+                          [&]
+                          {
+                              return Language{std::string{code}, document};
+                          });
 }
 
 std::vector<LanguageInfo> list_languages(const std::filesystem::path& dir)

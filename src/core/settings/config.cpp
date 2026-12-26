@@ -78,18 +78,11 @@ GameConfig parse_config(KvDocument document, std::span<const MinigameInfo> minig
 
 GameConfig load_config(const std::filesystem::path& path, std::span<const MinigameInfo> minigames)
 {
-    try
-    {
-        return parse_config(load_kv_file(path), minigames);
-    }
-    catch (const KvError& error)
-    {
-        if (!error.file().empty())
-        {
-            throw;
-        }
-        throw KvError(error.line(), error.detail(), path.filename().string());
-    }
+    return with_file_name(path,
+                          [&]
+                          {
+                              return parse_config(load_kv_file(path), minigames);
+                          });
 }
 
 ConfigWatcher::ConfigWatcher(std::filesystem::path path, std::vector<MinigameInfo> minigames,
