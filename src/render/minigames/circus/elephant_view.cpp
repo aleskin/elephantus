@@ -1,6 +1,8 @@
 #include "render/minigames/circus/elephant_view.hpp"
 
 #include "render/palette.hpp"
+#include "render/soft_shapes.hpp"
+#include "render/sprites.hpp"
 
 #include <raylib.h>
 #include <rlgl.h>
@@ -78,6 +80,7 @@ void flat_part(Vector3 centre, Vector3 size, Color color)
 constexpr Color eye_color{20, 20, 20, 255};
 constexpr Color tear_color = palette::tear;
 constexpr double tear_fall_time = 0.7;
+constexpr int tear_slices = 16;
 
 // Tears roll from the eye down to the floor, one after another, and make a little puddle.
 void draw_tears(Vector3 eye, double seconds)
@@ -87,10 +90,11 @@ void draw_tears(Vector3 eye, double seconds)
         const float k =
             static_cast<float>(std::fmod(seconds + delay, tear_fall_time) / tear_fall_time);
         const float y = eye.y - 0.06f - (eye.y - 0.06f) * k * k;
-        DrawCube(Vector3{eye.x, y, eye.z + 0.02f}, 0.07f, 0.1f, 0.05f, tear_color);
+        soft_sphere(Vector3{eye.x, y, eye.z + 0.02f}, 0.045f, tear_color, tear_slices);
     }
     const float puddle = 0.1f + 0.25f * static_cast<float>(std::min(seconds, 2.0) / 2.0);
-    DrawCube(Vector3{eye.x, 0.005f, eye.z + 0.15f}, puddle, 0.01f, puddle, tear_color);
+    soft_cylinder(Vector3{eye.x, 0.0f, eye.z + 0.15f}, Vector3{eye.x, 0.01f, eye.z + 0.15f},
+                  puddle / 2.0f, puddle / 2.0f, tear_color, tear_slices);
 }
 
 void draw_fallen(float x, double seconds)
@@ -337,12 +341,118 @@ void draw_with_model(const core::circus::Elephant& elephant, const GameModel& mo
     }
 }
 
+// assets/sprites/elephant_poses in name order: art/elephant_poses/cells.txt.
+enum Picture : std::size_t
+{
+    OnFour,
+    GettingUp,
+    StepA,
+    Passing,
+    StepB,
+    Ball,
+    Lying,
+    Front,
+    Bow,
+    Wave,
+    PictureCount,
+};
+constexpr float pixels_per_metre = 200.0f; // as in cells.txt
+constexpr float picture_stride = 1.5f;     // metres for both steps
+constexpr float step_bob = 0.05f;
+constexpr double getting_up_from = 0.2;
+constexpr double upright_from = 0.8;
+constexpr Vector3 picture_fallen_eye{0.25f, 0.24f, 0.05f};
+
+float metres_high(const Texture2D& picture)
+{
+    return static_cast<float>(picture.height) / pixels_per_metre;
+}
+
+Picture walking_picture(float x)
+{
+    constexpr std::array<Picture, 4> cycle{StepA, Passing, StepB, Passing};
+    const float phase = x / picture_stride - std::floor(x / picture_stride);
+    return cycle[static_cast<std::size_t>(phase * cycle.size()) % cycle.size()];
+}
+
+Picture rising_picture(double rise)
+{
+    if (rise < getting_up_from)
+    {
+        return OnFour;
+    }
+    return rise < upright_from ? GettingUp : Passing;
+}
+
+Picture greeting_picture(double seconds)
+{
+    const double bowing = seconds - turn_time;
+    if (bowing < 0.0)
+    {
+        return Passing;
+    }
+    if (bowing < bow_time)
+    {
+        return Bow;
+    }
+    const double waves = (bowing - bow_time) * wave_speed;
+    return waves - std::floor(waves) < 0.5 ? Wave : Front;
+}
+
+void draw_ball(const core::circus::Elephant& elephant, const Texture2D& picture)
+{
+    const float height = metres_high(picture);
+    rlPushMatrix();
+    rlTranslatef(static_cast<float>(elephant.x), static_cast<float>(elephant.y) + height / 2.0f,
+                 0.0f);
+    rlRotatef(salto_angle(elephant), 0.0f, 0.0f, 1.0f);
+    draw_picture(picture, Vector3{0.0f, -height / 2.0f, 0.0f}, height, WHITE);
+    rlPopMatrix();
+}
+
+void draw_with_pictures(const core::circus::Elephant& elephant, const std::vector<Texture2D>& poses,
+                        double seconds)
+{
+    const NoDepthWrites flat;
+    Vector3 feet{static_cast<float>(elephant.x), static_cast<float>(elephant.y), 0.0f};
+    Picture picture = OnFour;
+    switch (elephant.state)
+    {
+    case core::circus::ElephantState::Standing:
+        break;
+    case core::circus::ElephantState::Rising:
+        picture = rising_picture(elephant.rise);
+        break;
+    case core::circus::ElephantState::Walking:
+        picture = walking_picture(feet.x);
+        feet.y += picture == Passing ? step_bob : 0.0f;
+        break;
+    case core::circus::ElephantState::Jumping:
+        draw_ball(elephant, poses[Ball]);
+        return;
+    case core::circus::ElephantState::Fallen:
+        picture = Lying;
+        feet.y = 0.0f;
+        break;
+    case core::circus::ElephantState::Greeting:
+        picture = greeting_picture(elephant.greeting);
+        break;
+    }
+    draw_picture(poses[picture], feet, metres_high(poses[picture]), WHITE);
+    if (picture == Lying)
+    {
+        const Vector3 eye = picture_fallen_eye;
+        draw_tears(Vector3{feet.x + eye.x, eye.y, eye.z}, seconds);
+    }
+}
+
 } // namespace
 
-float elephant_feet_x(const core::circus::Elephant& elephant, bool with_model)
+float elephant_feet_x(const core::circus::Elephant& elephant, const std::vector<Texture2D>& poses,
+                      const GameModel* model)
 {
     const float x = static_cast<float>(elephant.x);
-    if (!with_model)
+    if (poses.size() >= PictureCount || model == nullptr)
     {
         return x;
     }
@@ -357,8 +467,14 @@ float elephant_feet_x(const core::circus::Elephant& elephant, bool with_model)
     }
 }
 
-void draw_elephant(const core::circus::Elephant& elephant, const GameModel* model, double seconds)
+void draw_elephant(const core::circus::Elephant& elephant, const std::vector<Texture2D>& poses,
+                   const GameModel* model, double seconds)
 {
+    if (poses.size() >= PictureCount)
+    {
+        draw_with_pictures(elephant, poses, seconds);
+        return;
+    }
     if (model != nullptr)
     {
         draw_with_model(elephant, *model, seconds);

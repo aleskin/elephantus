@@ -55,6 +55,7 @@ const std::vector<Texture2D>& SpriteSet::textures()
             continue;
         }
         GenTextureMipmaps(&texture);
+        SetTextureWrap(texture, TEXTURE_WRAP_CLAMP);
         SetTextureFilter(texture, TEXTURE_FILTER_TRILINEAR);
         textures_.push_back(texture);
     }

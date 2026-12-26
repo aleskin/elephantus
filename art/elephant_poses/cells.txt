@@ -1,0 +1,147 @@
+# Позы для игры (CEL-00149): `make art-cut OBJ=elephant_poses` режет их из листов в out/.
+# Секция — имя картинки в assets/sprites/elephant_poses/, порядок важен: по нему позы находит код.
+#   sheet, crop — лист и клетка на нём (доли x0,y0,x1,y1); metres — рост в игре, метры;
+#   foot — где ноги, доля ширины слева; floor, shadow — убрать тень ниже доли высоты клетки.
+
+[sheet]
+pixels_per_metre = 200
+
+# стоит на четырёх ногах
+[01_stand]
+sheet = four_legs.jpg
+crop = 0.005,0.1,0.495,0.95
+metres = 1.9
+foot = 0.42
+floor = 0.8
+tolerance = 60
+step = 5
+climb = 0
+shadow = 75
+backdrop = 185
+gaps = 0.6
+
+# встаёт
+[02_rise]
+sheet = four_legs.jpg
+crop = 0.515,0.1,0.995,0.95
+metres = 1.84
+foot = 0.25
+floor = 0.8
+tolerance = 60
+step = 5
+climb = 0
+shadow = 75
+backdrop = 185
+gaps = 0.6
+
+# шаг
+[03_step_a]
+sheet = walk.jpg
+crop = 0.507,0.02,0.746,0.49
+metres = 2.3
+foot = 0.45
+floor = 0.9
+climb = 0
+shadow = 45
+tolerance = 40
+step = 3
+gaps = 0.6
+backdrop = 205
+
+# между шагами
+[04_pass]
+sheet = stand.jpg
+crop = 0.01,0.02,0.49,0.49
+metres = 2.3
+foot = 0.35
+floor = 0.88
+climb = 0
+shadow = 45
+tolerance = 40
+step = 3
+gaps = 0.95
+backdrop = 205
+
+# другой шаг
+[05_step_b]
+sheet = walk.jpg
+crop = 0.758,0.02,0.998,0.49
+metres = 2.3
+foot = 0.45
+floor = 0.9
+climb = 0
+shadow = 45
+tolerance = 40
+step = 3
+gaps = 0.72
+backdrop = 205
+
+# сальтуха: клубок, крутит код
+[06_ball]
+metres = 1.35
+foot = 0.5
+climb = 0
+shadow = 45
+step = 3
+sheet = stand.jpg
+gaps = 0.9
+tolerance = 50
+crop = 0.112,0.53,0.49,0.99
+floor = 0.765
+backdrop = 205
+
+# упал
+[07_fallen]
+sheet = show.jpg
+crop = 0.255,0.52,0.493,0.99
+metres = 0.95
+foot = 0.5
+floor = 0.66
+climb = 0
+shadow = 45
+tolerance = 40
+step = 3
+gaps = 0.6
+backdrop = 205
+
+# повернулся к зрителям
+[08_front]
+sheet = show.jpg
+crop = 0.005,0.02,0.238,0.49
+metres = 2.3
+foot = 0.5
+floor = 0.89
+climb = 0
+shadow = 45
+tolerance = 40
+step = 3
+gaps = 0.75
+backdrop = 205
+
+# поклон
+[09_bow]
+sheet = ball.jpg
+crop = 0.51,0.53,0.99,0.99
+metres = 1.6
+foot = 0.5
+floor = 0.89
+climb = 0
+shadow = 45
+tolerance = 40
+step = 3
+gaps = 0.6
+backdrop = 205
+
+# машет
+[10_wave]
+sheet = show.jpg
+metres = 2.3
+foot = 0.58
+climb = 0
+shadow = 45
+step = 3
+tolerance = 60
+gaps = 0.5
+backdrop = 185
+crop = 0.765,0.52,0.995,0.98
+floor = 0.69

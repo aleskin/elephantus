@@ -71,9 +71,10 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
         {
             draw_podium(*world.podium(), props);
         }
-        draw_floor_shadow(elephant_feet_x(shown, elephant != nullptr), shadow_half_width(shown.y),
+        const std::vector<Texture2D>& poses = props.elephant.textures();
+        draw_floor_shadow(elephant_feet_x(shown, poses, elephant), shadow_half_width(shown.y),
                           elephant_shadow_half_depth);
-        draw_elephant(shown, elephant, world.time());
+        draw_elephant(shown, poses, elephant, world.time());
         // In the fight the mice run into the clown's leg and are gone.
         const double mice_end = world.fight() && level.clown && !world.fight()->down
                                     ? shown.x + level.clown->ahead

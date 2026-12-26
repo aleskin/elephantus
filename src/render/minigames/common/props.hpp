@@ -20,6 +20,9 @@ struct Props
         , cup(assets / "sprites" / "podium")
         , mice(assets / "sprites" / "mouse")
         , clown(assets / "sprites" / "clown")
+        , elephant(assets / "sprites" / "elephant_poses")
+        , snake(assets / "sprites" / "snake_poses")
+        , parrot(assets / "sprites" / "parrot_poses")
     {
     }
 
@@ -28,6 +31,9 @@ struct Props
     SpriteSet cup;
     SpriteSet mice;
     SpriteSet clown;
+    SpriteSet elephant;
+    SpriteSet snake;
+    SpriteSet parrot;
 };
 
 } // namespace ce::render

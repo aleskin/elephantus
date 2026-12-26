@@ -416,7 +416,8 @@ src/render/                raylib: рисование
     circus_play            start(): загрузка уровней, CircusMinigame, draw_scene
     scene                  кадр: место, предметы (world.hoops/podium), клоун, слоник, мыши
     hud                    надписи поверх: подсказка кнопок, номер уровня, «упал» / «пройден», мордочки попыток, сердечки
-    elephant_view          как выглядит слоник: модель elephant из assets/models/, иначе серые блоки
+    elephant_view          как выглядит слоник: картинки-позы assets/sprites/elephant_poses (CEL-00149), нет их — модель
+                           elephant из assets/models/, нет и её — серые блоки
     object_views           как выглядят предметы
     clown_view             бой с клоуном: клоун из assets/sprites/clown (целый, хромает, скачет, лежит), полёт бросков
     mice_view              стая мышей: кадры бега из assets/sprites/mouse, иначе серые шары

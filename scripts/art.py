@@ -506,30 +506,70 @@ def neighbours(i, width, count):
         yield i + width
 
 
-def is_shadow(c, colour):
-    """Greyish or warm: `colour` at most between the strongest and the weakest channel."""
-    return max(c) - min(c) <= colour and c[2] <= c[0] + 4
+def is_shadow(c, colour, cool):
+    """Greyish or warm: `colour` at most between the strongest and the weakest channel, blue at
+    most `cool` over red."""
+    return max(c) - min(c) <= colour and c[2] <= c[0] + cool
 
 
-def clear_floor_shadow(picture, mask, floor, colour, step):
+def clear_floor_shadow(picture, mask, floor, colour, climb, cool):
     """Below `floor` (a part of the height) the background also takes the shadows it touches.
     From there it climbs on where the picture is smooth: the light between the legs."""
     width, height = picture.size
     pixels = list(picture.getdata())
     top = round(floor * height) * width
 
-    def smooth(a, b):
-        return sum((a[k] - b[k]) ** 2 for k in range(3)) <= step * step
+    def reached(i, j):
+        if j >= top:
+            return True
+        step = sum((pixels[i][k] - pixels[j][k]) ** 2 for k in range(3))
+        return climb > 0 and step <= climb * climb
 
     queue = deque(i for i in range(top, len(pixels)) if mask[i])
     while queue:
         i = queue.popleft()
         for j in neighbours(i, width, len(pixels)):
-            if mask[j] or not is_shadow(pixels[j], colour):
-                continue
-            if j >= top or smooth(pixels[j], pixels[i]):
+            if not mask[j] and is_shadow(pixels[j], colour, cool) and reached(i, j):
                 mask[j] = 1
                 queue.append(j)
+
+
+def clear_fringe(mask, light, width, depth):
+    """The light rim the background growth left around the figure, at most `depth` pixels."""
+    edge = [i for i in range(len(mask)) if mask[i]]
+    for _ in range(depth):
+        rim = []
+        for i in edge:
+            for j in neighbours(i, width, len(mask)):
+                if light[j] and not mask[j]:
+                    mask[j] = 1
+                    rim.append(j)
+        edge = rim
+
+
+def light_spot(start, light, seen, width):
+    """The pixels of `light` connected to `start`; marks them in `seen`."""
+    seen[start] = 1
+    spot = [start]
+    for i in spot:
+        for j in neighbours(i, width, len(light)):
+            if light[j] and not seen[j]:
+                seen[j] = 1
+                spot.append(j)
+    return spot
+
+
+def clear_gaps(mask, light, width, min_area):
+    """Closed gaps of at least `min_area` pixels where `light` is set - the backdrop between the
+    legs - become background; smaller light spots (an eye's glint, a tusk) stay."""
+    seen = bytearray(mask)
+    for start in range(len(mask)):
+        if seen[start] or not light[start]:
+            continue
+        spot = light_spot(start, light, seen, width)
+        if len(spot) >= min_area:
+            for i in spot:
+                mask[i] = 1
 
 
 def fill_holes(picture, mask, tolerance):
@@ -584,28 +624,108 @@ def figures(mask, width, height, min_area):
 def cut_mask(picture, args):
     mask = background_mask(picture, args.tolerance, args.step)
     if args.floor:
-        clear_floor_shadow(picture, mask, args.floor, args.shadow, args.step)
+        clear_floor_shadow(picture, mask, args.floor, args.shadow, args.climb, args.cool)
     if args.holes:
         fill_holes(picture, mask, args.holes)
     return mask
 
 
+def crop_part(picture, crop):
+    """`crop` - "x0,y0,x1,y1" as parts of the picture."""
+    x0, y0, x1, y1 = (float(v) for v in crop.split(","))
+    w, h = picture.size
+    return picture.crop((round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h)))
+
+
+def empty_sprites(obj):
+    """The folder for the sprites of `obj`, without the old ones."""
+    out = os.path.join(ROOT, "assets", "sprites", obj)
+    os.makedirs(out, exist_ok=True)
+    for old in os.listdir(out):
+        if old.endswith((".png", ".jpg")):
+            os.remove(os.path.join(out, old))
+    return out
+
+
+def lift_figure(picture, label, box):
+    """One figure of the picture on a transparent background, its edge softened."""
+    from PIL import Image, ImageFilter
+
+    x0, y0, x1, y1, figure_id = box
+    width = picture.width
+    own = bytes(255 if label[y * width + x] == figure_id else 0
+                for y in range(y0, y1) for x in range(x0, x1))
+    alpha = Image.frombytes("L", (x1 - x0, y1 - y0), own)
+    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    figure = picture.crop((x0, y0, x1, y1)).convert("RGBA")
+    figure.putalpha(alpha)
+    return figure
+
+
+def stand_on(figure, foot):
+    """Pads the figure so that its feet, `foot` of the width from the left, are in the middle."""
+    from PIL import Image
+
+    x = round(foot * figure.width)
+    half = max(x, figure.width - x)
+    padded = Image.new("RGBA", (2 * half, figure.height))
+    padded.paste(figure, (half - x, 0))
+    return padded
+
+
+def cut_cell(obj, cell, pixels):
+    """One pose of cells.txt: the biggest figure of its part of the sheet, `metres` high."""
+    from PIL import Image, ImageFilter
+
+    args = argparse.Namespace(tolerance=int(cell.get("tolerance", 120)), step=int(cell.get("step", 8)),
+                              floor=float(cell.get("floor", 0)), shadow=int(cell.get("shadow", 40)),
+                              climb=int(cell.get("climb", cell.get("step", 8))), cool=12, holes=0)
+    picture = Image.open(os.path.join(ART, obj, "out", cell["sheet"])).convert("RGB")
+    picture = crop_part(picture, cell["crop"])
+    mask = cut_mask(picture, args)
+    backdrop = int(cell.get("backdrop", 215))
+    light = bytearray(min(c) >= backdrop and max(c) - min(c) <= args.shadow for c in picture.getdata())
+    clear_fringe(mask, light, picture.width, 6)
+    top = round(float(cell.get("gaps", 0)) * picture.height) * picture.width
+    light[:top] = bytes(top)
+    clear_gaps(mask, light, picture.width, picture.width * picture.height // 700)
+    boxes, label = figures(mask, *picture.size, picture.width * picture.height // 50)
+    if not boxes:
+        sys.exit(f"art: no figure in [{cell['id']}] of art/{obj}/cells.txt")
+    box = max(boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+    figure = lift_figure(picture, label, box)
+    figure.putalpha(figure.getchannel("A").filter(ImageFilter.MedianFilter(7)))
+    height = round(float(cell["metres"]) * pixels)
+    figure = figure.resize((round(figure.width * height / figure.height), height), Image.LANCZOS)
+    return stand_on(figure, float(cell.get("foot", 0.5)))
+
+
+def cut_cells(obj, path):
+    """Poses of one character from several sheets, named as their sections in cells.txt."""
+    settings, *cells = read_kv(path)
+    pixels = int(settings["pixels_per_metre"])
+    sprites = [(cell["id"], cut_cell(obj, cell, pixels)) for cell in cells]
+    out = empty_sprites(obj)
+    for name, sprite in sprites:
+        sprite.save(os.path.join(out, name + ".png"), optimize=True)
+    print(f"art: cut         {len(sprites)} pose(s) -> {os.path.relpath(out, ROOT)}/")
+
+
 def cmd_cut(args):
     need_pillow()
-    from PIL import Image, ImageFilter
+    from PIL import Image
+
+    cells = os.path.join(ART, args.obj, "cells.txt")
+    if os.path.exists(cells):
+        cut_cells(args.obj, cells)
+        return
 
     src = args.src or out_picture(args.obj)
     picture = Image.open(src).convert("RGB")
     if args.crop:
-        x0, y0, x1, y1 = (float(v) for v in args.crop.split(","))
-        w, h = picture.size
-        picture = picture.crop((round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h)))
-    out = os.path.join(ROOT, "assets", "sprites", args.obj)
+        picture = crop_part(picture, args.crop)
     if args.whole:
-        os.makedirs(out, exist_ok=True)
-        for old in os.listdir(out):
-            if old.endswith((".png", ".jpg")):
-                os.remove(os.path.join(out, old))
+        out = empty_sprites(args.obj)
         picture.thumbnail((args.height * 4, args.height))
         picture.save(os.path.join(out, "01.png"), optimize=True)
         print(f"art: whole       {os.path.relpath(src, ROOT)} -> {os.path.relpath(out, ROOT)}/01.png")
@@ -616,17 +736,9 @@ def cmd_cut(args):
     boxes, label = figures(mask, width, height, int(width * height * args.min_area))
     if not boxes:
         sys.exit(f"art: no figures found in {os.path.relpath(src, ROOT)}")
-    os.makedirs(out, exist_ok=True)
-    for old in os.listdir(out):
-        if old.endswith((".png", ".jpg")):
-            os.remove(os.path.join(out, old))
-    for number, (x0, y0, x1, y1, figure_id) in enumerate(boxes, 1):
-        own = bytes(255 if label[y * width + x] == figure_id else 0
-                    for y in range(y0, y1) for x in range(x0, x1))
-        alpha = Image.frombytes("L", (x1 - x0, y1 - y0), own)
-        alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
-        figure = picture.crop((x0, y0, x1, y1)).convert("RGBA")
-        figure.putalpha(alpha)
+    out = empty_sprites(args.obj)
+    for number, box in enumerate(boxes, 1):
+        figure = lift_figure(picture, label, box)
         scale = args.height / figure.height
         if scale < 1:
             figure = figure.resize((max(1, round(figure.width * scale)), args.height), Image.LANCZOS)
@@ -654,6 +766,8 @@ def main():
     p.add_argument("--holes", type=int, default=0, help="also clear closed gaps this close to the background")
     p.add_argument("--floor", type=float, default=0, help="clear shadows below this part of the height")
     p.add_argument("--shadow", type=int, default=40, help="how colourful a shadow may be, with --floor")
+    p.add_argument("--cool", type=int, default=4, help="how much bluer than red a shadow may be")
+    p.add_argument("--climb", type=int, default=8, help="how smooth a shadow above --floor has to be; 0 - leave it")
     p.add_argument("--min-area", type=float, default=0.004)
     p.set_defaults(func=cmd_cut)
     p = sub.add_parser("sheet")
