@@ -1,5 +1,6 @@
 #include "core/game_info.hpp"
 #include "core/text/lang.hpp"
+#include "render/palette.hpp"
 #include "render/screens/screens.hpp"
 #include "render/text.hpp"
 
@@ -14,13 +15,13 @@ namespace ce::render
 namespace
 {
 
-constexpr Color background_top{40, 30, 70, 255};
-constexpr Color background_bottom{10, 8, 20, 255};
-constexpr Color title_colour{250, 204, 80, 255};
-constexpr Color title_shadow{120, 40, 40, 255};
+constexpr Color background_top = palette::show_top;
+constexpr Color background_bottom = palette::show_bottom;
+constexpr Color title_colour = palette::gold;
+constexpr Color title_shadow = palette::gold_shadow;
 constexpr Color heading_colour{170, 170, 200, 255};
-constexpr Color name_colour{240, 240, 250, 255};
-constexpr Color hint_colour{150, 150, 170, 255};
+constexpr Color name_colour = palette::bright_text;
+constexpr Color hint_colour = palette::hint;
 
 constexpr int title_size = 96;
 constexpr int heading_size = 34;

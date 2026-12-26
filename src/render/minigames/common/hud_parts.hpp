@@ -2,6 +2,7 @@
 
 #include "core/input/controls.hpp"
 #include "core/minigames/common/level_game.hpp"
+#include "render/palette.hpp"
 
 #include <raylib.h>
 
@@ -15,7 +16,7 @@ namespace ce::render::hud
 
 inline constexpr Color panel{0, 0, 0, 150};
 inline constexpr Color text_colour{235, 235, 245, 255};
-inline constexpr Color button_colour{250, 204, 80, 255};
+inline constexpr Color button_colour = palette::gold;
 inline constexpr Color good_colour{120, 230, 120, 255};
 inline constexpr Color bad_colour{255, 110, 100, 255};
 

@@ -1,4 +1,5 @@
 #include "core/text/lang.hpp"
+#include "render/palette.hpp"
 #include "render/screens/menu.hpp"
 #include "render/screens/screens.hpp"
 #include "render/text.hpp"
@@ -43,7 +44,7 @@ void draw_main_menu(const core::PartyFlow& flow, int points)
     }
     draw_menu("Elephantus", items, flow.cursor(), core::tr("menu.hint_main"));
     draw_text_centred(core::tr("menu.points", {{"n", std::to_string(points)}}), 160, 30,
-                      Color{150, 150, 170, 255});
+                      palette::hint);
 }
 
 } // namespace ce::render

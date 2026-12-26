@@ -1,5 +1,6 @@
 #include "app/screen_shots.hpp"
 
+#include "app/save_picture.hpp"
 #include "core/input/controls_menu.hpp"
 #include "core/party/flow.hpp"
 #include "core/party/name_entry.hpp"
@@ -12,7 +13,6 @@
 #include <cstddef>
 #include <functional>
 #include <optional>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -29,15 +29,7 @@ void save(RenderTexture2D target, const std::function<void()>& draw,
     BeginTextureMode(target);
     draw();
     EndTextureMode();
-
-    Image image = LoadImageFromTexture(target.texture);
-    ImageFlipVertical(&image);
-    const bool saved = ExportImage(image, path.string().c_str());
-    UnloadImage(image);
-    if (!saved)
-    {
-        throw std::runtime_error("cannot save " + path.string());
-    }
+    save_picture(target, path);
 }
 
 } // namespace

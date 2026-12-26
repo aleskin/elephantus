@@ -7,6 +7,7 @@
 #include "render/minigames/common/hoop_parts.hpp"
 #include "render/minigames/common/stage.hpp"
 #include "render/minigames/snake/pair_view.hpp"
+#include "render/palette.hpp"
 #include "render/soft_shapes.hpp"
 
 #include <raylib.h>
@@ -30,7 +31,7 @@ constexpr float look_ahead = 3.0f;
 constexpr double visible_half_width = 10.0;
 
 // Above the tent wall: the dark top of the tent.
-constexpr Color background{70, 24, 30, 255};
+constexpr Color background = palette::tent_top;
 // The pair is small: so is its circus hall (CEL-00113).
 constexpr float hall_scale = 0.55f;
 // The pair and everything on its path stand on this line (CEL-00126).

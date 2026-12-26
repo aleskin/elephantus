@@ -1,5 +1,6 @@
 #include "core/game_info.hpp"
 #include "core/text/lang.hpp"
+#include "render/palette.hpp"
 #include "render/screens/screens.hpp"
 #include "render/text.hpp"
 
@@ -16,15 +17,15 @@ namespace ce::render
 namespace
 {
 
-constexpr Color background_top{40, 30, 70, 255};
-constexpr Color background_bottom{10, 8, 20, 255};
-constexpr Color title_colour{250, 204, 80, 255};
-constexpr Color title_shadow{120, 40, 40, 255};
+constexpr Color background_top = palette::show_top;
+constexpr Color background_bottom = palette::show_bottom;
+constexpr Color title_colour = palette::gold;
+constexpr Color title_shadow = palette::gold_shadow;
 constexpr Color stripe_red{190, 40, 50, 255};
 constexpr Color stripe_cream{240, 225, 190, 255};
 constexpr Color elephant_grey{160, 160, 170, 255};
 constexpr Color elephant_dark{120, 120, 132, 255};
-constexpr Color text_colour{230, 230, 240, 255};
+constexpr Color text_colour = palette::text;
 constexpr Color band_colour{10, 8, 20, 170};
 // The side view of the felt elephant; the picture looks left, the title shows it looking right.
 constexpr std::size_t elephant_side = 0;

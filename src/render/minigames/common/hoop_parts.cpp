@@ -1,6 +1,7 @@
 #include "render/minigames/common/hoop_parts.hpp"
 
 #include "render/minigames/common/stage.hpp"
+#include "render/palette.hpp"
 #include "render/soft_shapes.hpp"
 
 #include <raylib.h>
@@ -26,9 +27,9 @@ constexpr float ring_shadow_half_width = 0.18f;
 // picture Polina chose (CEL-00115).
 constexpr int stripe_segments = 4;
 constexpr float star_radius = 0.028f;
-constexpr Color hoop_color{226, 50, 43, 255};
-constexpr Color stripe_color{251, 248, 240, 255};
-constexpr Color star_color{250, 214, 60, 255};
+constexpr Color hoop_color = palette::red;
+constexpr Color stripe_color = palette::white;
+constexpr Color star_color = palette::star;
 constexpr Color pole_color{122, 186, 84, 255};
 constexpr Color base_color{150, 150, 158, 255};
 

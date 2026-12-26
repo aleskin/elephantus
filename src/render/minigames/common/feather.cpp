@@ -1,6 +1,7 @@
 #include "render/minigames/common/feather.hpp"
 
 #include "render/minigames/common/stage.hpp"
+#include "render/palette.hpp"
 #include "render/soft_shapes.hpp"
 
 #include <rlgl.h>
@@ -31,7 +32,7 @@ constexpr Color band_colour{230, 190, 40, 255};
 constexpr Color hat_colour{90, 50, 150, 255};
 constexpr Color hat_band_colour{140, 90, 50, 255};
 constexpr Color star_colour{250, 230, 120, 255};
-constexpr Color eye_colour{20, 20, 30, 255};
+constexpr Color eye_colour = palette::dark_text;
 constexpr Color mouth_colour{200, 60, 80, 255};
 constexpr Color stick_colour{140, 95, 55, 255};
 constexpr Color straw_colour{220, 180, 90, 255};

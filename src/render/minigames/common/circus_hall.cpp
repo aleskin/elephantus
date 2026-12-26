@@ -1,5 +1,7 @@
 #include "render/minigames/common/circus_hall.hpp"
 
+#include "render/palette.hpp"
+
 #include <raylib.h>
 
 #include <algorithm>
@@ -15,18 +17,18 @@ namespace
 {
 
 // Polina's palette (art/style.md).
-constexpr Color paper{251, 248, 240, 255};
-constexpr Color tent_red{226, 50, 43, 255};
+constexpr Color paper = palette::white;
+constexpr Color tent_red = palette::red;
 constexpr Color sand{240, 194, 122, 255};
-constexpr Color yellow{244, 210, 60, 255};
+constexpr Color yellow = palette::yellow;
 constexpr Color wood_light{201, 140, 84, 255};
 constexpr Color wood_dark{178, 118, 68, 255};
 constexpr std::array<Color, 6> flags = {{
-    {226, 50, 43, 255},
-    {244, 210, 60, 255},
-    {109, 190, 69, 255},
-    {63, 167, 214, 255},
-    {242, 160, 180, 255},
+    palette::red,
+    palette::yellow,
+    palette::green,
+    palette::blue,
+    palette::pink,
     {138, 79, 194, 255},
 }};
 

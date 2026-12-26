@@ -1,5 +1,6 @@
 #include "render/minigames/snake/pair_view.hpp"
 
+#include "render/palette.hpp"
 #include "render/soft_shapes.hpp"
 
 #include <raylib.h>
@@ -23,19 +24,19 @@ using core::snake::Who;
 
 // Soft felt toys after the trial AI pictures (art/snake, art/parrot candidates, CEL-00114) in
 // Polina's palette (art/style.md). TODO(CEL-00112): Polina's choice may change them.
-constexpr Color snake_colour{109, 190, 69, 255};
+constexpr Color snake_colour = palette::green;
 constexpr Color snake_belly{140, 206, 96, 255};
 constexpr Color parrot_colour{226, 72, 58, 255};
-constexpr Color parrot_belly{242, 160, 180, 255};
+constexpr Color parrot_belly = palette::pink;
 constexpr Color wing_colour{214, 52, 44, 255};
-constexpr Color wing_spot_colour{63, 167, 214, 255};
-constexpr Color beak_colour{244, 210, 60, 255};
+constexpr Color wing_spot_colour = palette::blue;
+constexpr Color beak_colour = palette::yellow;
 constexpr Color perch_colour{155, 106, 62, 255};
 constexpr Color eye_colour{30, 30, 30, 255};
-constexpr Color shine_colour{251, 248, 240, 255};
-constexpr Color cheek_colour{242, 160, 180, 255};
-constexpr Color tongue_colour{226, 50, 43, 255};
-constexpr Color tear_colour{120, 190, 255, 255};
+constexpr Color shine_colour = palette::white;
+constexpr Color cheek_colour = palette::pink;
+constexpr Color tongue_colour = palette::red;
+constexpr Color tear_colour = palette::tear;
 constexpr int round_slices = 16;
 
 constexpr float snake_depth = 0.35f;

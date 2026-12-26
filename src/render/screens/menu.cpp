@@ -1,5 +1,6 @@
 #include "render/screens/menu.hpp"
 
+#include "render/palette.hpp"
 #include "render/screens/screens.hpp"
 #include "render/text.hpp"
 
@@ -15,13 +16,13 @@ namespace ce::render
 namespace
 {
 
-constexpr Color background_top{30, 34, 60, 255};
-constexpr Color background_bottom{12, 12, 24, 255};
-constexpr Color heading_colour{250, 204, 80, 255};
-constexpr Color item_colour{200, 200, 215, 255};
-constexpr Color chosen_colour{20, 20, 30, 255};
-constexpr Color chosen_box{250, 204, 80, 255};
-constexpr Color hint_colour{150, 150, 170, 255};
+constexpr Color background_top = palette::menu_top;
+constexpr Color background_bottom = palette::menu_bottom;
+constexpr Color heading_colour = palette::gold;
+constexpr Color item_colour = palette::item;
+constexpr Color chosen_colour = palette::dark_text;
+constexpr Color chosen_box = palette::gold;
+constexpr Color hint_colour = palette::hint;
 constexpr Color note_box{40, 46, 80, 235};
 
 struct Hero

@@ -7,6 +7,7 @@
 #include "render/minigames/circus/mice_view.hpp"
 #include "render/minigames/circus/object_views.hpp"
 #include "render/minigames/common/stage.hpp"
+#include "render/palette.hpp"
 
 #include <raylib.h>
 
@@ -23,7 +24,7 @@ namespace
 // The camera looks a little ahead of the elephant, so the next hoop comes into view early.
 constexpr float look_ahead = 3.0f;
 // Above the tent wall: the dark top of the tent.
-constexpr Color background{70, 24, 30, 255};
+constexpr Color background = palette::tent_top;
 // Objects farther than this from the middle of the screen are out of sight and not drawn.
 constexpr double visible_half_width = 16.0;
 // The elephant and everything on its path stand on this line (CEL-00126).

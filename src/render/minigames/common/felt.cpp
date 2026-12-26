@@ -1,6 +1,7 @@
 #include "render/minigames/common/felt.hpp"
 
 #include "render/minigames/common/stage.hpp"
+#include "render/palette.hpp"
 #include "render/soft_shapes.hpp"
 
 #include <rlgl.h>
@@ -19,21 +20,21 @@ constexpr Color cup_tint{255, 255, 255, 255};
 constexpr float drum_rim = 0.06f;
 constexpr int drum_slices = 16;
 constexpr int drum_stripes = 8;
-constexpr Color drum_red{226, 50, 43, 255};
-constexpr Color drum_white{251, 248, 240, 255};
-constexpr Color drum_rim_colour{244, 210, 60, 255};
-constexpr Color drum_star_colour{63, 167, 214, 255};
-constexpr Color podium_red{226, 50, 43, 255};
-constexpr Color podium_white{251, 248, 240, 255};
-constexpr Color podium_top_colour{244, 210, 60, 255};
-constexpr Color podium_star_colour{250, 214, 60, 255};
+constexpr Color drum_red = palette::red;
+constexpr Color drum_white = palette::white;
+constexpr Color drum_rim_colour = palette::yellow;
+constexpr Color drum_star_colour = palette::blue;
+constexpr Color podium_red = palette::red;
+constexpr Color podium_white = palette::white;
+constexpr Color podium_top_colour = palette::yellow;
+constexpr Color podium_star_colour = palette::star;
 constexpr float podium_top = 0.06f;
 // The drum's shadow is a little wider than the drum.
 constexpr float shadow_spread = 1.25f;
 // The circus barrier (CEL-00135).
-constexpr Color barrier_red{226, 50, 43, 255};
-constexpr Color barrier_white{251, 248, 240, 255};
-constexpr Color barrier_gold{244, 210, 60, 255};
+constexpr Color barrier_red = palette::red;
+constexpr Color barrier_white = palette::white;
+constexpr Color barrier_gold = palette::yellow;
 constexpr float post_band = 0.2f;
 constexpr float post_ball = 1.8f; // in post radii
 constexpr float bar_band = 0.15f;

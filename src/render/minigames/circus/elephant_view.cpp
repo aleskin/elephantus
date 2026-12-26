@@ -1,5 +1,7 @@
 #include "render/minigames/circus/elephant_view.hpp"
 
+#include "render/palette.hpp"
+
 #include <raylib.h>
 #include <rlgl.h>
 
@@ -74,7 +76,7 @@ void flat_part(Vector3 centre, Vector3 size, Color color)
 }
 
 constexpr Color eye_color{20, 20, 20, 255};
-constexpr Color tear_color{120, 190, 255, 255};
+constexpr Color tear_color = palette::tear;
 constexpr double tear_fall_time = 0.7;
 
 // Tears roll from the eye down to the floor, one after another, and make a little puddle.

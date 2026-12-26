@@ -1,6 +1,7 @@
 #include "app/script_run.hpp"
 
 #include "app/dev_tools.hpp"
+#include "app/save_picture.hpp"
 
 #include "core/input/controls.hpp"
 #include "core/input/input_frame.hpp"
@@ -12,7 +13,6 @@
 
 #include <chrono>
 #include <cmath>
-#include <stdexcept>
 #include <string>
 
 namespace ce::app
@@ -30,15 +30,7 @@ void save_frame(render::MinigamePlay& play, RenderTexture2D target,
               1.0);
     draw_dev_strip(&play.game(), target.texture.width);
     EndTextureMode();
-
-    Image image = LoadImageFromTexture(target.texture);
-    ImageFlipVertical(&image);
-    const bool saved = ExportImage(image, path.string().c_str());
-    UnloadImage(image);
-    if (!saved)
-    {
-        throw std::runtime_error("cannot save " + path.string());
-    }
+    save_picture(target, path);
 }
 
 // Waits until the video card has drawn the frame: reading back one pixel cannot happen

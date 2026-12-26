@@ -1,4 +1,5 @@
 #include "core/text/lang.hpp"
+#include "render/palette.hpp"
 #include "render/screens/screens.hpp"
 #include "render/text.hpp"
 
@@ -14,15 +15,15 @@ namespace ce::render
 namespace
 {
 
-constexpr Color background_top{30, 34, 60, 255};
-constexpr Color background_bottom{12, 12, 24, 255};
-constexpr Color heading_colour{250, 204, 80, 255};
-constexpr Color text_colour{230, 230, 240, 255};
+constexpr Color background_top = palette::menu_top;
+constexpr Color background_bottom = palette::menu_bottom;
+constexpr Color heading_colour = palette::gold;
+constexpr Color text_colour = palette::text;
 constexpr Color box_colour{44, 48, 80, 255};
 constexpr Color empty_colour{70, 74, 105, 255};
-constexpr Color chosen_colour{250, 204, 80, 255};
-constexpr Color dark_colour{20, 20, 30, 255};
-constexpr Color hint_colour{150, 150, 170, 255};
+constexpr Color chosen_colour = palette::gold;
+constexpr Color dark_colour = palette::dark_text;
+constexpr Color hint_colour = palette::hint;
 
 constexpr int box_width = 90;
 constexpr int box_height = 110;

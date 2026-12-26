@@ -1,4 +1,5 @@
 #include "core/text/lang.hpp"
+#include "render/palette.hpp"
 #include "render/screens/screens.hpp"
 #include "render/text.hpp"
 
@@ -15,14 +16,14 @@ namespace ce::render
 namespace
 {
 
-constexpr Color background_top{40, 30, 70, 255};
-constexpr Color background_bottom{10, 8, 20, 255};
-constexpr Color won_colour{250, 204, 80, 255};
+constexpr Color background_top = palette::show_top;
+constexpr Color background_bottom = palette::show_bottom;
+constexpr Color won_colour = palette::gold;
 constexpr Color lost_colour{150, 190, 240, 255};
-constexpr Color title_shadow{120, 40, 40, 255};
-constexpr Color text_colour{240, 240, 250, 255};
+constexpr Color title_shadow = palette::gold_shadow;
+constexpr Color text_colour = palette::bright_text;
 constexpr Color record_colour{255, 120, 90, 255};
-constexpr Color hint_colour{150, 150, 170, 255};
+constexpr Color hint_colour = palette::hint;
 constexpr Color confetti_colours[] = {
     {230, 60, 60, 255}, {250, 204, 80, 255}, {90, 200, 120, 255},
     {80, 150, 240, 255}, {240, 130, 200, 255},

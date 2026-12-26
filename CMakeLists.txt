@@ -96,6 +96,7 @@ include(cmake/raylib.cmake)
 set(CE_GAME_SOURCES
     src/app/main.cpp
     src/app/dev_tools.cpp
+    src/app/save_picture.cpp
     src/app/script_run.cpp
     src/app/screen_shots.cpp
     src/app/minigames.cpp
