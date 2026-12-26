@@ -216,6 +216,8 @@ void GameApp::frame(double seconds)
         use_menus(pressed.menu, seconds);
     }
 
+    sounds_.play_music(running_ ? running_->tune() : sound::Tune::None, seconds);
+
     if (flow_.screen() == Screen::Controls && !controls_menu_)
     {
         controls_menu_.emplace(pressed.controls, config_.config().pad_layout);

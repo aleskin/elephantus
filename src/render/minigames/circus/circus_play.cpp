@@ -90,6 +90,11 @@ public:
     {
     }
 
+    sound::Tune tune() const override
+    {
+        return fight() ? sound::Tune::Clown : sound::Tune::None;
+    }
+
 protected:
     Vector2 draw_world(double alpha) const override
     {
@@ -103,10 +108,15 @@ protected:
 
     std::vector<sound::Cue> cues_of(const core::circus::Event& event) const override
     {
-        return cues_for(event.kind, game_.game().world().level().clown.has_value());
+        return cues_for(event.kind, fight());
     }
 
 private:
+    bool fight() const
+    {
+        return game_.game().world().level().clown.has_value();
+    }
+
     // Loaded on the first frame, like props_.
     mutable Models models_;
 };

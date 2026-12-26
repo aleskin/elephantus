@@ -12,5 +12,8 @@ The ringmaster voice in `assets/sounds/voice/` is generated with Together AI tex
 (Cartesia sonic-3) from the lines in `art/voice/lines.txt`; it is shared under the MIT license with
 the code.
 
+The music in `assets/sounds/music/` is made from tunes hummed by Polina Leskina, written down in
+`art/music/`; it is shared under the MIT license with the code.
+
 Everything else in the repository — code, game data, models in `assets/models/`, texts in `art/`
 — is under the MIT license (`../LICENSE`).

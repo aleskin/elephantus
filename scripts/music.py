@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Songs written as text -> MIDI -> FluidSynth -> looped OGG music for the game (CEL-00044).
+
+  music.py render [--only a,b] [--soundfont F] [--out DIR]
+                                art/music/<ID>.txt -> assets/sounds/music/<ID>.ogg (in git)
+
+The tunes are Polina's: she hummed them, the notes were read from the recordings, which stay out
+of git (art/private/music/). Needs `fluidsynth`, `ffmpeg` and the FluidR3 GM sound font (Ubuntu:
+fluidsynth, fluid-soundfont-gm); the build and the game do not need them.
+
+A song file: [song] - tempo (quarters a minute), order (the parts one after another), loudness
+(LUFS); [instrument] - id, program (General MIDI, from 0) or drum (its key), volume, pan, octave;
+[part] - id, bars, chords (one or two a bar) and one line for every instrument that plays:
+  A4:2 C#5/Bb4 - A3+E4:4   notes, lengths in eighths (1 if not given), `-` a rest,
+                           C#5/Bb4 a quick C#5 before Bb4, A3+E4 together
+  @ 1 . 5 - 135 8          a bar of chord notes, repeated over the chords: 1 3 5 the chord, 8 the
+                           octave, 135 together, `.` a rest, `-` hold
+  X..x..x.                 a drum: X loud, x soft, . silent; any even number of steps to a bar
+"""
+
+import argparse
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from art import ROOT, read_kv  # noqa: E402
+
+SONGS = os.path.join(ROOT, "art", "music")
+OUT = os.path.join(ROOT, "assets", "sounds", "music")
+SOUNDFONT = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
+RATE = 44100
+TICKS = 480  # a quarter
+EIGHTH = TICKS // 2
+BAR = 8 * EIGHTH
+GRACE = 50
+DRUMS = 9
+STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+CHORDS = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 10), "dim": (0, 3, 6)}
+
+
+def pitch(name):
+    step = STEPS[name[0]] + name.count("#") - name.count("b")
+    return 12 * (int(name[-1]) + 1) + step
+
+
+def chord(name):
+    root = name[:2] if name[1:2] in ("#", "b") else name[:1]
+    base = pitch(root + "3")
+    return [base + i for i in CHORDS[name[len(root):]]]
+
+
+def written(line, start):
+    """(tick, length, key, velocity) of notes written out one by one."""
+    at = start
+    for token in line.split():
+        what, _, length = token.partition(":")
+        ticks = round(float(length or 1) * EIGHTH)
+        if what != "-":
+            grace, _, main = what.rpartition("/")
+            lead = GRACE if grace else 0
+            if grace:
+                yield at, GRACE, pitch(grace), 88
+            accent = 104 if (at - start) % BAR == 0 else 92
+            for name in main.split("+"):
+                yield at + lead, ticks - lead - 12, pitch(name), accent
+        at += ticks
+
+
+def chord_key(chords, bar, share, digit):
+    here = chords[bar].split("|")
+    root, third, fifth = chord(here[int(share * len(here))])
+    return {"1": root, "3": third, "5": fifth, "8": root + 12}[digit]
+
+
+def patterned(line, start, chords):
+    """A one-bar figure over the chords of the part."""
+    steps = line.split()[1:]
+    size = BAR // len(steps)
+    for bar in range(len(chords)):
+        for i, step in enumerate(steps):
+            if step in ".-":
+                continue
+            held = 1
+            while i + held < len(steps) and steps[i + held] == "-":
+                held += 1
+            for digit in step:
+                key = chord_key(chords, bar, i / len(steps), digit)
+                yield start + bar * BAR + i * size, held * size - 12, key, 96 if i == 0 else 82
+
+
+def drummed(line, start, bars, key):
+    steps = "".join(line.split())
+    size = BAR // len(steps)
+    for bar in range(bars):
+        for i, step in enumerate(steps):
+            if step != ".":
+                yield start + bar * BAR + i * size, size - 5, key, 112 if step == "X" else 72
+
+
+def part_notes(part, instrument, start):
+    line = part.get(instrument["id"])
+    if not line:
+        return []
+    chords = part["chords"].split()
+    if "drum" in instrument:
+        return list(drummed(line, start, len(chords), int(instrument["drum"])))
+    shift = 12 * int(instrument.get("octave", 0))
+    if line.startswith("@"):
+        notes = list(patterned(line, start, chords))
+    else:
+        notes = list(written(line, start))
+        end = sum(float(t.partition(":")[2] or 1) for t in line.split())
+        if end != 8 * len(chords):
+            sys.exit(f"music: part {part['id']}, {instrument['id']}: {end} eighths, "
+                     f"{8 * len(chords)} wanted")
+    return [(at, length, key + shift, loud) for at, length, key, loud in notes]
+
+
+def number(value):
+    """A MIDI variable-length number."""
+    out = [value & 0x7F]
+    while value > 0x7F:
+        value >>= 7
+        out.append(value & 0x7F | 0x80)
+    return bytes(reversed(out))
+
+
+def setup(instrument, channel):
+    """The events that choose the instrument, its volume, place and echo."""
+    yield 0, 0, bytes([0xC0 | channel, int(instrument["program"])])
+    for control, name, usual in ((7, "volume", 90), (10, "pan", 64), (91, "reverb", 50)):
+        yield 0, 0, bytes([0xB0 | channel, control, int(instrument.get(name, usual))])
+
+
+def played(instrument, channel, order, parts):
+    """The note events of one instrument through the whole song."""
+    gain = int(instrument.get("volume", 90)) / 100 if channel == DRUMS else 1
+    at = 0
+    for name in order:
+        for start, length, key, loud in part_notes(parts[name], instrument, at):
+            hit = max(1, min(127, round(loud * gain)))
+            yield start, 2, bytes([0x90 | channel, key, hit])
+            yield start + length, 1, bytes([0x80 | channel, key, 0])
+        at += BAR * len(parts[name]["chords"].split())
+
+
+def midi(song, instruments, parts, rounds):
+    """The whole song `rounds` times; the length of one round in ticks."""
+    tempo = round(6e7 / float(song["tempo"]))
+    events = [(0, 0, b"\xff\x51\x03" + struct.pack(">I", tempo)[1:])]
+    free = iter(c for c in range(16) if c != DRUMS)
+    order = song["order"].split() * rounds
+    for instrument in instruments:
+        channel = DRUMS if "drum" in instrument else next(free)
+        if channel != DRUMS:
+            events += setup(instrument, channel)
+        events += played(instrument, channel, order, parts)
+    events.sort(key=lambda e: e[:2])
+    track, now = b"", 0
+    for at, _, data in events:
+        track += number(at - now) + data
+        now = at
+    track += number(0) + b"\xff\x2f\x00"
+    head = b"MThd" + struct.pack(">IHHH", 6, 0, 1, TICKS)
+    return head + b"MTrk" + struct.pack(">I", len(track)) + track, at_end(order, parts) // rounds
+
+
+def at_end(order, parts):
+    return sum(BAR * len(parts[name]["chords"].split()) for name in order)
+
+
+def render(path, soundfont, out_dir):
+    sections = read_kv(path)
+    song = next(s for s in sections if "tempo" in s)
+    parts = {s["id"]: s for s in sections if "chords" in s}
+    instruments = [s for s in sections if "program" in s or "drum" in s]
+    # Played three times over; the middle one is kept: it begins with the ring of the end, so
+    # the loop has no seam.
+    data, ticks = midi(song, instruments, parts, 3)
+    samples = round(ticks / TICKS * 60 / float(song["tempo"]) * RATE)
+    name = os.path.splitext(os.path.basename(path))[0]
+    os.makedirs(out_dir, exist_ok=True)
+    ogg = os.path.join(out_dir, name + ".ogg")
+    with tempfile.TemporaryDirectory() as tmp:
+        mid, wav = os.path.join(tmp, "song.mid"), os.path.join(tmp, "song.wav")
+        with open(mid, "wb") as f:
+            f.write(data)
+        subprocess.run(["fluidsynth", "-niq", "-g", "0.5", "-r", str(RATE), "-F", wav, soundfont,
+                        mid], check=True, stdout=subprocess.DEVNULL)
+        cut = f"atrim=start_sample={samples}:end_sample={2 * samples},asetpts=PTS-STARTPTS"
+        gain = float(song.get("loudness", -18)) - loudness(wav, cut)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-af",
+                        f"{cut},volume={gain:.2f}dB,alimiter=limit=0.9:level=0", "-c:a", "libvorbis",
+                        "-q:a", "4", "-map_metadata", "-1", ogg], check=True)
+    print(f"music: {name}: {samples / RATE:.1f} s -> {os.path.relpath(ogg, ROOT)}")
+
+
+def loudness(wav, cut):
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", f"{cut},ebur128", "-f",
+                          "null", "-"], check=True, capture_output=True, text=True).stderr
+    return float(log.rsplit("I:", 1)[1].split()[0])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("cmd", choices=["render"])
+    parser.add_argument("--only")
+    parser.add_argument("--soundfont", default=SOUNDFONT)
+    parser.add_argument("--out", default=OUT)
+    args = parser.parse_args()
+    names = args.only.split(",") if args.only else sorted(
+        os.path.splitext(f)[0] for f in os.listdir(SONGS) if f.endswith(".txt"))
+    for name in names:
+        render(os.path.join(SONGS, name + ".txt"), args.soundfont, args.out)
+
+
+if __name__ == "__main__":
+    main()

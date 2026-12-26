@@ -1,0 +1,120 @@
+# Бой с клоуном. Мелодию напела Полина (2026-12-26); часть a — её ноты, такт за тактом.
+# Соль минор; подкрадывание Bb B C F# (такты 5–6) и спуск на G в конце — её.
+
+[song]
+tempo = 138
+order = a a2 b a3
+loudness = -17
+
+[instrument]
+id = violins
+program = 48
+volume = 100
+pan = 50
+
+[instrument]
+id = brass
+program = 61
+volume = 88
+pan = 74
+
+[instrument]
+id = harpsichord
+program = 6
+volume = 82
+pan = 40
+
+[instrument]
+id = organ
+program = 19
+volume = 52
+pan = 64
+
+[instrument]
+id = chug
+program = 48
+volume = 84
+pan = 84
+
+[instrument]
+id = basses
+program = 43
+volume = 112
+pan = 64
+octave = -1
+
+[instrument]
+id = tuba
+program = 58
+volume = 84
+octave = -1
+
+[instrument]
+id = timpani
+program = 47
+volume = 110
+octave = -1
+
+[instrument]
+id = snare
+drum = 38
+volume = 55
+
+[instrument]
+id = kick
+drum = 36
+volume = 95
+
+[instrument]
+id = cymbal
+drum = 49
+volume = 60
+
+[part]
+id = a
+chords = Gm|D Gm|Cm D7 Gm|D Gm|G Cm|D D7|Gm Cm|Gm
+violins = Bb4:2 A4:2 Bb4:4 Bb4:2 A4 Bb4 C5:4 A4 C5 C5:2 D5:2 D5 C5 Bb4 C5:2 C5 D5:4 Bb4:4 B4:4 C5:4 F#5:4 A4 Bb4 C5:2 Bb4 C5 D5:2 Eb5 C5 Bb4 A4 G4:4
+harpsichord = @ 1 5 8 5 1 5 8 5
+chug = @ 1 1 1 1 1 1 1 1
+basses = @ 1 . 1 . 1 . 1 .
+timpani = @ 1 . . . 1 . . .
+kick = X...X...
+
+[part]
+id = a2
+chords = Gm|D Gm|Cm D7 Gm|D Gm|G Cm|D D7|Gm Cm|Gm
+brass = Bb4:2 A4:2 Bb4:4 Bb4:2 A4 Bb4 C5:4 A4 C5 C5:2 D5:2 D5 C5 Bb4 C5:2 C5 D5:4 Bb4:4 B4:4 C5:4 F#5:4 A4 Bb4 C5:2 Bb4 C5 D5:2 Eb5 C5 Bb4 A4 G4:4
+violins = Bb5:2 A5:2 Bb5:4 Bb5:2 A5 Bb5 C6:4 A5 C6 C6:2 D6:2 D6 C6 Bb5 C6:2 C6 D6:4 Bb5:4 B5:4 C6:4 F#6:4 A5 Bb5 C6:2 Bb5 C6 D6:2 Eb6 C6 Bb5 A5 G5:4
+chug = @ 1 1 1 1 3 3 3 3 1 1 1 1 5 5 5 5
+basses = @ 1 1 . 1 1 1 . 1
+tuba = @ 1 . . . 1 . . .
+timpani = @ 1 . . 1 1 . 1 1
+kick = X...X...
+snare = ..X...X.
+
+[part]
+id = b
+chords = Gm Cm F Bb Eb Adim D D7
+violins = D6 Bb5 A5 G5 Bb5 A5 G5 D5 Eb6 C6 Bb5 A5 G5:4 C6 A5 G5 F5 A5 G5 F5 C5 D6 Bb5 A5 G5 F5:4 Bb5 G5 F5 Eb5 G5 F5 Eb5 Bb4 C6 A5 G5 Eb5 C5:4 F#5 G5 A5 Bb5 C6 Bb5 A5 G5 F#5:2 A5:2 C6:2 F#6:2
+brass = G4:4 Bb4:4 G4:4 C5:4 F4:4 A4:4 F4:4 Bb4:4 Eb4:4 G4:4 Eb4:4 A4:4 D4:4 F#4:4 A4:4 C5:4
+harpsichord = @ 1 3 5 8 5 3 5 3 1 3 5 8 5 3 5 3
+organ = @ 135 - - - - - - -
+basses = @ 1 . 1 . 5 . 5 .
+timpani = @ 1 . . . . . 1 1
+kick = X.......
+snare = ..............xx
+
+[part]
+id = a3
+chords = Gm|D Gm|Cm D7 Gm|D Gm|G Cm|D D7|Gm Cm|Gm
+brass = Bb4:2 A4:2 Bb4:4 Bb4:2 A4 Bb4 C5:4 A4 C5 C5:2 D5:2 D5 C5 Bb4 C5:2 C5 D5:4 Bb4:4 B4:4 C5:4 F#5:4 A4 Bb4 C5:2 Bb4 C5 D5:2 Eb5 C5 Bb4 A4 G4:4
+violins = Bb5:2 A5:2 Bb5:4 Bb5:2 A5 Bb5 C6:4 A5 C6 C6:2 D6:2 D6 C6 Bb5 C6:2 C6 D6:4 Bb5:4 B5:4 C6:4 F#6:4 A5 Bb5 C6:2 Bb5 C6 D6:2 Eb6 C6 Bb5 A5 G5:4
+harpsichord = @ 1 3 5 8 5 3 5 3 1 3 5 8 5 3 5 3
+organ = @ 135 - - - 135 - - -
+chug = @ 1 1 1 1 3 3 3 3 1 1 1 1 5 5 5 5
+basses = @ 1 1 1 1 1 1 1 1
+tuba = @ 1 . . . 1 . . .
+timpani = @ 1 . 1 1 1 . 1 1
+kick = X..xX..x
+snare = ..X...Xx
+cymbal = X.......

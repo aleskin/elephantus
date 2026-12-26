@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sound/cue.hpp"
+#include "sound/tune.hpp"
 
 #include <filesystem>
 #include <memory>
@@ -20,11 +21,15 @@ public:
     ~Sounds();
 
     void play(Cue cue);
+    // Every frame: keeps `tune` playing in a loop from its beginning; the one before fades out
+    // first. No file in assets/sounds/music/ - no music.
+    void play_music(Tune tune, double seconds);
 
 private:
     struct Group;
     void play_one_of(Group& group);
     void hush_voice();
+    void start_music(Tune tune);
 
     struct Bank;
     std::unique_ptr<Bank> bank_;

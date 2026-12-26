@@ -65,6 +65,11 @@ The MIT license of the libraries above (each with its own copyright line):
 (https://github.com/googlefonts/nunito), SIL Open Font License 1.1, full text in
 `assets/fonts/OFL.txt`.
 
+## Music
+
+`assets/sounds/music/` is played with the samples of the Fluid (R3) General MIDI SoundFont,
+Copyright (c) 2000-2002, 2008 Frank Wen, MIT license. The sound font itself is not in the game.
+
 ## Tests only (not in the game)
 
 GoogleTest — BSD 3-Clause, Copyright 2008 Google Inc. https://github.com/google/googletest

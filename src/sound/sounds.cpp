@@ -21,6 +21,11 @@ namespace
 {
 
 constexpr int sample_rate = 44100;
+// Quieter than the voices and the signals: "Alle-op!" must be heard over it.
+constexpr float music_volume = 0.4f;
+constexpr double music_fade = 0.5; // seconds
+// A long frame must not leave the music without samples.
+constexpr int music_buffer = 8192;
 constexpr std::size_t cue_count = 16;
 static_assert(static_cast<std::size_t>(Cue::ClownHurt) + 1 == cue_count);
 
@@ -183,6 +188,20 @@ const char* voice_file(Cue cue)
     }
 }
 
+const char* music_file(Tune tune)
+{
+    switch (tune)
+    {
+    case Tune::Snake:
+        return "snake.ogg";
+    case Tune::Clown:
+        return "clown.ogg";
+    case Tune::None:
+        return nullptr;
+    }
+    return nullptr;
+}
+
 // Every assets/sounds/voice/<prefix>*.wav, sorted, so a new cheer or sigh needs no code.
 std::vector<std::filesystem::path> voice_files(const std::filesystem::path& voice,
                                                const std::string& prefix)
@@ -244,6 +263,10 @@ struct Sounds::Bank
     Group clown_laughs;
     Group clown_hurts;
     std::mt19937 random{std::random_device{}()};
+    std::filesystem::path music_dir;
+    Music music{};
+    Tune tune = Tune::None;
+    double loudness = 1.0; // falls to 0 while the music fades out
 };
 
 Sounds::Sounds(const std::filesystem::path& assets)
@@ -254,6 +277,7 @@ Sounds::Sounds(const std::filesystem::path& assets)
         return;
     }
     bank_ = std::make_unique<Bank>();
+    bank_->music_dir = assets / "sounds" / "music";
     bank_->praises.load(assets / "sounds" / "voice", "praise_");
     bank_->sighs.load(assets / "sounds" / "voice", "sigh_");
     bank_->clown_laughs.load(assets / "sounds" / "voice", "clown_laugh_");
@@ -284,6 +308,10 @@ Sounds::~Sounds()
 {
     if (bank_)
     {
+        if (IsMusicValid(bank_->music))
+        {
+            UnloadMusicStream(bank_->music);
+        }
         for (const Sound& sound : bank_->sounds)
         {
             if (IsSoundValid(sound))
@@ -346,6 +374,54 @@ void Sounds::play(Cue cue)
     if (IsSoundValid(bank_->sounds[static_cast<std::size_t>(cue)]))
     {
         PlaySound(bank_->sounds[static_cast<std::size_t>(cue)]);
+    }
+}
+
+void Sounds::play_music(Tune tune, double seconds)
+{
+    if (!bank_)
+    {
+        return;
+    }
+    if (tune != bank_->tune)
+    {
+        bank_->loudness -= seconds / music_fade;
+        if (!IsMusicValid(bank_->music) || bank_->loudness <= 0.0)
+        {
+            start_music(tune);
+        }
+    }
+    else
+    {
+        bank_->loudness = 1.0;
+    }
+    if (IsMusicValid(bank_->music))
+    {
+        SetMusicVolume(bank_->music, music_volume * static_cast<float>(bank_->loudness));
+        UpdateMusicStream(bank_->music);
+    }
+}
+
+void Sounds::start_music(Tune tune)
+{
+    if (IsMusicValid(bank_->music))
+    {
+        UnloadMusicStream(bank_->music);
+    }
+    bank_->music = Music{};
+    bank_->tune = tune;
+    bank_->loudness = 1.0;
+    const char* file = music_file(tune);
+    if (file == nullptr || !std::filesystem::is_regular_file(bank_->music_dir / file))
+    {
+        return;
+    }
+    SetAudioStreamBufferSizeDefault(music_buffer);
+    bank_->music = LoadMusicStream((bank_->music_dir / file).string().c_str());
+    SetAudioStreamBufferSizeDefault(0);
+    if (IsMusicValid(bank_->music))
+    {
+        PlayMusicStream(bank_->music);
     }
 }
 
