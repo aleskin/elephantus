@@ -1,0 +1,16 @@
+# Тумба для игры (CEL-00151): `make art-cut OBJ=drum`. Ключи — как в ../elephant_poses/cells.txt.
+
+[sheet]
+pixels_per_metre = 300
+
+[01_drum]
+sheet = drum.jpg
+crop = 0.36,0.34,0.67,0.68
+metres = 0.9
+foot = 0.5
+tolerance = 60
+step = 6
+climb = 0
+floor = 0.7
+shadow = 95
+gaps = 1

@@ -12,7 +12,7 @@ namespace
 {
 
 constexpr float podium_depth = 2.0f;
-constexpr int podium_bands = 7;
+constexpr int podium_bands = 3;
 
 } // namespace
 

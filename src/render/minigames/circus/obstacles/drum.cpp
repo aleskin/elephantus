@@ -15,9 +15,10 @@ constexpr float drum_radius = 0.4f;
 
 // look = drum: the drum is as tall as what the elephant jumps over. It stands on the stage
 // line; the elephant is drawn after it and always in front.
-void draw_hoop_on_drum(const core::circus::Hoop& hoop, Props& /*props*/)
+void draw_hoop_on_drum(const core::circus::Hoop& hoop, Props& props)
 {
-    draw_drum_on_path(static_cast<float>(hoop.x), drum_radius, static_cast<float>(hoop.bottom()));
+    draw_drum_on_path(props, static_cast<float>(hoop.x), drum_radius,
+                      static_cast<float>(hoop.bottom()));
 }
 
 } // namespace ce::render::circus

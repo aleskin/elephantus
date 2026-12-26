@@ -506,18 +506,19 @@ def neighbours(i, width, count):
         yield i + width
 
 
-def is_shadow(c, colour, cool):
+def is_shadow(c, colour, cool, dark):
     """Greyish or warm: `colour` at most between the strongest and the weakest channel, blue at
-    most `cool` over red."""
-    return max(c) - min(c) <= colour and c[2] <= c[0] + cool
+    most `cool` over red, no channel under `dark`."""
+    return max(c) - min(c) <= colour and c[2] <= c[0] + cool and min(c) >= dark
 
 
-def clear_floor_shadow(picture, mask, floor, colour, climb, cool):
-    """Below `floor` (a part of the height) the background also takes the shadows it touches.
+def clear_floor_shadow(picture, mask, args):
+    """Below `args.floor` (a part of the height) the background also takes the shadows it touches.
     From there it climbs on where the picture is smooth: the light between the legs."""
     width, height = picture.size
     pixels = list(picture.getdata())
-    top = round(floor * height) * width
+    top = round(args.floor * height) * width
+    climb = args.climb
 
     def reached(i, j):
         if j >= top:
@@ -529,7 +530,7 @@ def clear_floor_shadow(picture, mask, floor, colour, climb, cool):
     while queue:
         i = queue.popleft()
         for j in neighbours(i, width, len(pixels)):
-            if not mask[j] and is_shadow(pixels[j], colour, cool) and reached(i, j):
+            if not mask[j] and is_shadow(pixels[j], args.shadow, args.cool, args.dark) and reached(i, j):
                 mask[j] = 1
                 queue.append(j)
 
@@ -624,10 +625,23 @@ def figures(mask, width, height, min_area):
 def cut_mask(picture, args):
     mask = background_mask(picture, args.tolerance, args.step)
     if args.floor:
-        clear_floor_shadow(picture, mask, args.floor, args.shadow, args.climb, args.cool)
+        clear_floor_shadow(picture, mask, args)
     if args.holes:
         fill_holes(picture, mask, args.holes)
     return mask
+
+
+def cloth_texture(picture, size):
+    """A grey square of the cloth without its light and shade, to multiply colours by; its
+    average is close to white. The game repeats it mirrored, so the edges need not match."""
+    from PIL import Image, ImageChops, ImageFilter, ImageOps
+
+    side = min(picture.size)
+    grey = picture.crop((0, 0, side, side)).convert("L").resize((size, size), Image.LANCZOS)
+    detail = ImageChops.subtract(grey, grey.filter(ImageFilter.GaussianBlur(size / 24)), offset=128)
+    detail = ImageOps.autocontrast(detail, cutoff=1)
+    mean = sum(detail.getdata()) / (size * size)
+    return detail.point(lambda v: max(0, min(255, round(238 + (v - mean) * 0.3))))
 
 
 def crop_part(picture, crop):
@@ -679,7 +693,7 @@ def cut_cell(obj, cell, pixels):
 
     args = argparse.Namespace(tolerance=int(cell.get("tolerance", 120)), step=int(cell.get("step", 8)),
                               floor=float(cell.get("floor", 0)), shadow=int(cell.get("shadow", 40)),
-                              climb=int(cell.get("climb", cell.get("step", 8))), cool=12, holes=0)
+                              climb=int(cell.get("climb", cell.get("step", 8))), cool=12, dark=int(cell.get("dark", 0)), holes=0)
     picture = Image.open(os.path.join(ART, obj, "out", cell["sheet"])).convert("RGB")
     picture = crop_part(picture, cell["crop"])
     mask = cut_mask(picture, args)
@@ -724,6 +738,10 @@ def cmd_cut(args):
     picture = Image.open(src).convert("RGB")
     if args.crop:
         picture = crop_part(picture, args.crop)
+    if args.cloth:
+        cloth_texture(picture, args.height).save(os.path.join(empty_sprites(args.obj), "01.png"))
+        print(f"art: cloth       {os.path.relpath(src, ROOT)} -> assets/sprites/{args.obj}/01.png")
+        return
     if args.whole:
         out = empty_sprites(args.obj)
         picture.thumbnail((args.height * 4, args.height))
@@ -763,10 +781,12 @@ def main():
     p.add_argument("--step", type=int, default=8)
     p.add_argument("--crop", help="x0,y0,x1,y1 as parts of the picture, e.g. 0.5,0,1,1")
     p.add_argument("--whole", action="store_true", help="keep the whole picture, background and all")
+    p.add_argument("--cloth", action="store_true", help="make a texture of the cloth, --height wide")
     p.add_argument("--holes", type=int, default=0, help="also clear closed gaps this close to the background")
     p.add_argument("--floor", type=float, default=0, help="clear shadows below this part of the height")
     p.add_argument("--shadow", type=int, default=40, help="how colourful a shadow may be, with --floor")
     p.add_argument("--cool", type=int, default=4, help="how much bluer than red a shadow may be")
+    p.add_argument("--dark", type=int, default=0, help="a shadow is not darker than this")
     p.add_argument("--climb", type=int, default=8, help="how smooth a shadow above --floor has to be; 0 - leave it")
     p.add_argument("--min-area", type=float, default=0.004)
     p.set_defaults(func=cmd_cut)

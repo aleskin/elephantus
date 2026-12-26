@@ -20,6 +20,8 @@ struct Props
         , cup(assets / "sprites" / "podium")
         , mice(assets / "sprites" / "mouse")
         , clown(assets / "sprites" / "clown")
+        , drum(assets / "sprites" / "drum")
+        , felt(assets / "sprites" / "felt")
         , elephant(assets / "sprites" / "elephant_poses")
         , snake(assets / "sprites" / "snake_poses")
         , parrot(assets / "sprites" / "parrot_poses")
@@ -31,6 +33,8 @@ struct Props
     SpriteSet cup;
     SpriteSet mice;
     SpriteSet clown;
+    SpriteSet drum;
+    SpriteSet felt;
     SpriteSet elephant;
     SpriteSet snake;
     SpriteSet parrot;

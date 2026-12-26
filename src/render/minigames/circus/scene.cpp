@@ -8,6 +8,7 @@
 #include "render/minigames/circus/object_views.hpp"
 #include "render/minigames/common/stage.hpp"
 #include "render/palette.hpp"
+#include "render/soft_shapes.hpp"
 
 #include <raylib.h>
 
@@ -62,6 +63,7 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
     }
     {
         const OnStageLine on_stage(stage);
+        const FeltCloth felt(props.felt);
         // The obstacles first: the drum and the feather write no depth, the elephant is in front.
         draw_clown(world, shown.x, props, world.time());
         draw_thrown_hoops(world, shown.x, props, focus_x);

@@ -81,7 +81,7 @@ void draw_behind_pair(const Obstacle& obstacle, Props& props, double time)
     if (obstacle.place == Place::Low)
     {
         // Owner (2026-12-16): what the elephant jumps over, the pair flies over too.
-        draw_drum_on_path(x, static_cast<float>(obstacle.width()) / 2.0f,
+        draw_drum_on_path(props, x, static_cast<float>(obstacle.width()) / 2.0f,
                           static_cast<float>(Obstacle::low_height));
         return;
     }
@@ -147,6 +147,7 @@ Vector2 draw_scene(const core::snake::World& world, Props& props, double alpha)
     draw_hall(level, props.audience, static_cast<float>(focus_x), world.time());
     {
         const OnStageLine on_stage(stage);
+        const FeltCloth felt(props.felt);
         draw_distance_marks(static_cast<float>(level.length), !level.podium);
         if (level.podium)
         {

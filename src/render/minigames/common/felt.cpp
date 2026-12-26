@@ -15,6 +15,8 @@ namespace ce::render
 namespace
 {
 
+// The warm yellow of the drum's rims (art/drum/out).
+constexpr Color felt_gold{246, 190, 62, 255};
 constexpr float cup_height = 0.75f;
 constexpr Color cup_tint{255, 255, 255, 255};
 constexpr float drum_rim = 0.06f;
@@ -26,15 +28,20 @@ constexpr Color drum_rim_colour = palette::yellow;
 constexpr Color drum_star_colour = palette::blue;
 constexpr Color podium_red = palette::red;
 constexpr Color podium_white = palette::white;
-constexpr Color podium_top_colour = palette::yellow;
+constexpr Color podium_top_colour = felt_gold;
 constexpr Color podium_star_colour = palette::star;
-constexpr float podium_top = 0.06f;
+constexpr float podium_top = 0.1f;
+constexpr float podium_top_bulge = 0.05f;
+constexpr float band_bulge = 0.03f;
+constexpr float seam_below = 0.025f;
+constexpr Color white_thread{250, 246, 236, 255};
+constexpr Color red_thread{190, 40, 40, 255};
 // The drum's shadow is a little wider than the drum.
 constexpr float shadow_spread = 1.25f;
 // The circus barrier (CEL-00135).
 constexpr Color barrier_red = palette::red;
 constexpr Color barrier_white = palette::white;
-constexpr Color barrier_gold = palette::yellow;
+constexpr Color barrier_gold = felt_gold;
 constexpr float post_band = 0.2f;
 constexpr float post_ball = 1.8f; // in post radii
 constexpr float bar_band = 0.15f;
@@ -45,15 +52,19 @@ constexpr float pompon_radius = 0.035f;
 // Just behind the hero standing on the podium.
 constexpr float cup_z = -(path_front + 0.2f);
 
+Color colour_of_thread(Color cloth)
+{
+    return cloth.g > 150 ? red_thread : white_thread;
+}
+
 } // namespace
 
 void draw_striped_drum(Vector3 bottom, float radius, float height, int stripes, Color first,
                        Color second)
 {
     const int slices = stripes * 4;
-    rlCheckRenderBatchLimit(slices * 6);
     const SoftLight light;
-    rlBegin(RL_TRIANGLES);
+    const SoftTriangles triangles(slices * 6);
     for (int i = 0; i < slices; ++i)
     {
         const Color colour = (i / 4) % 2 == 0 ? first : second;
@@ -65,14 +76,15 @@ void draw_striped_drum(Vector3 bottom, float radius, float height, int stripes, 
         const Vector3 low1{bottom.x + radius * n1.x, bottom.y, bottom.z + radius * n1.z};
         const Vector3 high0{low0.x, bottom.y + height, low0.z};
         const Vector3 high1{low1.x, bottom.y + height, low1.z};
-        light.vertex(low0, n0, colour);
-        light.vertex(low1, n1, colour);
-        light.vertex(high1, n1, colour);
-        light.vertex(low0, n0, colour);
-        light.vertex(high1, n1, colour);
-        light.vertex(high0, n0, colour);
+        const Vector2 c0{a0 * radius, 0.0f};
+        const Vector2 c1{a1 * radius, height};
+        light.vertex(low0, n0, colour, c0);
+        light.vertex(low1, n1, colour, Vector2{c1.x, c0.y});
+        light.vertex(high1, n1, colour, c1);
+        light.vertex(low0, n0, colour, c0);
+        light.vertex(high1, n1, colour, c1);
+        light.vertex(high0, n0, colour, Vector2{c0.x, c1.y});
     }
-    rlEnd();
 }
 
 void draw_circus_drum(Vector3 bottom, float radius, float height)
@@ -100,7 +112,17 @@ void draw_banded_box(Vector3 bottom, Vector3 size, int bands, Color first, Color
     {
         const Color colour = i % 2 == 0 ? first : second;
         const Vector3 centre{bottom.x, bottom.y + band * (static_cast<float>(i) + 0.5f), bottom.z};
-        soft_cube(centre, Vector3{size.x, band, size.z}, colour);
+        soft_cushion(centre, Vector3{size.x, band, size.z}, band_bulge, colour);
+        if (i + 1 < bands)
+        {
+            const float y = centre.y + band / 2.0f - seam_below;
+            const float front = bottom.z + size.z / 2.0f + band_bulge * 0.55f;
+            const float right = bottom.x + size.x / 2.0f + band_bulge * 0.55f;
+            soft_stitches(Vector3{bottom.x - size.x / 2.0f, y, front}, Vector3{right, y, front},
+                          Vector3{0.0f, 0.0f, 1.0f}, colour_of_thread(colour));
+            soft_stitches(Vector3{right, y, front}, Vector3{right, y, front - size.z},
+                          Vector3{1.0f, 0.0f, 0.0f}, colour_of_thread(colour));
+        }
     }
 }
 
@@ -108,25 +130,48 @@ void draw_star(Vector3 centre, float radius, Color colour)
 {
     constexpr int points = 5;
     const float inner = radius * 0.45f;
-    rlBegin(RL_TRIANGLES);
-    rlColor4ub(colour.r, colour.g, colour.b, colour.a);
+    // Stuffed: the middle stands out, the points lean back.
+    const float stuffing = radius * 0.22f;
+    const SoftLight light;
+    const SoftTriangles triangles(points * 6);
     for (int i = 0; i < points * 2; ++i)
     {
         const float r0 = i % 2 == 0 ? radius : inner;
         const float r1 = i % 2 == 0 ? inner : radius;
         const float a0 = PI * static_cast<float>(i) / points;
         const float a1 = PI * static_cast<float>(i + 1) / points;
-        rlVertex3f(centre.x, centre.y, centre.z);
-        rlVertex3f(centre.x + r1 * std::sin(a1), centre.y + r1 * std::cos(a1), centre.z);
-        rlVertex3f(centre.x + r0 * std::sin(a0), centre.y + r0 * std::cos(a0), centre.z);
+        const auto put = [&](float r, float a)
+        {
+            const Vector2 flat{r * std::sin(a), r * std::cos(a)};
+            const Vector3 normal{0.6f * std::sin(a) * r / radius, 0.6f * std::cos(a) * r / radius,
+                                 0.8f};
+            light.vertex(Vector3{centre.x + flat.x, centre.y + flat.y,
+                                 centre.z + stuffing * (1.0f - r / radius)},
+                         normal, colour, flat);
+        };
+        put(0.0f, 0.0f);
+        put(r1, a1);
+        put(r0, a0);
     }
-    rlEnd();
 }
 
-void draw_drum_on_path(float x, float radius, float height)
+void draw_drum_on_path(Props& props, float x, float radius, float height)
 {
     draw_floor_shadow(x, radius * shadow_spread, radius * shadow_spread);
     const NoDepthWrites flat;
+    const std::vector<Texture2D>& pictures = props.drum.textures();
+    if (!pictures.empty())
+    {
+        const Texture2D& drum = pictures.front();
+        const float width =
+            height * static_cast<float>(drum.width) / static_cast<float>(drum.height);
+        rlPushMatrix();
+        rlTranslatef(x, 0.0f, line_middle);
+        rlScalef(2.0f * radius / width, 1.0f, 1.0f);
+        draw_picture(drum, Vector3{}, height, WHITE);
+        rlPopMatrix();
+        return;
+    }
     draw_circus_drum(Vector3{x, 0.0f, line_middle}, radius, height);
 }
 
@@ -155,6 +200,11 @@ void draw_striped_bar(Vector3 centre, float length, float radius)
         soft_cylinder(Vector3{centre.x, centre.y, z}, Vector3{centre.x, centre.y, z + band},
                       radius, radius, i % 2 == 0 ? barrier_red : barrier_white);
     }
+    // One long seam along the side seen from the camera.
+    soft_stitches(
+        Vector3{centre.x + radius * 0.7f, centre.y + radius * 0.72f, back + bar_cap},
+        Vector3{centre.x + radius * 0.7f, centre.y + radius * 0.72f, back + bar_cap + inner},
+        Vector3{0.7f, 0.7f, 0.0f}, white_thread);
     for (const float z : {back, centre.z + length / 2.0f - bar_cap})
     {
         soft_cylinder(Vector3{centre.x, centre.y, z}, Vector3{centre.x, centre.y, z + bar_cap},
@@ -189,6 +239,9 @@ void draw_striped_curtain(float x, float bottom, float top, float width, float d
     }
     soft_cube(Vector3{x, bottom + curtain_hem / 2.0f, 0.0f},
               Vector3{width + 0.02f, curtain_hem, depth + 0.02f}, barrier_gold);
+    soft_stitches(Vector3{left, bottom + curtain_hem * 0.75f, depth / 2.0f + 0.01f},
+                  Vector3{left + width, bottom + curtain_hem * 0.75f, depth / 2.0f + 0.01f},
+                  Vector3{0.0f, 0.0f, 1.0f}, white_thread);
     // Pompons along the front of the hem, one under every stripe.
     const float front = depth / 2.0f + 0.01f;
     for (int i = 0; i < across; ++i)
@@ -205,10 +258,15 @@ void draw_circus_podium(Props& props, float x, Vector3 size, int bands)
     const float z = behind_path_front(size.z);
     draw_banded_box(Vector3{x, 0.0f, z}, Vector3{size.x, h - podium_top, size.z}, bands,
                     podium_red, podium_white);
-    soft_cube(Vector3{x, h - podium_top / 2.0f, z},
-              Vector3{size.x + 0.1f, podium_top, size.z + 0.1f}, podium_top_colour);
-    draw_star(Vector3{x, h / 2.0f, path_front + 0.01f}, std::min(size.x, h) * 0.3f,
-              podium_star_colour);
+    const Vector3 lid{size.x + 0.04f, podium_top, size.z + 0.04f};
+    soft_cushion(Vector3{x, h - podium_top / 2.0f, z}, lid, podium_top_bulge, podium_top_colour);
+    const float seam_y = h - podium_top * 0.62f;
+    const float seam_z = z + lid.z / 2.0f + podium_top_bulge;
+    soft_stitches(Vector3{x - lid.x / 2.0f, seam_y, seam_z},
+                  Vector3{x + lid.x / 2.0f, seam_y, seam_z}, Vector3{0.0f, 0.0f, 1.0f},
+                  white_thread);
+    draw_star(Vector3{x, (h - podium_top) / 2.0f, path_front + band_bulge + 0.01f},
+              std::min(size.x, h) * 0.34f, podium_star_colour);
     const auto& pictures = props.cup.textures();
     if (!pictures.empty())
     {
