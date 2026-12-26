@@ -163,7 +163,7 @@ Vector2 draw_scene(const core::snake::World& world, Props& props, double alpha)
         }
         draw_floor_shadow(static_cast<float>(shown.x), pair_shadow_half_width,
                           pair_shadow_half_depth);
-        draw_pair(shown, level.start_x, world.time(), world.tunables().join_time);
+        draw_pair(shown, props, level.start_x, world.time(), world.tunables().join_time);
         for (const Obstacle& obstacle : level.obstacles)
         {
             if (seen(obstacle))

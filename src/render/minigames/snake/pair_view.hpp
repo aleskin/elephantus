@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/minigames/snake/world/pair.hpp"
+#include "render/minigames/common/props.hpp"
 
 namespace ce::render::snake
 {
@@ -16,9 +17,10 @@ inline constexpr float perch_z = -1.4f;
 core::snake::Pair blend(const core::snake::Pair& previous, const core::snake::Pair& current,
                         double alpha);
 
-// The snake and the parrot from simple blocks (owner, 2026-12-02: Minecraft-like parts,
-// Polina's drawings go on them later). `start_x` - where the snake lies coiled; `time` - for
-// the hump and the wings; `join_time` - how long the parrot flies down onto the snake.
-void draw_pair(const core::snake::Pair& pair, double start_x, double time, double join_time);
+// The snake and the parrot: the felt pictures of their poses (owner, 2026-12-26, CEL-00149),
+// without them soft round parts. `start_x` - where the snake lies coiled; `time` - for the
+// hump and the wings; `join_time` - how long the parrot flies down onto the snake.
+void draw_pair(const core::snake::Pair& pair, Props& props, double start_x, double time,
+               double join_time);
 
 } // namespace ce::render::snake

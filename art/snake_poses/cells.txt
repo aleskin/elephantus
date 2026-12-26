@@ -1,0 +1,88 @@
+# Позы для игры (CEL-00149): `make art-cut OBJ=snake_poses` режет их из листов в out/.
+# Секция — имя картинки в assets/sprites/snake_poses/, порядок важен: по нему позы находит код.
+#   sheet, crop — лист и клетка на нём (доли x0,y0,x1,y1); metres — рост в игре, метры;
+#   foot — где ноги, доля ширины слева; floor, shadow — убрать тень ниже доли высоты клетки.
+
+[sheet]
+pixels_per_metre = 400
+
+# клубок-пирамидка
+[01_coil]
+sheet = coil.jpg
+crop = 0.0,0.0,0.49,0.335
+metres = 0.72
+foot = 0.45
+floor = 0.75
+tolerance = 60
+step = 6
+shadow = 45
+backdrop = 185
+gaps = 0.5
+climb = 7
+
+# ползёт
+[02_crawl_a]
+sheet = crawl.jpg
+crop = 0.505,0.02,0.99,0.335
+metres = 0.42
+foot = 0.5
+floor = 0.6
+tolerance = 60
+step = 6
+shadow = 45
+backdrop = 185
+gaps = 0.5
+climb = 7
+
+# ползёт, горбик выше
+[03_crawl_b]
+sheet = crawl.jpg
+crop = 0.005,0.36,0.49,0.66
+metres = 0.4
+foot = 0.5
+floor = 0.6
+tolerance = 60
+step = 6
+shadow = 45
+backdrop = 185
+gaps = 0.5
+climb = 7
+
+# прижалась
+[04_flat]
+sheet = crawl.jpg
+crop = 0.505,0.36,0.99,0.66
+metres = 0.27
+foot = 0.5
+floor = 0.6
+tolerance = 60
+step = 6
+shadow = 45
+backdrop = 185
+gaps = 1
+climb = 0
+
+# летит под попугаем
+[05_fly]
+sheet = crawl.jpg
+crop = 0.005,0.685,0.49,0.99
+metres = 0.34
+foot = 0.5
+tolerance = 60
+step = 6
+climb = 0
+shadow = 24
+
+# грустит
+[06_sad]
+sheet = crawl.jpg
+crop = 0.505,0.685,0.99,0.99
+metres = 0.34
+foot = 0.5
+floor = 0.6
+tolerance = 60
+step = 6
+shadow = 45
+backdrop = 185
+gaps = 0.5
+climb = 7

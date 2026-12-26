@@ -2,6 +2,7 @@
 
 #include "render/palette.hpp"
 #include "render/soft_shapes.hpp"
+#include "render/sprites.hpp"
 
 #include <raylib.h>
 #include <rlgl.h>
@@ -9,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <vector>
 
 namespace ce::render::snake
 {
@@ -282,6 +284,135 @@ void draw_perch(float x)
     stick(Vector3{x, 0.0f, perch_z}, Vector3{x, 0.06f, perch_z}, 0.2f, perch_colour);
 }
 
+// The pictures of assets/sprites/snake_poses and parrot_poses in name order (cells.txt in
+// art/snake_poses, art/parrot_poses).
+constexpr float pixels_per_metre = 400.0f;
+
+enum SnakePicture : std::size_t
+{
+    Coil,
+    CrawlLow,
+    CrawlHigh,
+    Flat,
+    InAir,
+    SadSnake,
+    SnakePictureCount,
+};
+
+enum ParrotPicture : std::size_t
+{
+    Sitting,
+    WingsUp,
+    WingsDown,
+    Crouching,
+    SadParrot,
+    OnBack,
+    ParrotPictureCount,
+};
+
+void put(const Texture2D& picture, Vector3 feet)
+{
+    draw_picture(picture, feet, static_cast<float>(picture.height) / pixels_per_metre, WHITE);
+}
+
+SnakePicture snake_picture(const Pair& pair, double time)
+{
+    if (is_sad(pair, Who::Snake))
+    {
+        return SadSnake;
+    }
+    switch (pair.pose)
+    {
+    case Pose::FlyTogether:
+        return InAir;
+    case Pose::Pressed:
+    case Pose::ParrotUp:
+    case Pose::Ducked:
+        return Flat;
+    case Pose::Normal:
+    case Pose::WingsOpen:
+        break;
+    }
+    const bool arched = pair.moving && std::fmod(time * hump_speed, 1.0) < 0.5;
+    return arched ? CrawlHigh : CrawlLow;
+}
+
+ParrotPicture flapping(double time, double speed)
+{
+    return std::sin(time * speed * 2.0 * PI) > 0.0 ? WingsUp : WingsDown;
+}
+
+ParrotPicture parrot_picture(const Pair& pair, double time)
+{
+    if (is_sad(pair, Who::Parrot))
+    {
+        return pair.fell_off ? OnBack : SadParrot;
+    }
+    switch (pair.pose)
+    {
+    case Pose::WingsOpen:
+        return flapping(time, 3.0);
+    case Pose::FlyTogether:
+    case Pose::ParrotUp:
+        return flapping(time, 5.0);
+    case Pose::Ducked:
+    case Pose::Pressed:
+        return Crouching;
+    case Pose::Normal:
+        break;
+    }
+    return pair.state == PairState::Greeting ? flapping(pair.state_time, 1.5) : Sitting;
+}
+
+// How much lower the snake's back is in the pictures than the parrot's feet are in the rules.
+float back_drop(Pose pose)
+{
+    switch (pose)
+    {
+    case Pose::Normal:
+    case Pose::WingsOpen:
+        return 0.24f;
+    case Pose::FlyTogether:
+        return 0.11f;
+    case Pose::Pressed:
+    case Pose::Ducked:
+        return 0.07f;
+    case Pose::ParrotUp:
+        break;
+    }
+    return 0.0f;
+}
+
+constexpr float parrot_back = 0.1f;
+constexpr float snake_back = 0.05f; // the picture's middle behind the pair's: the tongue sticks out
+
+void draw_together(const Pair& pair, const std::vector<Texture2D>& snake,
+                   const std::vector<Texture2D>& parrot, double time)
+{
+    const float x = static_cast<float>(pair.x);
+    const Vector3 floor{x - snake_back, static_cast<float>(pair.y), 0.0f};
+    put(snake[snake_picture(pair, time)], floor);
+    if (is_sad(pair, Who::Snake))
+    {
+        draw_tear(Vector3{x + 0.28f, floor.y + 0.17f, 0.02f}, pair.state_time);
+    }
+    const ParrotPicture picture = parrot_picture(pair, time);
+    Vector3 feet{x - parrot_back, static_cast<float>(core::snake::parrot_span(pair).bottom), 0.0f};
+    feet.y -= back_drop(pair.pose);
+    if (picture == OnBack)
+    {
+        // Let go of A: the parrot slides off the snake's back and lies on the floor.
+        constexpr double fall_time = 0.3;
+        const float k = static_cast<float>(std::min(pair.state_time / fall_time, 1.0));
+        feet = Vector3{feet.x - 0.35f * k, feet.y * (1.0f - k), 0.4f * k};
+    }
+    put(parrot[picture], feet);
+    if (picture == SadParrot)
+    {
+        draw_tear(Vector3{feet.x + 0.06f, feet.y + 0.35f, 0.02f}, pair.state_time);
+    }
+}
+
 } // namespace
 
 Pair blend(const Pair& previous, const Pair& current, double alpha)
@@ -297,8 +428,11 @@ Pair blend(const Pair& previous, const Pair& current, double alpha)
     return shown;
 }
 
-void draw_pair(const Pair& pair, double start_x, double time, double join_time)
+void draw_pair(const Pair& pair, Props& props, double start_x, double time, double join_time)
 {
+    const std::vector<Texture2D>& snake = props.snake.textures();
+    const std::vector<Texture2D>& parrot = props.parrot.textures();
+    const bool pictures = snake.size() >= SnakePictureCount && parrot.size() >= ParrotPictureCount;
     const float perch_x = static_cast<float>(start_x - perch_offset);
     draw_perch(perch_x);
     const float x = static_cast<float>(pair.x);
@@ -307,13 +441,27 @@ void draw_pair(const Pair& pair, double start_x, double time, double join_time)
         const float k = pair.state == PairState::Apart
                             ? 0.0f
                             : static_cast<float>(std::clamp(pair.state_time / join_time, 0.0, 1.0));
-        draw_coil(x, k, snake_colour);
+        if (pictures)
+        {
+            const NoDepthWrites flat;
+            put(snake[k < 0.7f ? Coil : CrawlLow], Vector3{x, 0.0f, 0.0f});
+        }
+        else
+        {
+            draw_coil(x, k, snake_colour);
+        }
         // The parrot flies from the perch down onto the snake's back, towards the screen.
         const Vector3 from{perch_x, perch_height + 0.03f, perch_z};
         const Vector3 to{x - 0.1f, 0.45f, 0.0f};
         const float hop = 0.5f * std::sin(PI * k);
         const Vector3 feet{from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k + hop,
                            from.z + (to.z - from.z) * k};
+        if (pictures)
+        {
+            const NoDepthWrites flat;
+            put(parrot[k > 0.0f && k < 1.0f ? flapping(time, 5.0) : Sitting], feet);
+            return;
+        }
         draw_parrot_at(feet, k > 0.0f && k < 1.0f ? 1.0f : 0.0f, flap_of(time, 5.0), 0.0f, false,
                        0.0);
         return;
@@ -329,6 +477,12 @@ void draw_pair(const Pair& pair, double start_x, double time, double join_time)
         shown.x -= recoil * std::min(pair.state_time / recoil_time, 1.0);
         // Hit in the air: the pair drops down to the floor together, the head stays on.
         shown.y *= 1.0 - std::min(pair.state_time / drop_time, 1.0);
+    }
+    if (pictures)
+    {
+        const NoDepthWrites flat;
+        draw_together(shown, snake, parrot, time);
+        return;
     }
     draw_snake(shown, time);
     draw_parrot(shown, time);
