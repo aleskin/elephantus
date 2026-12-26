@@ -38,7 +38,6 @@ struct RunView
     std::size_t level_count = 0;
     int score = 0;
     int level_score = 0;
-    int attempt = 1;
     int attempt_count = 1;
     int attempts_left = 0;
     int best = 0;
@@ -47,17 +46,22 @@ struct RunView
 
 template <typename Game> RunView run_view(const Game& game)
 {
-    return {game.phase(),         game.level_index(),   game.level_count(),
-            game.score(),         game.level_score(),   game.attempt(),
-            game.attempt_count(), game.attempts_left(), game.best(),
-            game.record()};
+    return {game.phase(),         game.level_index(), game.level_count(),
+            game.score(),         game.level_score(), game.attempt_count(),
+            game.attempts_left(), game.best(),        game.record()};
 }
 
 // "Рекорд: 120 PAPA"; `holder` is empty while this run holds the record.
 std::string record_text(int record, std::string_view holder);
-// Top left: the level, the level's points, the total, which attempt it is and the record.
-// `attempts` - write them; false when the mini-game shows them its own way.
-void draw_status(const RunView& run, std::string_view holder, bool attempts = true);
+// Top left: the level, the level's points, the total and the record.
+void draw_status(const RunView& run, std::string_view holder);
+// A face of the hero with its middle at `x, y`, at most 36 pixels high.
+using DrawFace = void (*)(float x, float y, float alpha);
+inline constexpr float spent_alpha = 0.25F;
+inline constexpr int lives_step = 48; // from one icon to the next
+// Under the status: a face for every attempt, the spent ones pale. The panel is `extra` pixels
+// longer for the icons of the mini-game itself; returns the middle of the next place in the row.
+Vector2 draw_attempts(const RunView& run, DrawFace face, int step = lives_step, int extra = 0);
 // Top right: how to leave.
 void draw_leave_hint();
 // The dark bar at the bottom for the button hints; returns the y to draw them at.

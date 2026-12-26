@@ -68,7 +68,7 @@ std::string record_text(int record, std::string_view holder)
     return text;
 }
 
-void draw_status(const RunView& run, std::string_view holder, bool attempts)
+void draw_status(const RunView& run, std::string_view holder)
 {
     const std::string level = core::tr("hud.level", {{"n", std::to_string(run.level_index + 1)},
                                                      {"count", std::to_string(run.level_count)}});
@@ -76,15 +76,10 @@ void draw_status(const RunView& run, std::string_view holder, bool attempts)
         core::tr("hud.level_points", {{"n", std::to_string(run.level_score)}});
     const std::string score = core::tr("hud.total", {{"n", std::to_string(run.score)}});
     const std::string record = record_text(run.record, holder);
-    std::vector<std::pair<std::string, Color>> parts{
-        {level, text_colour}, {level_score, button_colour}, {score, button_colour}};
-    if (attempts)
-    {
-        parts.emplace_back(core::tr("hud.attempt", {{"n", std::to_string(run.attempt)},
-                                                    {"count", std::to_string(run.attempt_count)}}),
-                           text_colour);
-    }
-    parts.emplace_back(record, good_colour);
+    const std::vector<std::pair<std::string, Color>> parts{{level, text_colour},
+                                                           {level_score, button_colour},
+                                                           {score, button_colour},
+                                                           {record, good_colour}};
     const int size = 28;
     const int gap = 36;
     int width = -gap;
@@ -99,6 +94,25 @@ void draw_status(const RunView& run, std::string_view holder, bool attempts)
         draw_text(text, x, 20, size, colour);
         x += measure_text(text, size) + gap;
     }
+}
+
+Vector2 draw_attempts(const RunView& run, DrawFace face, int step, int extra)
+{
+    constexpr float row_y = 66.0F;
+    constexpr float row_height = 44.0F;
+    const float width = static_cast<float>(run.attempt_count * step + extra + 12);
+    DrawRectangleRounded({12.0F, row_y, width, row_height}, 0.4F, 8, panel);
+    Vector2 middle{18.0F + static_cast<float>(step) / 2.0F, row_y + row_height / 2.0F - 2.0F};
+    // The attempt just lost pales at once, together with the words about it.
+    const bool lost =
+        run.phase == core::RunPhase::LevelFailed || run.phase == core::RunPhase::GameOver;
+    const int bright = run.attempts_left + (lost ? 0 : 1);
+    for (int i = 0; i < run.attempt_count; ++i)
+    {
+        face(middle.x, middle.y, i < bright ? 1.0F : spent_alpha);
+        middle.x += static_cast<float>(step);
+    }
+    return middle;
 }
 
 void draw_leave_hint()

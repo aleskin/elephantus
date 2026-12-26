@@ -119,7 +119,6 @@ record = Рекорд: {n}
 level = Уровень {n} / {count}
 level_points = Очки уровня: {n}
 total = Всего: {n}
-attempt = Попытка {n} / {count}
 leave = Esc — меню
 hold = Держи {button}!
 oops_again = Ой! Ещё разок…

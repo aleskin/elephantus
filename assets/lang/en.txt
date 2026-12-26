@@ -119,7 +119,6 @@ record = Record: {n}
 level = Level {n} / {count}
 level_points = Level points: {n}
 total = Total: {n}
-attempt = Try {n} / {count}
 leave = Esc — menu
 hold = Hold {button}!
 oops_again = Oops! One more time…

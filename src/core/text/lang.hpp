@@ -26,7 +26,7 @@ inline constexpr std::string_view base_language = "en";
 //   minigames = Мини-игры
 //
 // The text "menu.minigames" is the key "minigames" of the section [menu]. A text may carry
-// places for values: "Попытка {n} / {count}".
+// places for values: "Уровень {n} / {count}".
 class Language
 {
 public:
@@ -80,7 +80,7 @@ struct TextArg
 // The text of `key` in the language in use; the key itself when no language has it, so a
 // missing text is seen on the screen and not hidden.
 std::string tr(std::string_view key);
-// The same with the places filled: tr("hud.attempt", {{"n", "2"}, {"count", "3"}}).
+// The same with the places filled: tr("hud.level", {{"n", "2"}, {"count", "3"}}).
 std::string tr(std::string_view key, std::initializer_list<TextArg> args);
 // Fills "{name}" places of `text`; an unknown place stays as it is.
 std::string fill_places(std::string_view text, std::initializer_list<TextArg> args);

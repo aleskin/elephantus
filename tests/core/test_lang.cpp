@@ -136,5 +136,5 @@ TEST(Language, RussianIsInUseInTests)
 {
     EXPECT_EQ(ce::core::language_code(), "ru");
     EXPECT_EQ(tr("menu.quit"), "Выход");
-    EXPECT_EQ(tr("hud.attempt", {{"n", "1"}, {"count", "3"}}), "Попытка 1 / 3");
+    EXPECT_EQ(tr("hud.level", {{"n", "1"}, {"count", "3"}}), "Уровень 1 / 3");
 }
