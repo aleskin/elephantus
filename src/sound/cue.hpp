@@ -5,7 +5,7 @@ namespace ce::sound
 
 // The sounds of the game. Menus and mini-games say which one to play; how it sounds is
 // decided in sound/sounds.cpp.
-// TODO(CEL-00044): Polina chooses or sings the real sounds.
+// TODO(CEL-00160): Polina chooses or sings the real sounds.
 enum class Cue
 {
     MenuMove,

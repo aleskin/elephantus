@@ -32,6 +32,9 @@ art/
     out/               выбранные картинки                                          → в git
   voice/lines.txt      фразы шпрехшталмейстера: текст, модель, голос (раздел «Голос») → в git
   voice/candidates/    варианты голосов                                            → НЕ в git
+  music/*.txt          песни нотами (раздел «Музыка»)                              → в git
+  music/candidates/    варианты музыки                                             → НЕ в git
+  private/music/       как Полина напела — записи голоса                           → НЕ в git
 ../.env                ключ Together (образец — ../.env.example)                   → НЕ в git
 ```
 

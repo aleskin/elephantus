@@ -10,16 +10,18 @@ fluidsynth, fluid-soundfont-gm); the build and the game do not need them.
 
 A song file: [song] - tempo (quarters a minute), order (the parts one after another), loudness
 (LUFS); [instrument] - id, program (General MIDI, from 0) or drum (its key), volume, pan, octave;
-[part] - id, bars, chords (one or two a bar) and one line for every instrument that plays:
+[part] - id, chords (one or two a bar) and one line for every instrument that plays:
   A4:2 C#5/Bb4 - A3+E4:4   notes, lengths in eighths (1 if not given), `-` a rest,
                            C#5/Bb4 a quick C#5 before Bb4, A3+E4 together
   @ 1 . 5 - 135 8          a bar of chord notes, repeated over the chords: 1 3 5 the chord, 8 the
                            octave, 135 together, `.` a rest, `-` hold
-  X..x..x.                 a drum: X loud, x soft, . silent; any even number of steps to a bar
+  X..x..x.                 a drum: X loud, x soft, . silent; 8 or 16 steps to a bar
 """
 
 import argparse
 import os
+import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -41,13 +43,33 @@ STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 CHORDS = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 10), "dim": (0, 3, 6)}
 
 
+def step_size(steps, line):
+    if not steps or BAR % len(steps):
+        sys.exit(f"music: {len(steps)} steps do not divide a bar evenly: {line}")
+    return BAR // len(steps)
+
+
+def check(name, song, instruments, parts):
+    """Stops at a name that is not there: a misspelt instrument would just be silent."""
+    known = {"id", "chords"} | {i["id"] for i in instruments}
+    for part in parts.values():
+        if extra := set(part) - known:
+            sys.exit(f"music: {name}: part {part['id']}: no instrument {', '.join(sorted(extra))}")
+    if missing := set(song["order"].split()) - set(parts):
+        sys.exit(f"music: {name}: order: no part {', '.join(sorted(missing))}")
+
+
 def pitch(name):
+    if not re.fullmatch(r"[A-G][#b]?\d", name):
+        sys.exit(f"music: no such note: {name}")
     step = STEPS[name[0]] + name.count("#") - name.count("b")
     return 12 * (int(name[-1]) + 1) + step
 
 
 def chord(name):
     root = name[:2] if name[1:2] in ("#", "b") else name[:1]
+    if name[len(root):] not in CHORDS:
+        sys.exit(f"music: no such chord: {name}")
     base = pitch(root + "3")
     return [base + i for i in CHORDS[name[len(root):]]]
 
@@ -61,6 +83,8 @@ def written(line, start):
         if what != "-":
             grace, _, main = what.rpartition("/")
             lead = GRACE if grace else 0
+            if ticks <= lead + 12:
+                sys.exit(f"music: the note is too short: {token}")
             if grace:
                 yield at, GRACE, pitch(grace), 88
             accent = 104 if (at - start) % BAR == 0 else 92
@@ -70,6 +94,8 @@ def written(line, start):
 
 
 def chord_key(chords, bar, share, digit):
+    if digit not in "1358":
+        sys.exit(f"music: {digit} is not 1, 3, 5 or 8 of the chord")
     here = chords[bar].split("|")
     root, third, fifth = chord(here[int(share * len(here))])
     return {"1": root, "3": third, "5": fifth, "8": root + 12}[digit]
@@ -78,7 +104,7 @@ def chord_key(chords, bar, share, digit):
 def patterned(line, start, chords):
     """A one-bar figure over the chords of the part."""
     steps = line.split()[1:]
-    size = BAR // len(steps)
+    size = step_size(steps, line)
     for bar in range(len(chords)):
         for i, step in enumerate(steps):
             if step in ".-":
@@ -93,7 +119,9 @@ def patterned(line, start, chords):
 
 def drummed(line, start, bars, key):
     steps = "".join(line.split())
-    size = BAR // len(steps)
+    if set(steps) - set("Xx."):
+        sys.exit(f"music: a drum line is X, x and dots only: {line}")
+    size = step_size(steps, line)
     for bar in range(bars):
         for i, step in enumerate(steps):
             if step != ".":
@@ -177,6 +205,7 @@ def render(path, soundfont, out_dir):
     song = next(s for s in sections if "tempo" in s)
     parts = {s["id"]: s for s in sections if "chords" in s}
     instruments = [s for s in sections if "program" in s or "drum" in s]
+    check(os.path.basename(path), song, instruments, parts)
     # Played three times over; the middle one is kept: it begins with the ring of the end, so
     # the loop has no seam.
     data, ticks = midi(song, instruments, parts, 3)
@@ -193,8 +222,8 @@ def render(path, soundfont, out_dir):
         cut = f"atrim=start_sample={samples}:end_sample={2 * samples},asetpts=PTS-STARTPTS"
         gain = float(song.get("loudness", -18)) - loudness(wav, cut)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-af",
-                        f"{cut},volume={gain:.2f}dB,alimiter=limit=0.9:level=0", "-c:a", "libvorbis",
-                        "-q:a", "4", "-map_metadata", "-1", ogg], check=True)
+                        f"{cut},volume={gain:.2f}dB,alimiter=limit=0.9:level=0:latency=1",
+                        "-c:a", "libvorbis", "-q:a", "4", "-map_metadata", "-1", ogg], check=True)
     print(f"music: {name}: {samples / RATE:.1f} s -> {os.path.relpath(ogg, ROOT)}")
 
 
@@ -212,6 +241,11 @@ def main():
     parser.add_argument("--soundfont", default=SOUNDFONT)
     parser.add_argument("--out", default=OUT)
     args = parser.parse_args()
+    for tool in ("fluidsynth", "ffmpeg"):
+        if not shutil.which(tool):
+            sys.exit(f"music: no {tool} - install it first")
+    if not os.path.isfile(args.soundfont):
+        sys.exit(f"music: no sound font {args.soundfont}")
     names = args.only.split(",") if args.only else sorted(
         os.path.splitext(f)[0] for f in os.listdir(SONGS) if f.endswith(".txt"))
     for name in names:

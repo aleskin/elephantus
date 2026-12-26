@@ -66,6 +66,10 @@ recognition, `make voice-list` lists the voices. The voice itself - a funny clow
 speed and pitch - is described once in the `[voice]` section of `lines.txt`; a new
 `praise_*` section is a new cheer, a new `sigh_*` section a new sad sound. Without the files the game is just silent there.
 
+The music in `assets/sounds/music/` is written as text notes in `art/music/`: `make music` plays
+them with FluidSynth and the FluidR3 sound font (Ubuntu packages `fluidsynth`,
+`fluid-soundfont-gm`) and needs `ffmpeg`. The build and the game do not need any of them.
+
 Text is drawn with `assets/fonts/Nunito-ExtraBold.ttf` (SIL OFL 1.1 license, text in
 `assets/fonts/OFL.txt`); the game does not start without it.
 
