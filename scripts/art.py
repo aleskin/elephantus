@@ -493,6 +493,45 @@ def background_mask(picture, tolerance, step):
     return mask
 
 
+def neighbours(i, width, count):
+    """The pixels left, right, above and below pixel `i` of a picture of `count` pixels."""
+    x = i % width
+    if x > 0:
+        yield i - 1
+    if x < width - 1:
+        yield i + 1
+    if i >= width:
+        yield i - width
+    if i + width < count:
+        yield i + width
+
+
+def is_shadow(c, colour):
+    """Greyish or warm: `colour` at most between the strongest and the weakest channel."""
+    return max(c) - min(c) <= colour and c[2] <= c[0] + 4
+
+
+def clear_floor_shadow(picture, mask, floor, colour, step):
+    """Below `floor` (a part of the height) the background also takes the shadows it touches.
+    From there it climbs on where the picture is smooth: the light between the legs."""
+    width, height = picture.size
+    pixels = list(picture.getdata())
+    top = round(floor * height) * width
+
+    def smooth(a, b):
+        return sum((a[k] - b[k]) ** 2 for k in range(3)) <= step * step
+
+    queue = deque(i for i in range(top, len(pixels)) if mask[i])
+    while queue:
+        i = queue.popleft()
+        for j in neighbours(i, width, len(pixels)):
+            if mask[j] or not is_shadow(pixels[j], colour):
+                continue
+            if j >= top or smooth(pixels[j], pixels[i]):
+                mask[j] = 1
+                queue.append(j)
+
+
 def fill_holes(picture, mask, tolerance):
     """Closed gaps the colour of the background (a cup handle) become background too."""
     width, height = picture.size
@@ -542,6 +581,15 @@ def figures(mask, width, height, min_area):
     return [box for _, row in rows for box in sorted(row)], label
 
 
+def cut_mask(picture, args):
+    mask = background_mask(picture, args.tolerance, args.step)
+    if args.floor:
+        clear_floor_shadow(picture, mask, args.floor, args.shadow, args.step)
+    if args.holes:
+        fill_holes(picture, mask, args.holes)
+    return mask
+
+
 def cmd_cut(args):
     need_pillow()
     from PIL import Image, ImageFilter
@@ -564,9 +612,7 @@ def cmd_cut(args):
         return
     picture.thumbnail((1024, 1024))
     width, height = picture.size
-    mask = background_mask(picture, args.tolerance, args.step)
-    if args.holes:
-        fill_holes(picture, mask, args.holes)
+    mask = cut_mask(picture, args)
     boxes, label = figures(mask, width, height, int(width * height * args.min_area))
     if not boxes:
         sys.exit(f"art: no figures found in {os.path.relpath(src, ROOT)}")
@@ -606,6 +652,8 @@ def main():
     p.add_argument("--crop", help="x0,y0,x1,y1 as parts of the picture, e.g. 0.5,0,1,1")
     p.add_argument("--whole", action="store_true", help="keep the whole picture, background and all")
     p.add_argument("--holes", type=int, default=0, help="also clear closed gaps this close to the background")
+    p.add_argument("--floor", type=float, default=0, help="clear shadows below this part of the height")
+    p.add_argument("--shadow", type=int, default=40, help="how colourful a shadow may be, with --floor")
     p.add_argument("--min-area", type=float, default=0.004)
     p.set_defaults(func=cmd_cut)
     p = sub.add_parser("sheet")

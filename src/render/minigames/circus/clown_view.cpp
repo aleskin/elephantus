@@ -22,10 +22,10 @@ constexpr double visible_half_width = 16.0;
 // Owner (2026-12-24): the clown is 4-5 times bigger than the elephant.
 constexpr float standing_height = 4.6f;
 // Owner (2026-12-26): lying, he is bigger and on the elephant's line; the top of his belly
-// (04.png: the buttons, about half the picture height, at 0.43 of its width from his feet) is
+// (04.png: the buttons, about half the picture height, at 0.41 of its width from his feet) is
 // the podium the elephant lands on.
 constexpr float lying_height = 2.6f;
-constexpr float belly_from_left = 0.43f;
+constexpr float belly_from_left = 0.41f;
 // A little behind the line: the thrown hoops land in front of him.
 constexpr float behind_line = -0.6f;
 constexpr float shadow_half_width = 1.3f;
@@ -80,9 +80,9 @@ void draw_standing(const std::vector<Texture2D>& pictures, int legs, float x, do
         picture = Hopping;
         lift = hop_height * std::abs(std::sin(t * hop_rate));
     }
-    draw_floor_shadow(x, shadow_half_width * (1.0f - lift / 2.0f), shadow_half_depth);
     rlPushMatrix();
     rlTranslatef(x, 0.0f, behind_line);
+    draw_floor_shadow(0.0f, shadow_half_width * (1.0f - lift / 2.0f), shadow_half_depth);
     rlRotatef(tilt, 0.0f, 0.0f, 1.0f);
     rlTranslatef(-x, 0.0f, -behind_line);
     if (pictures.size() <= picture)

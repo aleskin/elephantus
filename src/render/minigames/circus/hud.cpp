@@ -21,7 +21,7 @@ constexpr Color eye_colour{40, 30, 40, 255};
 constexpr float spent = 0.25F;
 constexpr int row_y = 66;
 constexpr int row_height = 44;
-constexpr int icon_step = 40;
+constexpr int icon_step = 48;
 
 void draw_heart(float x, float y, float alpha)
 {
@@ -80,7 +80,7 @@ void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels,
 {
     using namespace hud;
     const RunView run = run_view(game);
-    draw_status(run, holder);
+    draw_status(run, holder, false); // draw_lives shows the attempts
     draw_lives(run, game);
     draw_leave_hint();
 

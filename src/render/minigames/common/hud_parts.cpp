@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <utility>
+#include <vector>
 
 namespace ce::render::hud
 {
@@ -67,40 +68,47 @@ std::string record_text(int record, std::string_view holder)
     return text;
 }
 
-void draw_status(const RunView& run, std::string_view holder)
+void draw_status(const RunView& run, std::string_view holder, bool attempts)
 {
     const std::string level = core::tr("hud.level", {{"n", std::to_string(run.level_index + 1)},
                                                      {"count", std::to_string(run.level_count)}});
     const std::string level_score =
         core::tr("hud.level_points", {{"n", std::to_string(run.level_score)}});
     const std::string score = core::tr("hud.total", {{"n", std::to_string(run.score)}});
-    const std::string attempt =
-        core::tr("hud.attempt", {{"n", std::to_string(run.attempt)},
-                                 {"count", std::to_string(run.attempt_count)}});
     const std::string record = record_text(run.record, holder);
+    std::vector<std::pair<std::string, Color>> parts{
+        {level, text_colour}, {level_score, button_colour}, {score, button_colour}};
+    if (attempts)
+    {
+        parts.emplace_back(core::tr("hud.attempt", {{"n", std::to_string(run.attempt)},
+                                                    {"count", std::to_string(run.attempt_count)}}),
+                           text_colour);
+    }
+    parts.emplace_back(record, good_colour);
     const int size = 28;
     const int gap = 36;
-    int x = 26;
-    const int width = measure_text(level, size) + measure_text(level_score, size) +
-                      measure_text(score, size) + measure_text(attempt, size) +
-                      measure_text(record, size) + 4 * gap;
+    int width = -gap;
+    for (const auto& [text, colour] : parts)
+    {
+        width += measure_text(text, size) + gap;
+    }
     DrawRectangleRounded({12.0F, 12.0F, static_cast<float>(width + 28), 46.0F}, 0.4F, 8, panel);
-    draw_text(level, x, 20, size, text_colour);
-    x += measure_text(level, size) + gap;
-    draw_text(level_score, x, 20, size, button_colour);
-    x += measure_text(level_score, size) + gap;
-    draw_text(score, x, 20, size, button_colour);
-    x += measure_text(score, size) + gap;
-    draw_text(attempt, x, 20, size, text_colour);
-    x += measure_text(attempt, size) + gap;
-    draw_text(record, x, 20, size, good_colour);
+    int x = 26;
+    for (const auto& [text, colour] : parts)
+    {
+        draw_text(text, x, 20, size, colour);
+        x += measure_text(text, size) + gap;
+    }
 }
 
 void draw_leave_hint()
 {
     const std::string leave = core::tr("hud.leave");
-    draw_text(leave, GetScreenWidth() - measure_text(leave, 22) - 20, 22, 22,
-              Fade(text_colour, 0.7F));
+    const int width = measure_text(leave, 22);
+    const int x = GetScreenWidth() - width - 26;
+    DrawRectangleRounded({static_cast<float>(x - 14), 12.0F, static_cast<float>(width + 28), 40.0F},
+                         0.4F, 8, panel);
+    draw_text(leave, x, 20, 22, text_colour);
 }
 
 int draw_hint_bar()

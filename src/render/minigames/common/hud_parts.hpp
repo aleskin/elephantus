@@ -56,7 +56,8 @@ template <typename Game> RunView run_view(const Game& game)
 // "Рекорд: 120 PAPA"; `holder` is empty while this run holds the record.
 std::string record_text(int record, std::string_view holder);
 // Top left: the level, the level's points, the total, which attempt it is and the record.
-void draw_status(const RunView& run, std::string_view holder);
+// `attempts` - write them; false when the mini-game shows them its own way.
+void draw_status(const RunView& run, std::string_view holder, bool attempts = true);
 // Top right: how to leave.
 void draw_leave_hint();
 // The dark bar at the bottom for the button hints; returns the y to draw them at.
