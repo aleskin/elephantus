@@ -355,7 +355,7 @@ void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<E
 
 bool World::clown_waits() const
 {
-    return fight_ && fight_->down && next_hoop_ >= hoops_.size();
+    return fight_ && fight_->down;
 }
 
 double World::stop_at_clown() const
@@ -528,7 +528,13 @@ void World::run_clown(std::vector<Event>& events)
         return;
     }
     fight.x = elephant_.x + clown.ahead;
-    while (fight.first_throw + fight.thrown < hoops_.size() &&
+    // The mice jumped well are on their way to his leg: he throws nothing more.
+    const bool mice_coming = std::any_of(mice_.begin(), mice_.end(),
+                                         [](const MicePack& pack)
+                                         {
+                                             return pack.state == PackState::Gone;
+                                         });
+    while (!mice_coming && fight.first_throw + fight.thrown < hoops_.size() &&
            elephant_.x >= hoops_[fight.first_throw + fight.thrown].x - clown.reach)
     {
         ++fight.thrown;
@@ -562,10 +568,10 @@ void World::run_clown(std::vector<Event>& events)
                   {
                       return pack.state != PackState::Fled;
                   });
-    // The latest jump over the last hoop still lands before his shoes.
-    const double room = speed() * tunables_.air_time() + Clown::lying_feet + Elephant::body_radius;
-    const double after_hoops = hoops_.empty() ? fight.x : hoops_.back().x + room;
-    podium_ = clown.lying_at(std::max(fight.x, after_hoops));
+    // Owner (2026-12-26): he just falls, and only the jump onto him is left.
+    hoops_.resize(next_hoop_);
+    next_call_ = hoops_.size();
+    podium_ = clown.lying_at(fight.x);
     events.push_back(Event{EventKind::ClownFell});
 }
 
@@ -633,19 +639,12 @@ void World::get_up()
     fight.down_for = 0.0;
     if (fight.down)
     {
-        // Down already: on to the jump onto him. Fell on him - he crawls away.
+        // Down already: only the jump onto him again. Fell on him - he crawls away.
         if (elephant_.x >= podium_->left())
         {
             podium_ = level_.clown->lying_at(elephant_.x + level_.clown->ahead);
         }
-        // What he has thrown farther than the run-up is still to be jumped.
-        next_hoop_ =
-            static_cast<std::size_t>(std::count_if(hoops_.begin(), hoops_.end(),
-                                                   [near = elephant_.x + run_up()](const Hoop& hoop)
-                                                   {
-                                                       return hoop.x < near;
-                                                   }));
-        next_call_ = next_hoop_;
+        next_call_ = hoops_.size();
         fight.on_floor = hoops_.size();
         return;
     }

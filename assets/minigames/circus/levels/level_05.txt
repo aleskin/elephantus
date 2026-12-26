@@ -3,6 +3,8 @@
 # the throws of a stage the mice run at the elephant from behind: a salto backward lets them run
 # under, and they hit the clown's leg. 3 throws, then 5, then 7. The first leg - he limps, the
 # second - he hops, the third - he falls, and the elephant jumps onto him as onto a podium.
+# The seventh throw of the last stage is after the mice: he throws it only when the trick below was
+# missed.
 # Three hearts: a mistake costs a heart and the stage starts over; the legs already hit stay.
 # The hidden trick of level 4 is here too: a salto backward on the empty floor before the last
 # mice. The numbers are checked by tests/core/minigames/circus.
