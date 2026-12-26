@@ -21,8 +21,8 @@ namespace
 {
 
 constexpr int sample_rate = 44100;
-constexpr std::size_t cue_count = 13;
-static_assert(static_cast<std::size_t>(Cue::Squeak) + 1 == cue_count);
+constexpr std::size_t cue_count = 16;
+static_assert(static_cast<std::size_t>(Cue::ClownHurt) + 1 == cue_count);
 
 enum class Shape
 {
@@ -159,6 +159,9 @@ std::vector<short> make(Cue cue)
     case Cue::Bravo:
     case Cue::Praise:
     case Cue::Sigh:
+    case Cue::ClownAlleOp:
+    case Cue::ClownLaugh:
+    case Cue::ClownHurt:
         return {};
     }
     return {};
@@ -173,6 +176,8 @@ const char* voice_file(Cue cue)
         return "alle_op.wav";
     case Cue::Bravo:
         return "bravo.wav";
+    case Cue::ClownAlleOp:
+        return "clown_alle_op.wav";
     default:
         return nullptr;
     }
@@ -236,6 +241,8 @@ struct Sounds::Bank
     std::array<Sound, cue_count> sounds{};
     Group praises;
     Group sighs;
+    Group clown_laughs;
+    Group clown_hurts;
     std::mt19937 random{std::random_device{}()};
 };
 
@@ -249,6 +256,8 @@ Sounds::Sounds(const std::filesystem::path& assets)
     bank_ = std::make_unique<Bank>();
     bank_->praises.load(assets / "sounds" / "voice", "praise_");
     bank_->sighs.load(assets / "sounds" / "voice", "sigh_");
+    bank_->clown_laughs.load(assets / "sounds" / "voice", "clown_laugh_");
+    bank_->clown_hurts.load(assets / "sounds" / "voice", "clown_hurt_");
     for (std::size_t i = 0; i < cue_count; ++i)
     {
         if (const char* file = voice_file(static_cast<Cue>(i)))
@@ -282,7 +291,8 @@ Sounds::~Sounds()
                 UnloadSound(sound);
             }
         }
-        for (const Group* group : {&bank_->praises, &bank_->sighs})
+        for (const Group* group :
+             {&bank_->praises, &bank_->sighs, &bank_->clown_laughs, &bank_->clown_hurts})
         {
             for (const Sound& sound : group->sounds)
             {
@@ -305,8 +315,12 @@ void Sounds::play(Cue cue)
     }
     if (cue == Cue::Praise)
     {
-        if (!IsSoundValid(bank_->sounds[static_cast<std::size_t>(Cue::AlleOp)]) ||
-            !IsSoundPlaying(bank_->sounds[static_cast<std::size_t>(Cue::AlleOp)]))
+        const auto calling = [this](Cue call)
+        {
+            const Sound& sound = bank_->sounds[static_cast<std::size_t>(call)];
+            return IsSoundValid(sound) && IsSoundPlaying(sound);
+        };
+        if (!calling(Cue::AlleOp) && !calling(Cue::ClownAlleOp))
         {
             play_one_of(bank_->praises);
         }
@@ -318,7 +332,13 @@ void Sounds::play(Cue cue)
         play_one_of(bank_->sighs);
         return;
     }
-    if (cue == Cue::AlleOp)
+    if (cue == Cue::ClownLaugh || cue == Cue::ClownHurt)
+    {
+        hush_voice();
+        play_one_of(cue == Cue::ClownLaugh ? bank_->clown_laughs : bank_->clown_hurts);
+        return;
+    }
+    if (cue == Cue::AlleOp || cue == Cue::ClownAlleOp)
     {
         // Owner (2026-12-21): the voices must not pile up - "Alle-op!" is the one that matters.
         hush_voice();
@@ -334,7 +354,9 @@ void Sounds::hush_voice()
 {
     bank_->praises.stop();
     bank_->sighs.stop();
-    for (const Cue cue : {Cue::AlleOp, Cue::Bravo})
+    bank_->clown_laughs.stop();
+    bank_->clown_hurts.stop();
+    for (const Cue cue : {Cue::AlleOp, Cue::Bravo, Cue::ClownAlleOp})
     {
         const Sound& sound = bank_->sounds[static_cast<std::size_t>(cue)];
         if (IsSoundValid(sound))

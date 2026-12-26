@@ -42,12 +42,14 @@ core::circus::LevelData load_drawable_level(const std::filesystem::path& path)
 }
 
 // Owner (2026-12-19, CEL-00128): the ringmaster calls the trick and says "bravo" on the podium.
-std::vector<sound::Cue> cues_for(core::circus::EventKind kind)
+// Owner (2026-12-24, CEL-00138): in the fight the angry clown shouts "Alley-oop!" himself, laughs
+// at every mistake and cries out when the mice hit his leg.
+std::vector<sound::Cue> cues_for(core::circus::EventKind kind, bool fight)
 {
     switch (kind)
     {
     case core::circus::EventKind::TrickCall:
-        return {sound::Cue::AlleOp};
+        return {fight ? sound::Cue::ClownAlleOp : sound::Cue::AlleOp};
     case core::circus::EventKind::Jumped:
         return {sound::Cue::Jump};
     case core::circus::EventKind::Landed:
@@ -58,7 +60,7 @@ std::vector<sound::Cue> cues_for(core::circus::EventKind kind)
     case core::circus::EventKind::Fell:
     case core::circus::EventKind::PodiumHit:
     case core::circus::EventKind::MiceHit:
-        return {sound::Cue::Sad, sound::Cue::Sigh};
+        return {sound::Cue::Sad, fight ? sound::Cue::ClownLaugh : sound::Cue::Sigh};
     case core::circus::EventKind::MiceRun:
         return {sound::Cue::Squeak};
     case core::circus::EventKind::LevelFinished:
@@ -66,9 +68,9 @@ std::vector<sound::Cue> cues_for(core::circus::EventKind kind)
     case core::circus::EventKind::FreeTrick:
         return {sound::Cue::Praise};
     case core::circus::EventKind::ClownHit:
-        return {sound::Cue::Land};
+        return {sound::Cue::Land, sound::Cue::ClownHurt};
     case core::circus::EventKind::ClownFell:
-        return {sound::Cue::Applause};
+        return {sound::Cue::Applause, sound::Cue::ClownHurt};
     case core::circus::EventKind::SaltoDone:
     case core::circus::EventKind::MicePassed:
     case core::circus::EventKind::ClownThrow:
@@ -109,9 +111,10 @@ public:
     std::vector<sound::Cue> take_cues() override
     {
         std::vector<sound::Cue> cues;
+        const bool fight = game_.game().world().level().clown.has_value();
         for (const core::circus::Event& event : game_.take_events())
         {
-            for (const sound::Cue cue : cues_for(event.kind))
+            for (const sound::Cue cue : cues_for(event.kind, fight))
             {
                 cues.push_back(cue);
             }

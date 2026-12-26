@@ -113,3 +113,68 @@ text = Ouch!
 emotion = hurt
 speed = 1.2
 pick = clear
+
+# Злой клоун в бою (CEL-00138): кричит сам вместо конферансье, смеётся и издевается над слоником.
+# Голос ниже и злее, чем у конферансье. Игра берёт одну случайную фразу clown_laugh_* /
+# clown_hurt_*, не повторяя прошлую; новая фраза — новая секция, код менять не надо.
+# Клоун кидает препятствие: «Алле-оп!» — злорадно, как дрессировщик.
+[clown_alle_op]
+text = Alley-oop!
+voice = doctor mischief
+emotion = sarcastic
+pitch = 2
+tempo = 1.2
+
+# Слоник ошибся — клоун хохочет и дразнит.
+[clown_laugh_haha]
+text = Ha-ha-ha!
+voice = doctor mischief
+emotion = sarcastic
+pitch = 2
+tempo = 1.2
+
+[clown_laugh_hoho]
+text = Ho-ho-ho!
+voice = doctor mischief
+emotion = sarcastic
+pitch = 2
+tempo = 1.2
+
+[clown_laugh_too_slow]
+text = Too slow!
+voice = doctor mischief
+emotion = sarcastic
+pitch = 2
+tempo = 1.2
+
+[clown_laugh_missed]
+text = Missed me!
+voice = doctor mischief
+emotion = sarcastic
+pitch = 2
+tempo = 1.2
+
+# Мыши попали клоуну в ногу или он упал — ему больно и обидно.
+[clown_hurt_ouch]
+text = Ouch!
+voice = doctor mischief
+emotion = angry
+pitch = 2
+tempo = 1.2
+pick = clear
+
+[clown_hurt_ow]
+text = Ow-ow-ow!
+voice = doctor mischief
+emotion = angry
+pitch = 2
+tempo = 1.2
+pick = clear
+
+[clown_hurt_no]
+text = Nooo!
+voice = doctor mischief
+emotion = angry
+pitch = 2
+tempo = 1.2
+pick = clear
