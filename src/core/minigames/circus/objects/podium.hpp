@@ -1,7 +1,5 @@
 #pragma once
 
-#include "core/text/kv_file.hpp"
-
 namespace ce::core::circus
 {
 
@@ -22,8 +20,5 @@ struct Podium
     double right() const;
     double wall_height() const;
 };
-
-// [podium] section: x (required), width, height.
-Podium parse_podium(const KvSection& section);
 
 } // namespace ce::core::circus

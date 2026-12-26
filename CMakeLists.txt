@@ -67,6 +67,7 @@ add_library(elephant_core STATIC
     src/core/script/script.cpp
     # Mini-game "circus": the elephant, hoops, levels.
     src/core/minigames/common/campaign.cpp
+    src/core/minigames/common/level_header.cpp
     src/core/minigames/circus/circus.cpp
     src/core/minigames/circus/objects/hoop.cpp
     src/core/minigames/circus/objects/podium.cpp

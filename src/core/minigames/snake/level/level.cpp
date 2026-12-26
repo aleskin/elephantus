@@ -1,5 +1,7 @@
 #include "core/minigames/snake/level/level.hpp"
 
+#include "core/minigames/common/level_header.hpp"
+
 #include <algorithm>
 
 namespace ce::core::snake
@@ -64,23 +66,6 @@ void check_inside(const KvSection& section, double x, double length)
     }
 }
 
-Podium parse_podium(const KvSection& section)
-{
-    Podium podium;
-    podium.x = section.require_number("x");
-    podium.width = section.number("width", Podium::default_width);
-    podium.height = section.number("height", Podium::default_height);
-    if (podium.width <= 0.0)
-    {
-        throw KvError(section.find("width")->line, "podium width must be above zero");
-    }
-    if (podium.height <= 0.0)
-    {
-        throw KvError(section.find("height")->line, "podium height must be above zero");
-    }
-    return podium;
-}
-
 } // namespace
 
 bool overlaps(Span a, Span b)
@@ -138,36 +123,14 @@ double Podium::right() const
 
 LevelData parse_level(const KvDocument& document)
 {
-    reject_loose_keys(document, "level");
-
-    const std::vector<const KvSection*> headers = document.all("level");
-    if (headers.empty())
-    {
-        throw KvError(0, "missing [level] section");
-    }
-    if (headers.size() > 1)
-    {
-        throw KvError(headers[1]->line(), "only one [level] section is allowed");
-    }
-    const KvSection& header = *headers.front();
+    const LevelHeader common = parse_level_header(document);
+    const KvSection& header = *common.section;
 
     LevelData level;
-    level.title = header.text("title", "");
-    level.length = header.require_number("length");
-    if (level.length <= 0.0)
-    {
-        throw KvError(header.find("length")->line, "length must be above zero");
-    }
-    level.start_x = header.number("start", 0.0);
-    if (level.start_x < 0.0 || level.start_x >= level.length)
-    {
-        throw KvError(header.find("start")->line, "start must be inside the level");
-    }
-    level.speed_up = header.number("speed_up", 0.0);
-    if (level.speed_up < 0.0)
-    {
-        throw KvError(header.find("speed_up")->line, "speed_up must not be below zero");
-    }
+    level.title = common.title;
+    level.length = common.length;
+    level.start_x = common.start_x;
+    level.speed_up = common.speed_up;
 
     bool has_feather = false;
     for (const KvSection& section : document.sections)
@@ -199,7 +162,7 @@ LevelData parse_level(const KvDocument& document)
             {
                 throw KvError(section.line(), "only one [podium] per level");
             }
-            Podium podium = parse_podium(section);
+            const auto podium = parse_podium<Podium>(section);
             check_inside(section, podium.x, level.length);
             if (podium.right() > level.length)
             {

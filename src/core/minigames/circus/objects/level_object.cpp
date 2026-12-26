@@ -1,5 +1,7 @@
 #include "core/minigames/circus/objects/level_object.hpp"
 
+#include "core/minigames/common/level_header.hpp"
+
 namespace ce::core::circus
 {
 
@@ -11,7 +13,7 @@ std::optional<LevelObject> parse_object(const KvSection& section)
     }
     if (section.name() == "podium")
     {
-        return parse_podium(section);
+        return parse_podium<Podium>(section);
     }
     if (section.name() == "mice")
     {

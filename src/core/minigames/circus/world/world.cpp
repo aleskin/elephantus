@@ -591,20 +591,12 @@ void World::finish(std::vector<Event>& events)
 void World::call_tricks(std::vector<Event>& events)
 {
     const std::size_t places = hoops_.size() + (podium_ ? 1 : 0);
-    while (next_call_ < places)
-    {
-        const TrickCall call =
-            check_trick_call(elephant_.x, speed(), take_off(next_call_), tunables_.call_lead);
-        if (call == TrickCall::Wait)
-        {
-            return;
-        }
-        if (call == TrickCall::Now)
-        {
-            events.push_back(Event{EventKind::TrickCall});
-        }
-        ++next_call_;
-    }
+    const int calls = calls_due(next_call_, places, elephant_.x, speed(), tunables_.call_lead,
+                                [this](std::size_t i)
+                                {
+                                    return take_off(i);
+                                });
+    events.insert(events.end(), static_cast<std::size_t>(calls), Event{EventKind::TrickCall});
 }
 
 bool World::room_for_praise() const

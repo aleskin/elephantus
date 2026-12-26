@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+
 namespace ce::core
 {
 
@@ -29,6 +31,25 @@ inline TrickCall check_trick_call(double x, double speed, double take_off, doubl
         return TrickCall::Wait;
     }
     return TrickCall::Now;
+}
+
+// How many calls are due this step. `next` is the first of `places` not called yet and moves on;
+// `take_off(i)` - where the trick for place i starts.
+template <typename TakeOff>
+int calls_due(std::size_t& next, std::size_t places, double x, double speed, double lead,
+              TakeOff take_off)
+{
+    int calls = 0;
+    for (; next < places; ++next)
+    {
+        const TrickCall call = check_trick_call(x, speed, take_off(next), lead);
+        if (call == TrickCall::Wait)
+        {
+            break;
+        }
+        calls += call == TrickCall::Now ? 1 : 0;
+    }
+    return calls;
 }
 
 // Owner (2026-12-21, CEL-00132): the ringmaster's voices must not pile up. A cheer of
