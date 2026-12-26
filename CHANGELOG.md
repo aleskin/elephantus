@@ -5,6 +5,53 @@ Format: `## [version] — YYYY-MM-DD` followed by grouped changes. Written by `m
 
 ---
 
+## [0.1.2] — 2026-12-26
+
+### Fixed
+- **[CEL-00162]** level: leave nothing to jump when the clown falls
+- **[CEL-00158]** level: fix the clown fight after its review
+- **[CEL-00159]** sound: fix the music after its review
+- **[CEL-00156]** art: put a shadow under the podium so it stands on the floor
+- **[CEL-00155]** level: wait at the lying clown until the jump
+- **[CEL-00153]** level: land on the lying clown's belly from any salto
+- **[CEL-00148]** party: start at --level only the mini-game it is for
+- **[CEL-00141]** party: keep a broken records file as records.txt.broken
+- **[CEL-00140]** level: no speed bonus for the snake on a level of even speed
+
+### Added
+- **[CEL-00164]** party: show the attempts of the snake and the parrot as faces
+- **[CEL-00163]** level: put all seven throws of the last stage before the mice
+- **[CEL-00157]** sound: make the parrot's cry 30% quieter
+- **[CEL-00154]** sound: let the parrot cry and the snake hiss in their moves
+- **[CEL-00044]** sound: play Polina's tunes behind the snake and the clown fight
+- **[CEL-00152]** art: give the mice a clean cut and a real run
+- **[CEL-00151]** art: make the hoop, the drum, the podium and the gates of felt
+- **[CEL-00150]** level: go on from the same place after a lost heart
+- **[CEL-00149-02]** art: draw the snake and the parrot with felt pose pictures
+- **[CEL-00149-01]** art: draw the elephant with felt pose pictures
+- **[CEL-00146]** art: cut the clown without holes and his shadow, clearer top bar
+- **[CEL-00145]** build: split main.cpp into options, player files and GameApp
+- **[CEL-00144-05]** art: one drawing loop for Together AI and fal.ai
+- **[CEL-00144-04]** ui: one palette and one way to save a picture
+- **[CEL-00144-03]** level: read the level header, the podium and the calls in one place
+- **[CEL-00144-02]** party: one class for mini-games with levels, rules and drawing
+- **[CEL-00144-01]** party: one config reader and one way to name the file in an error
+- **[CEL-00143]** build: scripts for the mice, the clown and the fast snake; perf in Release
+- **[CEL-00142]** build: untrack Python caches, drop an unused draw function
+- **[CEL-00138-02]** circus: the elephant lands on the fallen clown's belly
+- **[CEL-00138-03]** voice: clown voice
+- **[CEL-00138-02]** circus: clown fight view
+- **[CEL-00138-01]** circus: clown fight core
+- **[CEL-00057-03]** circus: mice packs and level 4
+- **[CEL-00139]** art: fal.ai provider, mice and clown sprites
+- **[CEL-00138]** level: plan the clown boss fight, the mice level and fal.ai
+- **[CEL-00037]** party: result screen after a mini-game
+- **[CEL-00109]** party: one list of characters, heroes of other mini-games sit in the hall
+- **[CEL-00042]** party: save points, open mini-games and purchases between runs
+- **[CEL-00075]** ui: game texts in language files, language in settings
+
+---
+
 ## [0.1.1] — 2026-12-22
 
 ### Fixed
