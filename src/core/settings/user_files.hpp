@@ -17,4 +17,7 @@ std::filesystem::path user_data_dir();
 // Throws std::runtime_error when it cannot.
 void write_text_file(const std::filesystem::path& path, std::string_view text);
 
+// Renames a broken file to <name>.broken, so the next write does not lose it. Never throws.
+void put_aside(const std::filesystem::path& path) noexcept;
+
 } // namespace ce::core

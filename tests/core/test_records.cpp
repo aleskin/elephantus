@@ -108,3 +108,17 @@ TEST(Records, LoadsWhatWasWrittenAndNothingWithoutAFile)
     EXPECT_EQ(ce::core::load_records(dir / "records.txt").best("circus"), 20);
     std::filesystem::remove_all(dir);
 }
+
+TEST(Records, BrokenFileIsPutAsideNotLost)
+{
+    const std::filesystem::path dir =
+        std::filesystem::temp_directory_path() / "elephantus_test_records_broken";
+    std::filesystem::remove_all(dir);
+    ce::core::write_text_file(dir / "records.txt", "[circus]\npoints = many\n");
+    EXPECT_THROW(ce::core::load_records(dir / "records.txt"), KvError);
+    ce::core::put_aside(dir / "records.txt");
+    EXPECT_FALSE(std::filesystem::exists(dir / "records.txt"));
+    EXPECT_TRUE(std::filesystem::exists(dir / "records.txt.broken"));
+    ce::core::put_aside(dir / "records.txt"); // nothing there: no harm
+    std::filesystem::remove_all(dir);
+}

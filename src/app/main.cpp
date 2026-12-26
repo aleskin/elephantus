@@ -37,7 +37,6 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -336,6 +335,7 @@ std::optional<fs::path> records_path()
     return dir / "records.txt";
 }
 
+// A broken records file is put aside as records.txt.broken.
 ce::core::Records load_saved_records()
 {
     const std::optional<fs::path> path = records_path();
@@ -350,6 +350,7 @@ ce::core::Records load_saved_records()
     catch (const std::exception& error)
     {
         std::cerr << "circus_elephant: records: " << error.what() << "; starting with none\n";
+        ce::core::put_aside(*path);
         return {};
     }
 }
@@ -398,8 +399,7 @@ ce::core::Progress load_saved_progress(std::string& note)
     catch (const std::exception& error)
     {
         std::cerr << "circus_elephant: save: " << error.what() << "; starting over\n";
-        std::error_code ignored;
-        fs::rename(*path, fs::path{*path} += ".broken", ignored);
+        ce::core::put_aside(*path);
         note = ce::core::tr("progress.broken");
         return {};
     }

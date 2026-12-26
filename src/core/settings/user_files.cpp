@@ -4,6 +4,7 @@
 #include <fstream>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 
 namespace ce::core
 {
@@ -70,6 +71,14 @@ void write_text_file(const std::filesystem::path& path, std::string_view text)
         }
     }
     std::filesystem::rename(temporary, path);
+}
+
+void put_aside(const std::filesystem::path& path) noexcept
+{
+    std::filesystem::path aside = path;
+    aside += ".broken";
+    std::error_code ignored;
+    std::filesystem::rename(path, aside, ignored);
 }
 
 } // namespace ce::core
