@@ -23,6 +23,8 @@ constexpr float finish_line_length = 4.0f;
 constexpr float shadow_y = 0.012f;
 constexpr Color shadow_colour{90, 50, 30, 55};
 constexpr int shadow_layers = 3;
+constexpr float box_shadow_edge = 0.3f;
+constexpr Color box_shadow_colour{90, 50, 30, 75};
 constexpr int shadow_slices = 24;
 
 void flat_ellipse(float x, float y, float rx, float rz, Color colour)
@@ -51,6 +53,19 @@ OnStageLine::OnStageLine(const StageLine& line)
 OnStageLine::~OnStageLine()
 {
     rlPopMatrix();
+}
+
+void draw_box_shadow(float x, float z, float half_width, float half_depth)
+{
+    const NoDepthWrites flat;
+    for (int i = 0; i < shadow_layers; ++i)
+    {
+        const float around =
+            box_shadow_edge * static_cast<float>(shadow_layers - i) / shadow_layers;
+        DrawPlane(Vector3{x, shadow_y + 0.001f * static_cast<float>(i), z},
+                  Vector2{2.0f * (half_width + around), 2.0f * (half_depth + around)},
+                  box_shadow_colour);
+    }
 }
 
 void draw_floor_shadow(float x, float half_width, float half_depth)

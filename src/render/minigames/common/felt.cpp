@@ -256,6 +256,7 @@ void draw_circus_podium(Props& props, float x, Vector3 size, int bands)
 {
     const float h = size.y;
     const float z = behind_path_front(size.z);
+    draw_box_shadow(x, z, size.x / 2.0f, size.z / 2.0f);
     draw_banded_box(Vector3{x, 0.0f, z}, Vector3{size.x, h - podium_top, size.z}, bands,
                     podium_red, podium_white);
     const Vector3 lid{size.x + 0.04f, podium_top, size.z + 0.04f};

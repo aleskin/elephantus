@@ -40,6 +40,9 @@ public:
 // floor under the hero and under every obstacle shows they are on one line.
 inline constexpr float line_middle = 0.0f;
 
+// Under a box standing on the floor, soft around its edges: without it the box seems to float.
+void draw_box_shadow(float x, float z, float half_width, float half_depth);
+
 // A soft round shadow on the floor of the line at `x`: `half_width` along x, `half_depth`
 // along z. Writes no depth: whatever stands on it is drawn over it.
 void draw_floor_shadow(float x, float half_width, float half_depth);
