@@ -1819,13 +1819,13 @@ TEST(World, EveryPackOfMiceHitsALegAndTheLastOneFellsTheClown)
 // right on his belly.
 TEST(World, AnySaltoLandsOnTheBellyOfTheLyingClown)
 {
-    for (const double way : {7.5, 6.0, 4.5, 3.0, 2.0, 1.6})
+    for (const double way : {7.5, 6.0, 4.5, 3.0, 2.0, 1.8})
     {
         World world{level_with_clown(1)};
         Player player{world};
         fell_the_clown(player);
         ASSERT_TRUE(world.podium()) << way;
-        while (world.podium()->x - world.elephant().x > way)
+        for (int i = 0; i < 1000 && world.podium()->x - world.elephant().x > way; ++i)
         {
             player.run(dt, "a");
         }
@@ -1838,14 +1838,37 @@ TEST(World, AnySaltoLandsOnTheBellyOfTheLyingClown)
     }
 }
 
-TEST(World, WalkingIntoTheLyingClownCostsAHeart)
+// Owner (2026-12-26, CEL-00155): no hurry - the elephant waits at the clown's shoes.
+TEST(World, TheElephantWaitsAtTheLyingClownForTheJump)
 {
     World world{level_with_clown(1)};
     Player player{world};
     fell_the_clown(player);
+    const double clown = world.podium()->x;
+    player.run(10.0, "a");
+    EXPECT_FALSE(player.saw(EventKind::HeartLost));
+    EXPECT_NEAR(world.elephant().x,
+                clown - Clown::lying_feet - ce::core::circus::Elephant::body_radius, 1e-6);
+    player.jump("a");
+    player.run(1.0, "a");
+    EXPECT_TRUE(world.finished());
+    EXPECT_NEAR(world.elephant().x, clown, 0.1);
+}
+
+TEST(World, AfterAFallAtTheLyingClownHeStaysWhereHeIs)
+{
+    World world{level_with_clown(1)};
+    Player player{world};
+    fell_the_clown(player);
+    const double clown = world.podium()->x;
     player.run(4.0, "a");
-    EXPECT_TRUE(player.saw(EventKind::PodiumHit));
-    EXPECT_FALSE(world.finished());
+    player.run(world.tunables().fall_grace + 2.0 * dt, "");
+    ASSERT_EQ(world.elephant().state, ElephantState::Fallen);
+    player.stand_up();
+    EXPECT_DOUBLE_EQ(world.podium()->x, clown);
+    player.jump("a");
+    player.run(1.0, "a");
+    EXPECT_TRUE(world.finished());
 }
 
 TEST(World, NoFinishOnTheFloorInTheFight)

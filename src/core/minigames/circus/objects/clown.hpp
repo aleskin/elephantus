@@ -34,6 +34,8 @@ struct Clown
     static constexpr double lying_width = 1.6;
     static constexpr double lying_height = 1.2;
     static constexpr double lying_wall = 0.05;
+    // From the middle of the belly to the tips of his shoes.
+    static constexpr double lying_feet = 1.3;
 
     int hearts = default_hearts;
     double ahead = default_ahead;

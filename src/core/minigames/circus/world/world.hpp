@@ -122,6 +122,10 @@ private:
     // Owner (2026-12-26, CEL-00153): the clown is down - any salto forward ends right on his
     // belly, the farther from him the higher and longer.
     void leap_onto_clown();
+    // Owner (2026-12-26, CEL-00155): the elephant walks up to his shoes and waits there for the
+    // jump, however long it takes.
+    bool clown_waits() const;
+    double stop_at_clown() const;
     void check_hoops(std::vector<Event>& events);
     void check_podium(std::vector<Event>& events);
     void run_mice(double dt, std::vector<Event>& events);

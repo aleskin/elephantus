@@ -317,7 +317,8 @@ void World::rise(bool a_held, double dt)
 
 void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<Event>& events)
 {
-    elephant_.x += speed() * dt;
+    const double ahead = elephant_.x + speed() * dt;
+    elephant_.x = clown_waits() ? std::max(elephant_.x, std::min(ahead, stop_at_clown())) : ahead;
     if (jump)
     {
         elephant_.state = ElephantState::Jumping;
@@ -348,9 +349,19 @@ void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<E
     }
 }
 
+bool World::clown_waits() const
+{
+    return fight_ && fight_->down && next_hoop_ >= hoops_.size();
+}
+
+double World::stop_at_clown() const
+{
+    return podium_->x - Clown::lying_feet - Elephant::body_radius;
+}
+
 void World::leap_onto_clown()
 {
-    if (!fight_ || !fight_->down || next_hoop_ < hoops_.size())
+    if (!clown_waits())
     {
         return;
     }
@@ -540,7 +551,10 @@ void World::run_clown(std::vector<Event>& events)
                   {
                       return pack.state != PackState::Fled;
                   });
-    const double after_hoops = hoops_.empty() ? fight.x : hoops_.back().x + clown.lying_width;
+    // Room to land after the last hoop before his shoes.
+    const double room =
+        speed() * tunables_.air_time() / 2.0 + Clown::lying_feet + 2.0 * Elephant::body_radius;
+    const double after_hoops = hoops_.empty() ? fight.x : hoops_.back().x + room;
     podium_ = clown.lying_at(std::max(fight.x, after_hoops));
     events.push_back(Event{EventKind::ClownFell});
 }
@@ -609,8 +623,8 @@ void World::get_up()
     fight.down_for = 0.0;
     if (fight.down)
     {
-        // Down already: only the jump onto him again. Too close for a run-up - he crawls away.
-        if (podium_->left() < elephant_.x + run_up())
+        // Down already: only the jump onto him again. Fell past his shoes - he crawls away.
+        if (elephant_.x > stop_at_clown() + 0.01)
         {
             podium_ = level_.clown->lying_at(elephant_.x + level_.clown->ahead);
         }
