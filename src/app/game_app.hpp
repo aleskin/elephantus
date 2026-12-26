@@ -41,8 +41,10 @@ struct PendingRecord
 class GameApp
 {
 public:
-    // `start_level` - the level a mini-game begins with, 0 is the first.
-    GameApp(const std::filesystem::path& assets, core::ConfigWatcher& config, int start_level);
+    // `start_level` - the level the mini-game `levelled` begins with, 0 is the first; the
+    // others begin with their first.
+    GameApp(const std::filesystem::path& assets, core::ConfigWatcher& config, std::string levelled,
+            int start_level);
 
     // Until "Quit" or the window closes.
     void run();
@@ -78,6 +80,7 @@ private:
 
     std::filesystem::path assets_;
     core::ConfigWatcher& config_;
+    std::string levelled_;
     int start_level_;
     sound::Sounds sounds_;
     render::ScreenArt screen_art_;

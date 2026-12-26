@@ -144,7 +144,7 @@ int main(int argc, char** argv)
             }
             else
             {
-                GameApp{assets, *config, options.level - 1}.run();
+                GameApp{assets, *config, options.minigame, options.level - 1}.run();
             }
         }
         catch (...)

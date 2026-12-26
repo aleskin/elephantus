@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <iostream>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace ce::app
@@ -152,9 +153,11 @@ void play_menu_sound(sound::Sounds& sounds, const core::MenuInput& input, bool s
 
 } // namespace
 
-GameApp::GameApp(const std::filesystem::path& assets, core::ConfigWatcher& config, int start_level)
+GameApp::GameApp(const std::filesystem::path& assets, core::ConfigWatcher& config,
+                 std::string levelled, int start_level)
     : assets_(assets)
     , config_(config)
+    , levelled_(std::move(levelled))
     , start_level_(start_level)
     , sounds_(assets)
     , screen_art_(assets)
@@ -338,7 +341,7 @@ void GameApp::start_minigame()
     {
         setup.record_holder = top->name;
     }
-    setup.start_level = start_level_;
+    setup.start_level = module->info->id == levelled_ ? start_level_ : 0;
     setup.guests = core::hall_guests(cast_, module->info->id, progress_);
     running_ = module->start(assets_, config_.config().document, setup);
     clock_ = core::FixedStep{};

@@ -17,13 +17,13 @@ struct Options
     // The language of the texts, assets/lang/<CODE>.txt; otherwise the one chosen in the
     // settings, otherwise the computer's. Scripts and shots are Russian unless told.
     std::optional<std::string> lang;
-    // The mini-game a script plays.
+    // The mini-game a script plays and --level is for.
     std::string minigame = "circus";
     std::optional<std::filesystem::path> script;
     std::filesystem::path shots = "build/shots";
     // Saves a PNG of every menu screen into DIR and exits.
     std::optional<std::filesystem::path> screens;
-    // The level a mini-game begins with, 1 is the first.
+    // The level that mini-game begins with, 1 is the first.
     int level = 1;
     // Plays this script drawing every frame and reports how long the frames take.
     std::optional<std::filesystem::path> perf;
