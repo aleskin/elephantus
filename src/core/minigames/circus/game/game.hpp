@@ -3,6 +3,7 @@
 #include "core/minigames/circus/level/level.hpp"
 #include "core/minigames/circus/world/world.hpp"
 #include "core/minigames/common/level_game.hpp"
+#include "core/party/minigame.hpp"
 
 #include <filesystem>
 
@@ -17,8 +18,11 @@ struct Rules
     using Tunables = circus::Tunables;
     using Event = circus::Event;
 
+    static const MinigameInfo& info();
+    static Tunables read_tunables(const KvDocument& config);
     static LevelData load_level(const std::filesystem::path& path);
     // A salto brings points when the elephant lands (owner, 2026-11-28, 2026-11-29).
+    // TODO(CEL-00040): points for a good salto and for the cup, once Polina decides.
     static int points(const Event& event, const Tunables& tunables);
     static bool finished(const Event& event);
 };

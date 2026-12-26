@@ -48,4 +48,9 @@ Campaign load_campaign(const std::filesystem::path& path)
                           });
 }
 
+std::filesystem::path campaign_path(const std::filesystem::path& assets, std::string_view id)
+{
+    return assets / "minigames" / std::filesystem::path{id} / "levels" / "campaign.txt";
+}
+
 } // namespace ce::core

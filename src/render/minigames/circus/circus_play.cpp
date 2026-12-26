@@ -1,4 +1,3 @@
-#include "render/minigames/common/hud_parts.hpp"
 #include "render/minigames/circus/circus_play.hpp"
 
 #include "core/minigames/circus/circus.hpp"
@@ -7,9 +6,9 @@
 #include "render/minigames/circus/locations/location.hpp"
 #include "render/minigames/circus/obstacles/obstacle.hpp"
 #include "render/minigames/circus/scene.hpp"
+#include "render/minigames/common/level_play.hpp"
 
 #include <stdexcept>
-#include <string>
 #include <string_view>
 #include <variant>
 #include <vector>
@@ -80,55 +79,36 @@ std::vector<sound::Cue> cues_for(core::circus::EventKind kind, bool fight)
     return {};
 }
 
-class CircusPlay : public MinigamePlay
+class CircusPlay : public LevelPlay<core::circus::CircusMinigame>
 {
 public:
     CircusPlay(const std::filesystem::path& assets, const core::KvDocument& config,
-               core::MinigameSetup setup)
-        : game_(core::circus::load_campaign(core::circus::campaign_path(assets)),
-                load_drawable_level, config, setup)
+               const core::MinigameSetup& setup)
+        : LevelPlay(assets, core::circus::load_campaign(core::circus::campaign_path(assets)),
+                    load_drawable_level, config, setup)
         , models_(assets / "models")
-        , props_(assets, setup.guests)
-        , record_(setup.record)
-        , record_holder_(setup.record_holder)
     {
     }
 
-    core::Minigame& game() override
+protected:
+    Vector2 draw_world(double alpha) const override
     {
-        return game_;
+        return draw_scene(game_.game().world(), models_.find("elephant"), props_, alpha);
     }
 
-    void draw(const core::ButtonLabels& labels, double alpha) const override
+    void draw_run_hud(const core::ButtonLabels& labels, std::string_view holder) const override
     {
-        const Vector2 over_hero =
-            draw_scene(game_.game().world(), models_.find("elephant"), props_, alpha);
-        const bool beaten = game_.game().score() > record_;
-        draw_hud(game_.game(), labels, beaten ? std::string_view{} : record_holder_);
-        hud::draw_gains(game_.game().gains(), over_hero);
+        draw_hud(game_.game(), labels, holder);
     }
 
-    std::vector<sound::Cue> take_cues() override
+    std::vector<sound::Cue> cues_of(const core::circus::Event& event) const override
     {
-        std::vector<sound::Cue> cues;
-        const bool fight = game_.game().world().level().clown.has_value();
-        for (const core::circus::Event& event : game_.take_events())
-        {
-            for (const sound::Cue cue : cues_for(event.kind, fight))
-            {
-                cues.push_back(cue);
-            }
-        }
-        return cues;
+        return cues_for(event.kind, game_.game().world().level().clown.has_value());
     }
 
 private:
-    core::circus::CircusMinigame game_;
-    // Loaded on the first frame: a script starts the game before the window opens.
+    // Loaded on the first frame, like props_.
     mutable Models models_;
-    mutable Props props_;
-    int record_;
-    std::string record_holder_;
 };
 
 } // namespace

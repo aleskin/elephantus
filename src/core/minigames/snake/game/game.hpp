@@ -3,6 +3,7 @@
 #include "core/minigames/common/level_game.hpp"
 #include "core/minigames/snake/level/level.hpp"
 #include "core/minigames/snake/world/world.hpp"
+#include "core/party/minigame.hpp"
 
 #include <filesystem>
 
@@ -18,6 +19,8 @@ struct Rules
     using Tunables = snake::Tunables;
     using Event = snake::Event;
 
+    static const MinigameInfo& info();
+    static Tunables read_tunables(const KvDocument& config);
     static LevelData load_level(const std::filesystem::path& path);
     static int points(const Event& event, const Tunables& tunables);
     static bool finished(const Event& event);

@@ -1,12 +1,11 @@
-#include "render/minigames/common/hud_parts.hpp"
 #include "render/minigames/snake/snake_play.hpp"
 
 #include "core/minigames/snake/level/level.hpp"
 #include "core/minigames/snake/snake.hpp"
+#include "render/minigames/common/level_play.hpp"
 #include "render/minigames/snake/hud.hpp"
 #include "render/minigames/snake/scene.hpp"
 
-#include <string>
 #include <string_view>
 #include <vector>
 
@@ -42,51 +41,31 @@ std::vector<sound::Cue> cues_for(core::snake::EventKind kind)
     return {};
 }
 
-class SnakePlay : public MinigamePlay
+class SnakePlay : public LevelPlay<core::snake::SnakeMinigame>
 {
 public:
     SnakePlay(const std::filesystem::path& assets, const core::KvDocument& config,
-              core::MinigameSetup setup)
-        : game_(core::snake::load_campaign(core::snake::campaign_path(assets)),
-                core::snake::load_level, config, setup)
-        , props_(assets, setup.guests)
-        , record_(setup.record)
-        , record_holder_(setup.record_holder)
+              const core::MinigameSetup& setup)
+        : LevelPlay(assets, core::snake::load_campaign(core::snake::campaign_path(assets)),
+                    core::snake::load_level, config, setup)
     {
     }
 
-    core::Minigame& game() override
+protected:
+    Vector2 draw_world(double alpha) const override
     {
-        return game_;
+        return draw_scene(game_.game().world(), props_, alpha);
     }
 
-    void draw(const core::ButtonLabels& labels, double alpha) const override
+    void draw_run_hud(const core::ButtonLabels& labels, std::string_view holder) const override
     {
-        const Vector2 over_hero = draw_scene(game_.game().world(), props_, alpha);
-        const bool beaten = game_.game().score() > record_;
-        draw_hud(game_.game(), labels, beaten ? std::string_view{} : record_holder_);
-        hud::draw_gains(game_.game().gains(), over_hero);
+        draw_hud(game_.game(), labels, holder);
     }
 
-    std::vector<sound::Cue> take_cues() override
+    std::vector<sound::Cue> cues_of(const core::snake::Event& event) const override
     {
-        std::vector<sound::Cue> cues;
-        for (const core::snake::Event& event : game_.take_events())
-        {
-            for (const sound::Cue cue : cues_for(event.kind))
-            {
-                cues.push_back(cue);
-            }
-        }
-        return cues;
+        return cues_for(event.kind);
     }
-
-private:
-    core::snake::SnakeMinigame game_;
-    // Loaded on the first frame: a script starts the game before the window opens.
-    mutable Props props_;
-    int record_;
-    std::string record_holder_;
 };
 
 } // namespace
