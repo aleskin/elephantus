@@ -6,6 +6,7 @@ inbox/
 build/
 build-release/
 dist/
+__pycache__/
 
 # Eclipse CDT: local per-machine settings
 .cproject

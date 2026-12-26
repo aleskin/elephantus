@@ -14,32 +14,7 @@ namespace
 constexpr float podium_depth = 2.0f;
 constexpr int podium_bands = 7;
 
-template <typename... Ts> struct Overloaded : Ts...
-{
-    using Ts::operator()...;
-};
-
 } // namespace
-
-void draw_object(const core::circus::LevelObject& object, Props& props)
-{
-    std::visit(
-        Overloaded{
-            [&props](const core::circus::Hoop& hoop)
-            {
-                draw_hoop(hoop, props);
-            },
-            [&props](const core::circus::Podium& podium)
-            {
-                draw_podium(podium, props);
-            },
-            [](const core::circus::Mice&)
-            {
-                // The pack is drawn from the world while it runs (mice_view.hpp).
-            },
-        },
-        object);
-}
 
 void draw_hoop(const core::circus::Hoop& hoop, Props& props)
 {
