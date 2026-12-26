@@ -47,19 +47,21 @@ shots: build
 	@./$(BUILD_DIR)/circus_elephant --screens $(SHOTS_DIR)/screens
 	@ls -R $(SHOTS_DIR)
 
-# Frame times (CEL-00069): plays the scripts drawing every frame; 95 of 100 frames must take
-# at most PERF_BUDGET milliseconds. level_3 goes through all three levels.
-PERF_SCRIPTS ?= tests/scripts/circus/level_3.txt
+# Frame times (CEL-00069): plays the scripts drawing every frame of the optimized build; 95 of 100
+# frames must take at most PERF_BUDGET milliseconds.
+RELEASE_DIR ?= build-release
+PERF_SCRIPTS ?= circus/level_3 circus/level_4 circus/level_5 snake/level_3
 PERF_BUDGET ?= 10
-perf: build
+perf:
+	$(CMAKE) -S . -B $(RELEASE_DIR) -DCMAKE_BUILD_TYPE=Release
+	$(CMAKE) --build $(RELEASE_DIR) -j $(JOBS) --target circus_elephant
 	@for script in $(PERF_SCRIPTS); do \
-		./$(BUILD_DIR)/circus_elephant --minigame circus --perf $$script \
-			--perf-budget $(PERF_BUDGET) || exit 1; \
+		./$(RELEASE_DIR)/circus_elephant --minigame $$(dirname $$script) \
+			--perf tests/scripts/$$script.txt --perf-budget $(PERF_BUDGET) || exit 1; \
 	done
 
 # Release archive like the one on GitHub Releases (CEL-00100): optimized build in
 # $(RELEASE_DIR)/ -> dist/elephantus-<version>-linux-x86_64.tar.gz.
-RELEASE_DIR ?= build-release
 package:
 	$(CMAKE) -S . -B $(RELEASE_DIR) -DCMAKE_BUILD_TYPE=Release
 	$(CMAKE) --build $(RELEASE_DIR) -j $(JOBS)

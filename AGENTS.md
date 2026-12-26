@@ -233,7 +233,7 @@ make test         # GoogleTest: тесты ядра (ctest)
 make run          # запустить игру (LEVEL=N — слоник с уровня N)
 make run-dev      # отладочная сборка circus_elephant_dev: 1..9 — уровень, R — заново
 make shots        # прогон сценариев → PNG в build/shots/ (CEL-00023)
-make perf         # время кадра по сценарию level_3, порог PERF_BUDGET=10 мс (CEL-00069)
+make perf         # время кадра (Release) на уровнях 3–5 слоника и 3 змеи, порог PERF_BUDGET=10 мс (CEL-00069)
 make format       # clang-format (Allman, 4 пробела)
 make bump-dry     # что сделает бамп, ничего не меняя
 make bump-version # версия +1 (TYPE=patch|minor|major) + CHANGELOG.md + чистка TODO.md + коммит + тег vX.Y.Z
@@ -247,13 +247,14 @@ make clean
 `build/shots/<мини-игра>/<сценарий>_<снимок>.png`, а экраны меню — в `build/shots/screens/`
 (`--screens DIR`) — агент открывает их и пишет в отчёте, что видно. Один и тот
 же сценарий всегда даёт одинаковые снимки. Формат сценария — `[press]`/`[release]` (`at` в
-секундах, `button = a | b | x | y`), `[shot]` (`at`, `name`), `[end]` (`at`); описан в
+секундах, `button = a | b | x | y | up | down`), `[shot]` (`at`, `name`), `[end]` (`at`), по желанию
+`[level]` (`number`) — с какого уровня начать; описан в
 `src/core/script/script.hpp`. Запуск вручную: `./build/circus_elephant --minigame circus --script FILE --shots DIR`.
 После каждого шага, меняющего картинку или движение, — `make shots` и посмотреть снимки; для новой
 механики — новый сценарий.
 
-**Плавность (CEL-00069).** `make perf` — тот же сценарий, но каждый кадр рисуется в окно и
-замеряется вместе с видеокартой (`--perf FILE`, `core/time/frame_stats`). 95 % кадров дольше
+**Плавность (CEL-00069).** `make perf` — сценарии на оптимизированной сборке, каждый кадр
+рисуется в окно и замеряется вместе с видеокартой (`--perf FILE`, `core/time/frame_stats`). 95 % кадров дольше
 `PERF_BUDGET` мс — ошибка. После изменений в картинке (новые предметы, места, модели) — `make
 perf`. Рисовать дёшево: никаких сотен `DrawSphere`/`DrawCylinder` на предмет каждый кадр.
 Картинка рисует слоника между двумя шагами логики (`FixedStep::alpha()`,

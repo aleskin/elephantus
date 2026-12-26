@@ -1,0 +1,213 @@
+# Level 3 of the snake and the parrot, faster and faster, without a mistake.
+# The presses come from a small simulation with the core: when the numbers of tunables.hpp or
+# the level change, they have to be made again.
+
+[level]
+number = 3
+
+[press]
+at = 0.5000
+button = a
+
+[press]
+at = 3.4667
+button = up
+
+[release]
+at = 3.4750
+button = up
+
+[press]
+at = 3.4833
+button = up
+
+[release]
+at = 3.4917
+button = up
+
+[press]
+at = 5.7000
+button = up
+
+[release]
+at = 5.7083
+button = up
+
+[press]
+at = 5.7167
+button = down
+
+[release]
+at = 5.7250
+button = down
+
+[press]
+at = 7.7167
+button = down
+
+[release]
+at = 7.7250
+button = down
+
+[press]
+at = 7.7333
+button = down
+
+[release]
+at = 7.7417
+button = down
+
+[press]
+at = 9.5500
+button = up
+
+[release]
+at = 9.5583
+button = up
+
+[press]
+at = 9.5667
+button = up
+
+[release]
+at = 9.5750
+button = up
+
+[shot]
+at = 10.0500
+name = obstacle_4
+
+[press]
+at = 11.3583
+button = down
+
+[release]
+at = 11.3667
+button = down
+
+[press]
+at = 11.3750
+button = down
+
+[release]
+at = 11.3833
+button = down
+
+[shot]
+at = 11.8083
+name = obstacle_5
+
+[press]
+at = 13.0250
+button = up
+
+[release]
+at = 13.0333
+button = up
+
+[press]
+at = 13.0417
+button = down
+
+[release]
+at = 13.0500
+button = down
+
+[shot]
+at = 13.4750
+name = obstacle_6
+
+[press]
+at = 14.5333
+button = up
+
+[release]
+at = 14.5417
+button = up
+
+[press]
+at = 14.5500
+button = up
+
+[release]
+at = 14.5583
+button = up
+
+[press]
+at = 16.0667
+button = up
+
+[release]
+at = 16.0750
+button = up
+
+[press]
+at = 16.0833
+button = down
+
+[release]
+at = 16.0917
+button = down
+
+[press]
+at = 17.4750
+button = down
+
+[release]
+at = 17.4833
+button = down
+
+[press]
+at = 17.4917
+button = down
+
+[release]
+at = 17.5000
+button = down
+
+[press]
+at = 18.7667
+button = up
+
+[release]
+at = 18.7750
+button = up
+
+[press]
+at = 18.7833
+button = up
+
+[release]
+at = 18.7917
+button = up
+
+[shot]
+at = 19.2750
+name = obstacle_10
+
+[press]
+at = 20.3917
+button = up
+
+[release]
+at = 20.4000
+button = up
+
+[press]
+at = 20.4083
+button = up
+
+[release]
+at = 20.4167
+button = up
+
+[release]
+at = 21.3000
+button = a
+
+[shot]
+at = 21.5417
+name = finished
+
+[end]
+at = 21.7833

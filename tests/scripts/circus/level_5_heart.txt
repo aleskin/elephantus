@@ -1,0 +1,23 @@
+# The fight with the clown: A is let go, a heart is lost and the elephant gets up again.
+
+[level]
+number = 5
+
+[press]
+at = 0.5
+button = a
+
+[release]
+at = 2.0
+button = a
+
+[shot]
+at = 2.6
+name = heart_lost
+
+[shot]
+at = 3.8
+name = up_again
+
+[end]
+at = 4.0

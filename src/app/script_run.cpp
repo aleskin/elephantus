@@ -50,13 +50,24 @@ void wait_for_video_card()
     MemFree(pixel);
 }
 
+core::ScriptPlayer start_script(render::MinigamePlay& play, const std::filesystem::path& path,
+                                const core::FixedStep& clock)
+{
+    core::ScriptPlayer player{core::load_script(path, 1.0 / clock.dt())};
+    if (player.level())
+    {
+        play.game().go_to_level(*player.level() - 1);
+    }
+    return player;
+}
+
 } // namespace
 
 void run_script(render::MinigamePlay& play, const std::filesystem::path& script_path,
                 const std::filesystem::path& shots_dir)
 {
     const core::FixedStep clock;
-    core::ScriptPlayer player{core::load_script(script_path, 1.0 / clock.dt())};
+    core::ScriptPlayer player = start_script(play, script_path, clock);
     std::filesystem::create_directories(shots_dir);
     const std::string prefix = script_path.stem().string() + "_";
 
@@ -85,7 +96,7 @@ void run_script(render::MinigamePlay& play, const std::filesystem::path& script_
 core::FrameStats run_perf(render::MinigamePlay& play, const std::filesystem::path& script_path)
 {
     const core::FixedStep clock;
-    core::ScriptPlayer player{core::load_script(script_path, 1.0 / clock.dt())};
+    core::ScriptPlayer player = start_script(play, script_path, clock);
     const core::ButtonLabels labels = core::control_labels(
         core::default_controls(core::PadLayout::Nintendo), false, core::PadLayout::Nintendo);
     const int steps_per_frame = static_cast<int>(std::lround(1.0 / (clock.dt() * 60.0)));

@@ -84,6 +84,19 @@ TEST(ScriptPlayer, ButtonsAndShotsStepByStep)
     EXPECT_EQ(steps, 7);
 }
 
+TEST(Script, StartsAtTheLevelItAsksFor)
+{
+    const auto read = [](const std::string& level)
+    {
+        return ce::core::parse_script(ce::core::parse_kv(level + "[end]\nat = 1\n"), rate).level;
+    };
+    EXPECT_FALSE(read("").has_value());
+    EXPECT_EQ(read("[level]\nnumber = 4\n"), 4);
+    EXPECT_THROW(read("[level]\nnumber = 0\n"), ce::core::KvError);
+    EXPECT_THROW(read("[level]\nnumber = 1.5\n"), ce::core::KvError);
+    EXPECT_THROW(read("[level]\nnumber = 1\n[level]\nnumber = 2\n"), ce::core::KvError);
+}
+
 TEST(Script, ButtonNames)
 {
     EXPECT_EQ(ce::core::button_from_name("x"), GameButton::X);

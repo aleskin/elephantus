@@ -55,8 +55,23 @@ Script parse_script(const KvDocument& document, double step_rate)
             if (!section.entries().empty())
             {
                 throw KvError(section.entries().front().line,
-                              "put keys under [press], [release], [shot] or [end]");
+                              "put keys under [level], [press], [release], [shot] or [end]");
             }
+            continue;
+        }
+        if (section.name() == "level")
+        {
+            const double number = section.require_number("number");
+            if (number < 1.0 || number > 1000.0 || number != std::floor(number))
+            {
+                throw KvError(section.find("number")->line,
+                              "level number is a whole number from 1");
+            }
+            if (script.level)
+            {
+                throw KvError(section.line(), "only one [level] section is allowed");
+            }
+            script.level = static_cast<int>(number);
             continue;
         }
         ScriptAction action;
@@ -131,6 +146,11 @@ Script load_script(const std::filesystem::path& path, double step_rate)
 ScriptPlayer::ScriptPlayer(Script script)
     : script_(std::move(script))
 {
+}
+
+std::optional<int> ScriptPlayer::level() const
+{
+    return script_.level;
 }
 
 bool ScriptPlayer::done() const

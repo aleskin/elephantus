@@ -44,13 +44,13 @@ make run      # build and run the game (LEVEL=3 starts the elephant at level 3)
 make run-dev  # debug build: in a mini-game keys 1..9 jump to that level, R restarts it
 make test     # core tests
 make shots    # play the scripts and save shots to build/shots/<minigame>/ and menu screens to build/shots/screens/
-make perf     # smoothness check: frame time over all levels; fails if 95 % of frames take over 10 ms
+make perf     # smoothness check: frame time of the optimized build; fails if 95 % of frames take over 10 ms
 make package  # optimized build packed into dist/elephantus-<version>-linux-x86_64.tar.gz
 ```
 
-Smoothness (`make perf`): the `level_3` script plays through all levels in a hidden window, every
-frame is really drawn, and the mean, 95 % and worst frame times are printed. The budget is
-`PERF_BUDGET=10` (ms); a 60 Hz screen gives 16.7 ms per frame. The debug build shows FPS and the
+Smoothness (`make perf`): scripts play the busiest levels of both mini-games in a hidden
+window of the optimized build, every frame is really drawn, and the mean, 95 % and worst frame
+times are printed. The budget is `PERF_BUDGET=10` (ms); a 60 Hz screen gives 16.7 ms per frame. The debug build shows FPS and the
 worst frame of the last second in its "DEV" strip.
 
 Sound goes through the default sound system (PulseAudio/PipeWire); without a sound device the game

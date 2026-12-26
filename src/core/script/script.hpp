@@ -4,6 +4,7 @@
 #include "core/text/kv_file.hpp"
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -17,6 +18,7 @@ namespace ce::core
 //   at = 0.5           at = 0.6           at = 1.0           at = 2.0
 //   button = a         button = a         name = landed
 //
+// An optional [level] section with number = 4 starts the run at that level, 1 is the first.
 // Times are seconds from the start; they are turned into logic steps.
 struct ScriptAction
 {
@@ -37,6 +39,7 @@ struct Script
 {
     std::vector<ScriptAction> actions; // sorted by step
     long end_step = 0;                 // the run stops after this step
+    std::optional<int> level;          // the level to start at, 1 is the first
 };
 
 Script parse_script(const KvDocument& document, double step_rate);
@@ -48,6 +51,7 @@ class ScriptPlayer
 public:
     explicit ScriptPlayer(Script script);
 
+    std::optional<int> level() const;
     bool done() const;
     long step() const;
     // Applies the presses and releases of the current step.

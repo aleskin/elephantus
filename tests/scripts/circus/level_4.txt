@@ -1,0 +1,286 @@
+# Level 4 without a mistake: a salto backward over every pack of mice, one more on the empty
+# floor after hoop 9 (the hidden trick).
+# The presses come from a small simulation with the core: when the numbers of tunables.hpp or
+# the level change, they have to be made again.
+
+[level]
+number = 4
+
+[press]
+at = 0.5000
+button = a
+
+[press]
+at = 3.9667
+button = x
+
+[release]
+at = 3.9750
+button = x
+
+[press]
+at = 3.9833
+button = b
+
+[release]
+at = 3.9917
+button = b
+
+[press]
+at = 5.8250
+button = x
+
+[release]
+at = 5.8333
+button = x
+
+[press]
+at = 5.8417
+button = b
+
+[release]
+at = 5.8500
+button = b
+
+[press]
+at = 7.5500
+button = x
+
+[release]
+at = 7.5583
+button = x
+
+[press]
+at = 7.5667
+button = b
+
+[release]
+at = 7.5750
+button = b
+
+[shot]
+at = 8.6917
+name = mice_1
+
+[press]
+at = 9.1167
+button = b
+
+[release]
+at = 9.1250
+button = b
+
+[press]
+at = 9.1333
+button = x
+
+[release]
+at = 9.1417
+button = x
+
+[shot]
+at = 9.4833
+name = under_1
+
+[press]
+at = 11.0500
+button = x
+
+[release]
+at = 11.0583
+button = x
+
+[press]
+at = 11.0667
+button = b
+
+[release]
+at = 11.0750
+button = b
+
+[press]
+at = 12.6583
+button = x
+
+[release]
+at = 12.6667
+button = x
+
+[press]
+at = 12.6750
+button = b
+
+[release]
+at = 12.6833
+button = b
+
+[press]
+at = 14.1667
+button = x
+
+[release]
+at = 14.1750
+button = x
+
+[press]
+at = 14.1833
+button = b
+
+[release]
+at = 14.1917
+button = b
+
+[shot]
+at = 15.2750
+name = mice_2
+
+[press]
+at = 15.6500
+button = b
+
+[release]
+at = 15.6583
+button = b
+
+[press]
+at = 15.6667
+button = x
+
+[release]
+at = 15.6750
+button = x
+
+[shot]
+at = 16.0250
+name = under_2
+
+[press]
+at = 17.3167
+button = x
+
+[release]
+at = 17.3250
+button = x
+
+[press]
+at = 17.3333
+button = b
+
+[release]
+at = 17.3417
+button = b
+
+[press]
+at = 18.7333
+button = x
+
+[release]
+at = 18.7417
+button = x
+
+[press]
+at = 18.7500
+button = b
+
+[release]
+at = 18.7583
+button = b
+
+[press]
+at = 20.0750
+button = x
+
+[release]
+at = 20.0833
+button = x
+
+[press]
+at = 20.0917
+button = b
+
+[release]
+at = 20.1000
+button = b
+
+[press]
+at = 20.8167
+button = b
+
+[release]
+at = 20.8250
+button = b
+
+[press]
+at = 20.8333
+button = x
+
+[release]
+at = 20.8417
+button = x
+
+[shot]
+at = 21.1583
+name = mice_3
+
+[press]
+at = 22.4667
+button = b
+
+[release]
+at = 22.4750
+button = b
+
+[press]
+at = 22.4833
+button = x
+
+[release]
+at = 22.4917
+button = x
+
+[shot]
+at = 22.8417
+name = under_3
+
+[press]
+at = 24.7083
+button = x
+
+[release]
+at = 24.7167
+button = x
+
+[press]
+at = 24.7250
+button = b
+
+[release]
+at = 24.7333
+button = b
+
+[press]
+at = 26.4333
+button = x
+
+[release]
+at = 26.4417
+button = x
+
+[press]
+at = 26.4500
+button = b
+
+[release]
+at = 26.4583
+button = b
+
+[release]
+at = 27.1000
+button = a
+
+[shot]
+at = 27.1750
+name = finished
+
+[end]
+at = 27.5833
