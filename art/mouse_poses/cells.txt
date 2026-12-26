@@ -1,0 +1,64 @@
+# Кадры бега для игры (CEL-00152): `make art-cut OBJ=mouse_poses` режет их из листов в out/.
+# Порядок имён — порядок кадров. Ключи — как в ../elephant_poses/cells.txt.
+
+[sheet]
+pixels_per_metre = 400
+
+# прыжок, ноги врозь
+[01_leap]
+sheet = leap.jpg
+crop = 0.01,0.02,0.485,0.49
+metres = 0.44
+foot = 0.6
+tolerance = 45
+step = 5
+shadow = 40
+dark = 172
+climb = 0
+backdrop = 195
+gaps = 0.7
+
+# приземлилась
+[02_land]
+sheet = run.jpg
+crop = 0.51,0.02,0.995,0.49
+metres = 0.46
+foot = 0.6
+tolerance = 45
+step = 5
+floor = 0.75
+shadow = 40
+dark = 172
+climb = 0
+backdrop = 195
+gaps = 0.7
+
+# собралась
+[03_gather]
+sheet = run.jpg
+crop = 0.005,0.53,0.485,0.99
+metres = 0.38
+foot = 0.6
+tolerance = 45
+step = 5
+floor = 0.75
+shadow = 40
+dark = 172
+climb = 0
+backdrop = 195
+gaps = 0.7
+
+# оттолкнулась
+[04_push]
+sheet = run.jpg
+crop = 0.51,0.52,0.995,0.99
+metres = 0.52
+foot = 0.6
+tolerance = 45
+step = 5
+floor = 0.75
+shadow = 40
+dark = 172
+climb = 0
+backdrop = 195
+gaps = 0.7

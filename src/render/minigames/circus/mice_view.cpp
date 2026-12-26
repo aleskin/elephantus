@@ -17,9 +17,10 @@ namespace
 
 constexpr double visible_half_width = 18.0;
 constexpr float mouse_height = 0.45f;
+constexpr float pixels_per_metre = 400.0f; // art/mouse_poses/cells.txt
 constexpr float shadow_half_width = 0.22f;
 constexpr float shadow_half_depth = 0.12f;
-constexpr float steps_per_second = 9.0f;
+constexpr float steps_per_second = 14.0f;
 constexpr float hop = 0.04f;
 constexpr Color stand_in{150, 150, 160, 255};
 
@@ -68,9 +69,10 @@ void draw_mice(const std::vector<core::circus::MicePack>& packs, SpriteSet& pict
                            mouse_height / 2.0f, stand_in);
                 continue;
             }
-            const std::size_t step = static_cast<std::size_t>(phase) % 2 % steps.size();
+            const std::size_t step = static_cast<std::size_t>(phase) % steps.size();
             const NoDepthWrites flat;
-            draw_picture(steps[step], feet, mouse_height, WHITE);
+            draw_picture(steps[step], feet,
+                         static_cast<float>(steps[step].height) / pixels_per_metre, WHITE);
         }
     }
 }

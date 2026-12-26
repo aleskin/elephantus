@@ -420,7 +420,7 @@ src/render/                raylib: рисование
                            elephant из assets/models/, нет и её — серые блоки
     object_views           как выглядят предметы
     clown_view             бой с клоуном: клоун из assets/sprites/clown (целый, хромает, скачет, лежит), полёт бросков
-    mice_view              стая мышей: кадры бега из assets/sprites/mouse, иначе серые шары
+    mice_view              стая мышей: кадры бега из assets/sprites/mouse_poses, иначе серые шары
     locations/             одно место — один файл: arena, позже street, …; реестр по имени
     obstacles/             вид обруча — один файл: stand, drum, позже клоун, лев, …; реестр по имени
 src/input/                 клавиатура и джойстики (raylib) → ButtonsDown по привязкам core::Controls;

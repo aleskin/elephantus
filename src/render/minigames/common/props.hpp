@@ -18,7 +18,7 @@ struct Props
         : audience(assets, guests)
         , feather(assets / "sprites" / "feather")
         , cup(assets / "sprites" / "podium")
-        , mice(assets / "sprites" / "mouse")
+        , mice(assets / "sprites" / "mouse_poses")
         , clown(assets / "sprites" / "clown")
         , drum(assets / "sprites" / "drum")
         , felt(assets / "sprites" / "felt")
