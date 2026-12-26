@@ -294,76 +294,92 @@ at = 29.7250
 button = b
 
 [press]
-at = 30.4417
+at = 30.9417
+button = x
+
+[release]
+at = 30.9500
+button = x
+
+[press]
+at = 30.9583
 button = b
 
 [release]
-at = 30.4500
+at = 30.9667
 button = b
 
 [press]
-at = 30.4583
+at = 31.6833
+button = b
+
+[release]
+at = 31.6917
+button = b
+
+[press]
+at = 31.7000
 button = x
 
 [release]
-at = 30.4667
+at = 31.7083
 button = x
 
 [shot]
-at = 30.7833
+at = 32.0250
 name = mice_3
 
 [press]
-at = 32.1000
+at = 33.2667
 button = b
 
 [release]
-at = 32.1083
+at = 33.2750
 button = b
 
 [press]
-at = 32.1167
+at = 33.2833
 button = x
 
 [release]
-at = 32.1250
+at = 33.2917
 button = x
 
 [shot]
-at = 32.4750
+at = 33.6417
 name = under_3
 
 [shot]
-at = 33.3667
+at = 34.5333
 name = lying
 
 [shot]
-at = 33.7000
+at = 34.8667
 name = leg_3
 
 [press]
-at = 34.5167
+at = 35.6833
 button = x
 
 [release]
-at = 34.5250
+at = 35.6917
 button = x
 
 [press]
-at = 34.5333
+at = 35.7000
 button = b
 
 [release]
-at = 34.5417
+at = 35.7083
 button = b
 
 [release]
-at = 34.9833
+at = 36.1500
 button = a
 
 [shot]
-at = 35.0583
+at = 36.2250
 name = finished
 
 [end]
-at = 35.4667
+at = 36.6333

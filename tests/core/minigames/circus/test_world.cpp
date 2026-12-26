@@ -2050,7 +2050,8 @@ TEST(Assets, LevelFiveIsTheFightWithTheTrickBeforeTheLastMice)
     ASSERT_EQ(data.clown->stages.size(), 3u);
     EXPECT_EQ(data.clown->stages[0].throws.size(), 3u);
     EXPECT_EQ(data.clown->stages[1].throws.size(), 5u);
-    EXPECT_EQ(data.clown->stages[2].throws.size(), 7u);
+    // The eighth is for those who miss the trick.
+    EXPECT_EQ(data.clown->stages[2].throws.size(), 8u);
 
     World plain{data};
     Player plain_player{plain};
@@ -2062,10 +2063,10 @@ TEST(Assets, LevelFiveIsTheFightWithTheTrickBeforeTheLastMice)
 
     World tricky{data};
     Player tricky_player{tricky};
-    follow_the_voice_and_the_squeak(tricky_player, 14);
+    follow_the_voice_and_the_squeak(tricky_player, 15);
     EXPECT_TRUE(tricky.finished());
     EXPECT_EQ(count_of(tricky_player, EventKind::ClownHit), 3);
-    EXPECT_EQ(count_of(tricky_player, EventKind::ClownThrow), 14);
+    EXPECT_EQ(count_of(tricky_player, EventKind::ClownThrow), 15);
     EXPECT_FALSE(tricky_player.saw(EventKind::HeartLost));
     EXPECT_FALSE(tricky_player.saw(EventKind::HoopTouched));
 }
