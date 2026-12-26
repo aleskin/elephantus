@@ -9,7 +9,7 @@ namespace ce::core::circus
 
 Podium Clown::lying_at(double x) const
 {
-    return Podium{x, lying_width, lying_height};
+    return Podium{x, lying_width, lying_height, lying_wall};
 }
 
 Clown parse_clown(const KvSection& section)

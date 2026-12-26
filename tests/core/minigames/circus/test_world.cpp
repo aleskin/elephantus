@@ -1710,6 +1710,8 @@ TEST(World, EveryPackOfMiceHitsALegAndTheLastOneFellsTheClown)
     ASSERT_TRUE(world.podium());
     EXPECT_TRUE(world.finished());
     EXPECT_FALSE(player.saw(EventKind::HeartLost));
+    EXPECT_DOUBLE_EQ(world.elephant().y, Clown::lying_height);
+    EXPECT_NEAR(world.elephant().x, world.podium()->x, 0.4);
 }
 
 TEST(World, NoFinishOnTheFloorInTheFight)

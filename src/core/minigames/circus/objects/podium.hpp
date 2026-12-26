@@ -15,9 +15,12 @@ struct Podium
     double x = 0.0; // middle of the podium along the path
     double width = default_width;
     double height = default_height;
+    // How high its side is a wall to run into; 0 - all of it.
+    double wall = 0.0;
 
     double left() const;
     double right() const;
+    double wall_height() const;
 };
 
 // [podium] section: x (required), width, height.

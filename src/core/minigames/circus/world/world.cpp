@@ -377,8 +377,9 @@ void World::fly(double dt, std::vector<Event>& events)
         elephant_.state = ElephantState::Walking;
         events.push_back(Event{EventKind::Landed});
         landed_ = true;
-        // TODO(CEL-00053): flying over the podium onto the floor is a fall for now.
-        if (podium_ && elephant_.x > podium_->right())
+        // TODO(CEL-00053): flying over the podium onto the floor, or coming down into its side,
+        // is a fall for now.
+        if (podium_ && elephant_.x >= podium_->left())
         {
             fall(EventKind::Fell, events);
         }
@@ -421,7 +422,7 @@ void World::check_podium(std::vector<Event>& events)
     // TODO(CEL-00053): running into the side of the podium is a fall for now.
     const bool in_front = elephant_.x < podium_->left();
     const bool reaches = elephant_.x + Elephant::body_radius > podium_->left();
-    if (in_front && reaches && elephant_.y < podium_->height)
+    if (in_front && reaches && elephant_.y < podium_->wall_height())
     {
         fall(EventKind::PodiumHit, events);
     }

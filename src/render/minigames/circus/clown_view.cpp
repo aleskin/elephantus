@@ -21,7 +21,11 @@ namespace
 constexpr double visible_half_width = 16.0;
 // Owner (2026-12-24): the clown is 4-5 times bigger than the elephant.
 constexpr float standing_height = 4.6f;
-constexpr float lying_height = 1.7f;
+// Owner (2026-12-26): lying, he is bigger and on the elephant's line; the top of his belly
+// (04.png: the buttons, about half the picture height, at 0.43 of its width from his feet) is
+// the podium the elephant lands on.
+constexpr float lying_height = 2.6f;
+constexpr float belly_from_left = 0.43f;
 // A little behind the line: the thrown hoops land in front of him.
 constexpr float behind_line = -0.6f;
 constexpr float shadow_half_width = 1.3f;
@@ -98,7 +102,7 @@ void draw_standing(const std::vector<Texture2D>& pictures, int legs, float x, do
 void draw_lying(const std::vector<Texture2D>& pictures, const core::circus::Podium& podium)
 {
     const float x = static_cast<float>(podium.x);
-    draw_floor_shadow(x, shadow_half_width * 1.4f, shadow_half_depth);
+    draw_floor_shadow(x, shadow_half_width * 1.6f, shadow_half_depth);
     if (pictures.size() <= Lying)
     {
         DrawCube(Vector3{x, static_cast<float>(podium.height) / 2.0f, line_middle},
@@ -106,8 +110,11 @@ void draw_lying(const std::vector<Texture2D>& pictures, const core::circus::Podi
                  stand_in_red);
         return;
     }
+    const Texture2D& picture = pictures[Lying];
+    const float width = lying_height * static_cast<float>(picture.width) / picture.height;
+    const float middle = x + (0.5f - belly_from_left) * width;
     const NoDepthWrites flat;
-    draw_picture(pictures[Lying], Vector3{x, 0.0f, behind_line}, lying_height, WHITE);
+    draw_picture(picture, Vector3{middle, 0.0f, line_middle}, lying_height, WHITE);
 }
 
 } // namespace
