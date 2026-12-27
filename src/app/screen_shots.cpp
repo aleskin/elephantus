@@ -177,6 +177,13 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
                 render::draw_credits(8.0);
             },
             dir / "credits.png");
+        save(
+            target,
+            []
+            {
+                render::draw_credits(20.0);
+            },
+            dir / "credits_end.png");
 
         render::RunResult won{"circus", true, 120, 540, true, true};
         save(

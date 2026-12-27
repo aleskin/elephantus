@@ -10,7 +10,7 @@ std::string_view game_title();
 // MAJOR.MINOR.PATCH from Makefile.version.
 std::string_view game_version();
 
-// One line of the credits: a heading ("who did what") or a name under it.
+// One line of the credits: a heading (the role) or a name under it.
 struct CreditsLine
 {
     // The key of the text in the language files: "credits.papa".
@@ -18,7 +18,7 @@ struct CreditsLine
     bool heading = false;
 };
 
-// Who made the game, top to bottom (owner, 2026-11-16: for now papa Sasha and Polina).
+// Who made the game, role by role, top to bottom (owner, 2026-12-27).
 std::span<const CreditsLine> game_credits();
 
 } // namespace ce::core

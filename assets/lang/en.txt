@@ -35,8 +35,15 @@ snake = Snake and Parrot
 press = Press A
 
 [credits]
-made_by = Made by
+designer = Idea and game design
+artist = Artist
+composer = Composer
+programmer = Programmer
+producer = Producer
+assistant = Assistant, voice recording
+tester = Testers
 papa = Papa Sasha
+mama = Mama Tanya
 polina = Polina
 hint = A or B — back
 

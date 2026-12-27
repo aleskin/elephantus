@@ -35,8 +35,15 @@ snake = Змея и попугай
 press = Нажми A
 
 [credits]
-made_by = Игру сделали
+designer = Идея и геймдизайн
+artist = Художник
+composer = Композитор
+programmer = Программист
+producer = Продюсер
+assistant = Ассистент, запись голосов
+tester = Испытатели
 papa = папа Саша
+mama = мама Таня
 polina = Полина
 hint = A или B — назад
 
