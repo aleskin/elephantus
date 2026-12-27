@@ -3,10 +3,12 @@
 namespace ce::sound
 {
 
-// The music behind a mini-game, hummed by Polina (CEL-00044): art/music/<name>.txt.
+// The music, hummed by Polina (CEL-00044): art/music/<name>.txt.
 enum class Tune
 {
     None,
+    Title, // the main theme, calm: every screen outside the mini-games
+    March, // the main theme as a circus march: the elephant's levels without the clown
     Snake, // the snake and the parrot
     Clown, // the fight with the clown
 };

@@ -9,7 +9,8 @@ of git (art/private/music/). Needs `fluidsynth`, `ffmpeg` and the FluidR3 GM sou
 fluidsynth, fluid-soundfont-gm); the build and the game do not need them.
 
 A song file: [song] - tempo (quarters a minute), order (the parts one after another), loudness
-(LUFS); [instrument] - id, program (General MIDI, from 0) or drum (its key), volume, pan, octave;
+(LUFS), pickup (the eighths of the end that lead into the beginning: the file starts with
+them); [instrument] - id, program (General MIDI, from 0) or drum (its key), volume, pan, octave;
 [part] - id, chords (one or two a bar) and one line for every instrument that plays:
   A4:2 C#5/Bb4 - A3+E4:4   notes, lengths in eighths (1 if not given), `-` a rest,
                            C#5/Bb4 a quick C#5 before Bb4, A3+E4 together
@@ -206,10 +207,14 @@ def render(path, soundfont, out_dir):
     parts = {s["id"]: s for s in sections if "chords" in s}
     instruments = [s for s in sections if "program" in s or "drum" in s]
     check(os.path.basename(path), song, instruments, parts)
-    # Played three times over; the middle one is kept: it begins with the ring of the end, so
+    # Played three times over; one round is kept: it begins with the ring of the end, so
     # the loop has no seam.
     data, ticks = midi(song, instruments, parts, 3)
     samples = round(ticks / TICKS * 60 / float(song["tempo"]) * RATE)
+    pickup = float(song.get("pickup", 0))
+    if not 0 <= pickup < ticks / EIGHTH:
+        sys.exit(f"music: {os.path.basename(path)}: pickup = {pickup:g} is not within the song")
+    begin = samples - round(pickup * 30 / float(song["tempo"]) * RATE)
     name = os.path.splitext(os.path.basename(path))[0]
     os.makedirs(out_dir, exist_ok=True)
     ogg = os.path.join(out_dir, name + ".ogg")
@@ -219,7 +224,7 @@ def render(path, soundfont, out_dir):
             f.write(data)
         subprocess.run(["fluidsynth", "-niq", "-g", "0.5", "-r", str(RATE), "-F", wav, soundfont,
                         mid], check=True, stdout=subprocess.DEVNULL)
-        cut = f"atrim=start_sample={samples}:end_sample={2 * samples},asetpts=PTS-STARTPTS"
+        cut = f"atrim=start_sample={begin}:end_sample={begin + samples},asetpts=PTS-STARTPTS"
         gain = float(song.get("loudness", -18)) - loudness(wav, cut)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-af",
                         f"{cut},volume={gain:.2f}dB,alimiter=limit=0.9:level=0:latency=1",

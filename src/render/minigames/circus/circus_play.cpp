@@ -92,7 +92,7 @@ public:
 
     sound::Tune tune() const override
     {
-        return fight() ? sound::Tune::Clown : sound::Tune::None;
+        return fight() ? sound::Tune::Clown : sound::Tune::March;
     }
 
 protected:

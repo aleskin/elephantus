@@ -192,6 +192,10 @@ const char* music_file(Tune tune)
 {
     switch (tune)
     {
+    case Tune::Title:
+        return "title.ogg";
+    case Tune::March:
+        return "march.ogg";
     case Tune::Snake:
         return "snake.ogg";
     case Tune::Clown:
