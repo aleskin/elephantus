@@ -1,0 +1,84 @@
+# Главная тема для роликов: спокойно. Мелодию напела Полина (2026-12-27).
+
+[song]
+tempo = 92
+order = a a2 b a3
+loudness = -20
+pickup = 4
+
+[instrument]
+id = lead
+program = 73
+volume = 92
+pan = 60
+
+[instrument]
+id = second
+program = 71
+volume = 80
+pan = 46
+
+[instrument]
+id = guitar
+program = 24
+volume = 88
+pan = 78
+
+[instrument]
+id = pad
+program = 89
+volume = 52
+pan = 64
+
+[instrument]
+id = keys
+program = 4
+volume = 60
+pan = 36
+
+[instrument]
+id = bass
+program = 32
+volume = 84
+pan = 64
+octave = -1
+
+[instrument]
+id = shaker
+drum = 70
+volume = 20
+
+[part]
+id = a
+chords = F|Bb C7|F Bb|Dm Dm|F Gm|C7 C7|F C7|F F
+lead = D5:2 C5:2 C5:2 Bb4:2 C5:2 Bb4:2 Bb4:2 A4:2 Bb4:2 A4:2 F4:4 -:4 C5:2 Bb4:2 C5:2 Bb4:4 Bb4:2 C5:2 Bb4:2 A4:2 A4:2 Bb4:2 G4:2 F4:4 -:4 D5:2 C5:2
+guitar = @ 1 5 8 5 3 5 8 5
+
+[part]
+id = a2
+chords = F|Bb C7|F Bb|Dm Dm|F Gm|C7 C7|F C7|F F
+lead = D5:2 C5:2 C5:2 Bb4:2 C5:2 Bb4:2 Bb4:2 A4:2 Bb4:2 A4:2 F4:4 -:4 C5:2 Bb4:2 C5:2 Bb4:4 Bb4:2 C5:2 Bb4:2 A4:2 A4:2 Bb4:2 G4:2 F4:4 -:4 D5:2 C5:2
+guitar = @ 1 5 8 5 3 5 8 5
+pad = @ 135 - - - 135 - - -
+bass = @ 1 - - . 5 - - .
+
+[part]
+id = b
+chords = Dm Am Bb F Gm F Bb|Gm C7
+second = F5:4 E5:2 D5:2 E5:4 C5:4 D5:4 C5:2 Bb4:2 C5:4 A4:4 Bb4:2 A4:2 Bb4:2 D5:2 C5:6 A4:2 D5:4 Bb4:2 G4:2 C5:4 D5:2 C5:2
+guitar = @ 1 . 5 . 8 . 5 .
+pad = @ 135 - - - 135 - - -
+keys = @ . . 135 - - - . .
+bass = @ 1 - - - - - 5 -
+shaker = x.x.x.x.
+
+[part]
+id = a3
+chords = F|Bb C7|F Bb|Dm Dm|F Gm|C7 C7|F C7|F F
+lead = D5:2 C5:2 C5:2 Bb4:2 C5:2 Bb4:2 Bb4:2 A4:2 Bb4:2 A4:2 F4:4 -:4 C5:2 Bb4:2 C5:2 Bb4:4 Bb4:2 C5:2 Bb4:2 A4:2 A4:2 Bb4:2 G4:2 F4:4 -:4 D5:2 C5:2
+second = D4:2 C4:2 C4:2 Bb3:2 C4:2 Bb3:2 Bb3:2 A3:2 Bb3:2 A3:2 F3:4 -:4 C4:2 Bb3:2 C4:2 Bb3:4 Bb3:2 C4:2 Bb3:2 A3:2 A3:2 Bb3:2 G3:2 F3:4 -:4 D4:2 C4:2
+guitar = @ 1 5 8 5 3 5 8 5
+pad = @ 135 - - - 135 - - -
+keys = @ . . 135 - . . 135 -
+bass = @ 1 - - . 5 - - .
+shaker = x.x.x.x.

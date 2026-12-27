@@ -33,7 +33,8 @@ art/
   voice/lines.txt      фразы шпрехшталмейстера: текст, модель, голос (раздел «Голос») → в git
   voice/candidates/    варианты голосов                                            → НЕ в git
   music/*.txt          песни нотами (раздел «Музыка»)                              → в git
-  music/candidates/    варианты музыки                                             → НЕ в git
+  music/video/*.txt    те же мелодии для роликов, 8 настроений                     → в git
+  music/candidates/    варианты музыки, готовые треки для роликов                  → НЕ в git
   private/music/       как Полина напела — записи голоса                           → НЕ в git
 ../.env                ключ Together (образец — ../.env.example)                   → НЕ в git
 ```
@@ -161,3 +162,10 @@ flowchart LR
 темп или громкость — число в файле песни; как писать ноты — в начале `scripts/music.py`.
 Варианты на выбор — `art/music/candidates/index.html` (вне git), сменить — положить файл на место
 `assets/sounds/music/<песня>.ogg`.
+
+**Для роликов (CEL-00167).** Три мелодии Полины в восьми настроениях —
+`art/music/video/<тема>_<настроение>.txt`: тема `main`, `snake`, `clown`; настроение `jazz`, `rock`
+(агрессивно), `sad`, `happy`, `calm`, `dance`, `fantasy`, `mystery`. `make music-video` →
+`art/music/candidates/video/`. На компьютере владельца там же страница `index.html` и `…_live.ogg` —
+те же треки, переигранные ИИ (fal, stable-audio-3 audio-to-audio, `init_noise_level` 0.4; туда ушёл
+синтезированный трек, а не запись голоса); команда их не делает.

@@ -1,0 +1,101 @@
+# Бой с клоуном для роликов: мистично. Мелодию напела Полина (2026-12-26).
+
+[song]
+tempo = 92
+order = a a2 b a3
+loudness = -19
+swing = 0.667
+
+[instrument]
+id = lead
+program = 10
+volume = 96
+pan = 60
+
+[instrument]
+id = second
+program = 70
+volume = 84
+pan = 44
+
+[instrument]
+id = pizz
+program = 45
+volume = 86
+pan = 34
+octave = -1
+
+[instrument]
+id = chime
+program = 11
+volume = 50
+pan = 88
+
+[instrument]
+id = trem
+program = 44
+volume = 50
+pan = 64
+
+[instrument]
+id = voices
+program = 53
+volume = 42
+pan = 64
+
+[instrument]
+id = low
+program = 43
+volume = 80
+pan = 70
+octave = -1
+
+[instrument]
+id = triangle
+drum = 81
+volume = 24
+
+[instrument]
+id = block
+drum = 76
+volume = 22
+
+[part]
+id = a
+chords = Am|E Am|Dm E7 Am|E Am|A Dm|E E7|Am Dm|Am
+lead = C5:2 B4:2 C5:4 C5:2 B4 C5 D5:4 B4 D5 D5:2 E5:2 E5 D5 C5 D5:2 D5 E5:4 C5:4 Db5:4 D5:4 Ab5:4 B4 C5 D5:2 C5 D5 E5:2 F5 D5 C5 B4 A4:4
+pizz = @ 1 . . 5 . . 1 . . 5 . .
+trem = @ 15 - - - - - - -
+
+[part]
+id = a2
+chords = Am|E Am|Dm E7 Am|E Am|A Dm|E E7|Am Dm|Am
+lead = C5:2 B4:2 C5:4 C5:2 B4 C5 D5:4 B4 D5 D5:2 E5:2 E5 D5 C5 D5:2 D5 E5:4 C5:4 Db5:4 D5:4 Ab5:4 B4 C5 D5:2 C5 D5 E5:2 F5 D5 C5 B4 A4:4
+pizz = @ 1 . . 5 . . 1 . . 5 . .
+chime = @ . 35 35 . 35 35 . 35 35 . 35 35
+trem = @ 135 - - - 135 - - -
+low = @ 1 - - - 1 - - -
+triangle = X.......
+
+[part]
+id = b
+chords = Am Dm G C F Bdim E E7
+second = E5 C5 B4 A4 C5 B4 A4 E4 F5 D5 C5 B4 A4:4 D5 B4 A4 G4 B4 A4 G4 D4 E5 C5 B4 A4 G4:4 C5 A4 G4 F4 A4 G4 F4 C4 D5 B4 A4 F4 D4:4 Ab4 A4 B4 C5 D5 C5 B4 A4 Ab4:2 B4:2 D5:2 Ab5:2
+pizz = @ 1 . . 5 . . 1 . . 5 . .
+chime = @ . 35 35 . 35 35 . 35 35 . 35 35
+voices = @ 135 - - - 135 - - -
+low = @ 1 - - - 5 - - -
+block = ..x...x.
+
+[part]
+id = a3
+chords = Am|E Am|Dm E7 Am|E Am|A Dm|E E7|Am Dm|Am
+lead = C5:2 B4:2 C5:4 C5:2 B4 C5 D5:4 B4 D5 D5:2 E5:2 E5 D5 C5 D5:2 D5 E5:4 C5:4 Db5:4 D5:4 Ab5:4 B4 C5 D5:2 C5 D5 E5:2 F5 D5 C5 B4 A4:4
+second = C4:2 B3:2 C4:4 C4:2 B3 C4 D4:4 B3 D4 D4:2 E4:2 E4 D4 C4 D4:2 D4 E4:4 C4:4 Db4:4 D4:4 Ab4:4 B3 C4 D4:2 C4 D4 E4:2 F4 D4 C4 B3 A3:4
+pizz = @ 1 . . 5 . . 1 . . 5 . .
+chime = @ . 35 35 . 35 35 . 35 35 . 35 35
+trem = @ 135 - - - 135 - - -
+voices = @ 8 - - - 8 - - -
+low = @ 1 - - - 1 - - -
+triangle = X...x...
+block = ..x...x.

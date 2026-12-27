@@ -1,0 +1,76 @@
+# «Змея и попугай» для роликов: грустно. Мелодию напела Полина (2026-12-26).
+
+[song]
+tempo = 66
+order = a a2 b a3
+loudness = -20
+
+[instrument]
+id = lead
+program = 68
+volume = 98
+pan = 60
+
+[instrument]
+id = second
+program = 42
+volume = 84
+pan = 48
+
+[instrument]
+id = left
+program = 0
+volume = 74
+pan = 70
+
+[instrument]
+id = strings
+program = 48
+volume = 60
+pan = 64
+
+[instrument]
+id = cello
+program = 42
+volume = 74
+pan = 82
+octave = -1
+
+[instrument]
+id = harp
+program = 46
+volume = 56
+pan = 34
+
+[part]
+id = a
+chords = Am E7|Am Dm|E7 E7|Am E7|Am Am E7 Am
+lead = A4:1.5 Ab4 A4 Ab4:0.5 A4 C5 B4:2 B4 C5 B4 A4 Ab4 A4:3 A4 B4 A4 Ab4 F4 Ab4:3 A4 C5 B4 Ab4 Ab4 B4/A4:3 B4 D5 C5 C5 B4 D5/C5:3 C5 E5 D5 C5 B4 D5/C5:3 B4 D5 C5 B4 A4 C5/B4:3 A4 B4 A4 Ab4 B4/A4:4
+left = @ 1 . 5 . 8 . 5 .
+
+[part]
+id = a2
+chords = Am E7|Am Dm|E7 E7|Am E7|Am Am E7 Am
+lead = A4:1.5 Ab4 A4 Ab4:0.5 A4 C5 B4:2 B4 C5 B4 A4 Ab4 A4:3 A4 B4 A4 Ab4 F4 Ab4:3 A4 C5 B4 Ab4 Ab4 B4/A4:3 B4 D5 C5 C5 B4 D5/C5:3 C5 E5 D5 C5 B4 D5/C5:3 B4 D5 C5 B4 A4 C5/B4:3 A4 B4 A4 Ab4 B4/A4:4
+left = @ 1 5 8 5 3 5 8 5
+strings = @ 135 - - - 135 - - -
+cello = @ 1 - - - 1 - - -
+
+[part]
+id = b
+chords = Dm Am E7 Am Dm Dm E7 Am
+second = D5 F5 E5 D5 C5 E5/D5:3 -:8 B4 D5 C5 B4 A4 C5/B4:3 -:8 F5 Ab5 F5 E5 D5 F5/E5:3 D5 F5 E5 D5 C5 E5/D5:3 D5 C5 B4 A4 Ab4 A4 B4 Ab4 B4/A4:8
+left = @ 1 5 8 5 3 5 8 5
+strings = @ 135 - - - 135 - - -
+cello = @ 1 - - - 5 - - -
+harp = @ . . . . 8 . . .
+
+[part]
+id = a3
+chords = Am E7|Am Dm|E7 E7|Am E7|Am Am E7 Am
+second = A4:1.5 Ab4 A4 Ab4:0.5 A4 C5 B4:2 B4 C5 B4 A4 Ab4 A4:3 A4 B4 A4 Ab4 F4 Ab4:3 A4 C5 B4 Ab4 Ab4 B4/A4:3 B4 D5 C5 C5 B4 D5/C5:3 C5 E5 D5 C5 B4 D5/C5:3 B4 D5 C5 B4 A4 C5/B4:3 A4 B4 A4 Ab4 B4/A4:4
+lead = A4:1.5 Ab4 A4 Ab4:0.5 A4 C5 B4:2 B4 C5 B4 A4 Ab4 A4:3 A4 B4 A4 Ab4 F4 Ab4:3 A4 C5 B4 Ab4 Ab4 B4/A4:3 B4 D5 C5 C5 B4 D5/C5:3 C5 E5 D5 C5 B4 D5/C5:3 B4 D5 C5 B4 A4 C5/B4:3 A4 B4 A4 Ab4 B4/A4:4
+left = @ 1 5 8 5 3 5 8 5
+strings = @ 358 - - - 358 - - -
+cello = @ 1 - - - 1 - - -
+harp = @ . . 8 . . . 5 .

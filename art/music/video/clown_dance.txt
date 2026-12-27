@@ -1,0 +1,113 @@
+# Бой с клоуном для роликов: танцевально. Мелодию напела Полина (2026-12-26).
+
+[song]
+tempo = 128
+order = a a2 b a3
+loudness = -16
+
+[instrument]
+id = lead
+program = 81
+volume = 92
+pan = 60
+
+[instrument]
+id = second
+program = 62
+volume = 82
+pan = 42
+
+[instrument]
+id = arp
+program = 81
+volume = 44
+pan = 90
+
+[instrument]
+id = stab
+program = 62
+volume = 60
+pan = 34
+
+[instrument]
+id = pad
+program = 90
+volume = 46
+pan = 64
+
+[instrument]
+id = bass
+program = 38
+volume = 108
+pan = 64
+octave = -1
+
+[instrument]
+id = kick
+drum = 36
+volume = 118
+
+[instrument]
+id = clap
+drum = 39
+volume = 84
+
+[instrument]
+id = open
+drum = 46
+volume = 56
+
+[instrument]
+id = hat
+drum = 42
+volume = 42
+
+[instrument]
+id = crash
+drum = 49
+volume = 50
+
+[part]
+id = a
+chords = Em|B Em|Am B7 Em|B Em|E Am|B B7|Em Am|Em
+lead = G4:2 F#4:2 G4:4 G4:2 F#4 G4 A4:4 F#4 A4 A4:2 B4:2 B4 A4 G4 A4:2 A4 B4:4 G4:4 Ab4:4 A4:4 Eb5:4 F#4 G4 A4:2 G4 A4 B4:2 C5 A4 G4 F#4 E4:4
+pad = @ 135 - - - 135 - - -
+bass = @ . 1 . 1 . 1 . 1
+kick = X...X...X...X...
+hat = ..x...x...x...x.
+
+[part]
+id = a2
+chords = Em|B Em|Am B7 Em|B Em|E Am|B B7|Em Am|Em
+lead = G4:2 F#4:2 G4:4 G4:2 F#4 G4 A4:4 F#4 A4 A4:2 B4:2 B4 A4 G4 A4:2 A4 B4:4 G4:4 Ab4:4 A4:4 Eb5:4 F#4 G4 A4:2 G4 A4 B4:2 C5 A4 G4 F#4 E4:4
+arp = @ 1 5 8 5 3 5 8 5 1 5 8 5 3 5 8 5
+stab = @ . . 135 . . 135 . .
+bass = @ . 1 . 1 . 1 . 1
+kick = X...X...X...X...
+clap = ..X...X.
+open = .X.X.X.X
+hat = xxxxxxxxxxxxxxxx
+
+[part]
+id = b
+chords = Em Am D G C F#dim B B7
+second = B4 G4 F#4 E4 G4 F#4 E4 B3 C5 A4 G4 F#4 E4:4 A4 F#4 E4 D4 F#4 E4 D4 A3 B4 G4 F#4 E4 D4:4 G4 E4 D4 C4 E4 D4 C4 G3 A4 F#4 E4 C4 A3:4 Eb4 E4 F#4 G4 A4 G4 F#4 E4 Eb4:2 F#4:2 A4:2 Eb5:2
+arp = @ 1 5 8 5 3 5 8 5 1 5 8 5 3 5 8 5
+pad = @ 135 - - - 135 - - -
+bass = @ 1 - - - 1 - - -
+kick = X.......
+clap = ......xx
+
+[part]
+id = a3
+chords = Em|B Em|Am B7 Em|B Em|E Am|B B7|Em Am|Em
+lead = G4:2 F#4:2 G4:4 G4:2 F#4 G4 A4:4 F#4 A4 A4:2 B4:2 B4 A4 G4 A4:2 A4 B4:4 G4:4 Ab4:4 A4:4 Eb5:4 F#4 G4 A4:2 G4 A4 B4:2 C5 A4 G4 F#4 E4:4
+second = G5:2 F#5:2 G5:4 G5:2 F#5 G5 A5:4 F#5 A5 A5:2 B5:2 B5 A5 G5 A5:2 A5 B5:4 G5:4 Ab5:4 A5:4 Eb6:4 F#5 G5 A5:2 G5 A5 B5:2 C6 A5 G5 F#5 E5:4
+arp = @ 1 5 8 5 3 5 8 5 1 5 8 5 3 5 8 5
+stab = @ . . 135 . . 135 . .
+bass = @ . 1 . 1 . 1 . 1
+kick = X...X...X...X...
+clap = ..X...X.
+open = .X.X.X.X
+hat = xxxxxxxxxxxxxxxx
+crash = X.......

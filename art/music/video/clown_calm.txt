@@ -1,0 +1,83 @@
+# Бой с клоуном для роликов: спокойно. Мелодию напела Полина (2026-12-26).
+
+[song]
+tempo = 84
+order = a a2 b a3
+loudness = -20
+
+[instrument]
+id = lead
+program = 11
+volume = 92
+pan = 60
+
+[instrument]
+id = second
+program = 71
+volume = 80
+pan = 46
+
+[instrument]
+id = guitar
+program = 24
+volume = 88
+pan = 78
+
+[instrument]
+id = pad
+program = 89
+volume = 52
+pan = 64
+
+[instrument]
+id = keys
+program = 4
+volume = 60
+pan = 36
+
+[instrument]
+id = bass
+program = 32
+volume = 84
+pan = 64
+octave = -1
+
+[instrument]
+id = shaker
+drum = 70
+volume = 20
+
+[part]
+id = a
+chords = F|C F|Bb C7 F|C Fm|F Bb|C C7|F Bb|F
+lead = A4:2 G4:2 A4:4 A4:2 G4 A4 Bb4:4 G4 Bb4 Bb4:2 C5:2 C5 Bb4 A4 Bb4:2 Bb4 C5:4 Ab4:4 A4:4 Bb4:4 E5:4 G4 A4 Bb4:2 A4 Bb4 C5:2 D5 Bb4 A4 G4 F4:4
+guitar = @ 1 5 8 5 3 5 8 5
+
+[part]
+id = a2
+chords = F|C F|Bb C7 F|C Fm|F Bb|C C7|F Bb|F
+lead = A4:2 G4:2 A4:4 A4:2 G4 A4 Bb4:4 G4 Bb4 Bb4:2 C5:2 C5 Bb4 A4 Bb4:2 Bb4 C5:4 Ab4:4 A4:4 Bb4:4 E5:4 G4 A4 Bb4:2 A4 Bb4 C5:2 D5 Bb4 A4 G4 F4:4
+guitar = @ 1 5 8 5 3 5 8 5
+pad = @ 135 - - - 135 - - -
+bass = @ 1 - - . 5 - - .
+
+[part]
+id = b
+chords = Dm Gm C F Bb Edim A A7
+second = A4 F4 E4 D4 F4 E4 D4 A3 Bb4 G4 F4 E4 D4:4 G4 E4 D4 C4 E4 D4 C4 G3 A4 F4 E4 D4 C4:4 F4 D4 C4 Bb3 D4 C4 Bb3 F3 G4 E4 D4 Bb3 G3:4 Db4 D4 E4 F4 G4 F4 E4 D4 Db4:2 E4:2 G4:2 Db5:2
+guitar = @ 1 . 5 . 8 . 5 .
+pad = @ 135 - - - 135 - - -
+keys = @ . . 135 - - - . .
+bass = @ 1 - - - - - 5 -
+shaker = x.x.x.x.
+
+[part]
+id = a3
+chords = F|C F|Bb C7 F|C Fm|F Bb|C C7|F Bb|F
+lead = A4:2 G4:2 A4:4 A4:2 G4 A4 Bb4:4 G4 Bb4 Bb4:2 C5:2 C5 Bb4 A4 Bb4:2 Bb4 C5:4 Ab4:4 A4:4 Bb4:4 E5:4 G4 A4 Bb4:2 A4 Bb4 C5:2 D5 Bb4 A4 G4 F4:4
+second = A3:2 G3:2 A3:4 A3:2 G3 A3 Bb3:4 G3 Bb3 Bb3:2 C4:2 C4 Bb3 A3 Bb3:2 Bb3 C4:4 Ab3:4 A3:4 Bb3:4 E4:4 G3 A3 Bb3:2 A3 Bb3 C4:2 D4 Bb3 A3 G3 F3:4
+guitar = @ 1 5 8 5 3 5 8 5
+pad = @ 135 - - - 135 - - -
+keys = @ . . 135 - . . 135 -
+bass = @ 1 - - . 5 - - .
+shaker = x.x.x.x.

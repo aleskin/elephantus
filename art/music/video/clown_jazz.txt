@@ -1,0 +1,103 @@
+# Бой с клоуном для роликов: джаз. Мелодию напела Полина (2026-12-26).
+
+[song]
+tempo = 138
+order = a a2 b a3
+loudness = -18
+swing = 0.64
+
+[instrument]
+id = lead
+program = 66
+volume = 98
+pan = 58
+
+[instrument]
+id = second
+program = 59
+volume = 84
+pan = 40
+
+[instrument]
+id = piano
+program = 0
+volume = 70
+pan = 80
+
+[instrument]
+id = guitar
+program = 26
+volume = 54
+pan = 34
+
+[instrument]
+id = bass
+program = 32
+volume = 112
+pan = 64
+octave = -1
+
+[instrument]
+id = ride
+drum = 51
+volume = 58
+
+[instrument]
+id = pedal
+drum = 44
+volume = 45
+
+[instrument]
+id = snare
+drum = 38
+volume = 26
+
+[instrument]
+id = kick
+drum = 36
+volume = 40
+
+[part]
+id = a
+chords = Gm7|D7 Gm7|Cm7 D7 Gm7|D7 Gm7|G7 Cm7|D7 D7|Gm7 Cm7|Gm7
+lead = Bb4:2 A4:2 Bb4:4 Bb4:2 A4 Bb4 C5:4 A4 C5 C5:2 D5:2 D5 C5 Bb4 C5:2 C5 D5:4 Bb4:4 B4:4 C5:4 F#5:4 A4 Bb4 C5:2 Bb4 C5 D5:2 Eb5 C5 Bb4 A4 G4:4
+piano = @ . . . 357 . . 357 .
+bass = @ 1 . 3 . 5 . 3 .
+ride = X.xxX.xx
+pedal = ..X...X.
+
+[part]
+id = a2
+chords = Gm7|D7 Gm7|Cm7 D7 Gm7|D7 Gm7|G7 Cm7|D7 D7|Gm7 Cm7|Gm7
+lead = Bb4:2 A4:2 Bb4:4 Bb4:2 A4 Bb4 C5:4 A4 C5 C5:2 D5:2 D5 C5 Bb4 C5:2 C5 D5:4 Bb4:4 B4:4 C5:4 F#5:4 A4 Bb4 C5:2 Bb4 C5 D5:2 Eb5 C5 Bb4 A4 G4:4
+second = @ . . 5 . 8 - - .
+piano = @ 357 . . 357 . . . 357
+guitar = @ 135 . 135 . 135 . 135 .
+bass = @ 1 . 3 . 5 . 3 .
+ride = X.xxX.xx
+pedal = ..X...X.
+snare = ...x...x
+kick = X.......
+
+[part]
+id = b
+chords = Gm7 Cm7 Fmaj7 Bbmaj7 Ebmaj7 Adim D7 D7
+second = D5 Bb4 A4 G4 Bb4 A4 G4 D4 Eb5 C5 Bb4 A4 G4:4 C5 A4 G4 F4 A4 G4 F4 C4 D5 Bb4 A4 G4 F4:4 Bb4 G4 F4 Eb4 G4 F4 Eb4 Bb3 C5 A4 G4 Eb4 C4:4 F#4 G4 A4 Bb4 C5 Bb4 A4 G4 F#4:2 A4:2 C5:2 F#5:2
+piano = @ . . . 357 . . 357 .
+bass = @ 1 . 5 . 8 . 5 .
+ride = X.xxX.xx
+pedal = ..X...X.
+snare = .....x..
+
+[part]
+id = a3
+chords = Gm7|D7 Gm7|Cm7 D7 Gm7|D7 Gm7|G7 Cm7|D7 D7|Gm7 Cm7|Gm7
+lead = Bb4:2 A4:2 Bb4:4 Bb4:2 A4 Bb4 C5:4 A4 C5 C5:2 D5:2 D5 C5 Bb4 C5:2 C5 D5:4 Bb4:4 B4:4 C5:4 F#5:4 A4 Bb4 C5:2 Bb4 C5 D5:2 Eb5 C5 Bb4 A4 G4:4
+second = Bb5:2 A5:2 Bb5:4 Bb5:2 A5 Bb5 C6:4 A5 C6 C6:2 D6:2 D6 C6 Bb5 C6:2 C6 D6:4 Bb5:4 B5:4 C6:4 F#6:4 A5 Bb5 C6:2 Bb5 C6 D6:2 Eb6 C6 Bb5 A5 G5:4
+piano = @ 357 . . 357 . . . 357
+guitar = @ 135 . 135 . 135 . 135 .
+bass = @ 1 . 3 . 5 . 3 .
+ride = X.xxX.xx
+pedal = ..X...X.
+snare = ...x..xx
+kick = X...x...

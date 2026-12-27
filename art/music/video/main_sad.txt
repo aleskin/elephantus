@@ -1,0 +1,77 @@
+# Главная тема для роликов: грустно. Мелодию напела Полина (2026-12-27).
+
+[song]
+tempo = 60
+order = a a2 b a3
+loudness = -20
+pickup = 2
+
+[instrument]
+id = lead
+program = 0
+volume = 98
+pan = 60
+
+[instrument]
+id = second
+program = 40
+volume = 84
+pan = 48
+
+[instrument]
+id = left
+program = 0
+volume = 74
+pan = 70
+
+[instrument]
+id = strings
+program = 48
+volume = 60
+pan = 64
+
+[instrument]
+id = cello
+program = 42
+volume = 74
+pan = 82
+octave = -1
+
+[instrument]
+id = harp
+program = 46
+volume = 56
+pan = 34
+
+[part]
+id = a
+chords = Dm|A7 Dm A7 Gm|A7 Dm|A7 Dm A7 A7|Dm
+lead = Bb4 A4 A4 G4 A4 G4 G4 F4 G4 F4 D4:2 -:2 A4 G4 A4 G4 G4 G4 A4 G4 F4 F4 G4 E4:3 -:2 Bb4 A4 Bb4 A4 A4 G4 A4 G4 G4 F4 G4 F4 D4:2 -:2 A4 G4 A4 G4 G4 G4 A4 G4 F4 F4 G4:2 E4:2 D4:2 Bb4 A4
+left = @ 1 . 5 . 8 . 5 .
+
+[part]
+id = a2
+chords = Dm|A7 Dm A7 Gm|A7 Dm|A7 Dm A7 A7|Dm
+lead = Bb4 A4 A4 G4 A4 G4 G4 F4 G4 F4 D4:2 -:2 A4 G4 A4 G4 G4 G4 A4 G4 F4 F4 G4 E4:3 -:2 Bb4 A4 Bb4 A4 A4 G4 A4 G4 G4 F4 G4 F4 D4:2 -:2 A4 G4 A4 G4 G4 G4 A4 G4 F4 F4 G4:2 E4:2 D4:2 Bb4 A4
+left = @ 1 5 8 5 3 5 8 5
+strings = @ 135 - - - 135 - - -
+cello = @ 1 - - - 1 - - -
+
+[part]
+id = b
+chords = Bb Am Gm Dm Gm Dm Gm|Edim A7
+second = D5:4 C5:2 Bb4:2 C5:4 A4:4 Bb4:4 A4:2 G4:2 A4:4 F4:4 G4:2 F4:2 G4:2 Bb4:2 A4:6 F4:2 Bb4:4 G4:2 E4:2 A4:6 Bb4 A4
+left = @ 1 5 8 5 3 5 8 5
+strings = @ 135 - - - 135 - - -
+cello = @ 1 - - - 5 - - -
+harp = @ . . . . 8 . . .
+
+[part]
+id = a3
+chords = Dm|A7 Dm A7 Gm|A7 Dm|A7 Dm A7 A7|Dm
+second = Bb4 A4 A4 G4 A4 G4 G4 F4 G4 F4 D4:2 -:2 A4 G4 A4 G4 G4 G4 A4 G4 F4 F4 G4 E4:3 -:2 Bb4 A4 Bb4 A4 A4 G4 A4 G4 G4 F4 G4 F4 D4:2 -:2 A4 G4 A4 G4 G4 G4 A4 G4 F4 F4 G4:2 E4:2 D4:2 Bb4 A4
+lead = Bb4 A4 A4 G4 A4 G4 G4 F4 G4 F4 D4:2 -:2 A4 G4 A4 G4 G4 G4 A4 G4 F4 F4 G4 E4:3 -:2 Bb4 A4 Bb4 A4 A4 G4 A4 G4 G4 F4 G4 F4 D4:2 -:2 A4 G4 A4 G4 G4 G4 A4 G4 F4 F4 G4:2 E4:2 D4:2 Bb4 A4
+left = @ 1 5 8 5 3 5 8 5
+strings = @ 358 - - - 358 - - -
+cello = @ 1 - - - 1 - - -
+harp = @ . . 8 . . . 5 .

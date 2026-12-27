@@ -1,0 +1,112 @@
+# Главная тема для роликов: рок, агрессивно. Мелодию напела Полина (2026-12-27).
+
+[song]
+tempo = 136
+order = a a2 b a3
+loudness = -16
+pickup = 2
+
+[instrument]
+id = lead
+program = 30
+volume = 116
+pan = 58
+
+[instrument]
+id = second
+program = 18
+volume = 96
+pan = 44
+
+[instrument]
+id = riff
+program = 30
+volume = 60
+pan = 26
+octave = -1
+
+[instrument]
+id = riff2
+program = 29
+volume = 52
+pan = 102
+octave = -1
+
+[instrument]
+id = bass
+program = 34
+volume = 112
+pan = 64
+octave = -1
+
+[instrument]
+id = kick
+drum = 36
+volume = 112
+
+[instrument]
+id = snare
+drum = 40
+volume = 100
+
+[instrument]
+id = hat
+drum = 42
+volume = 58
+
+[instrument]
+id = crash
+drum = 49
+volume = 72
+
+[instrument]
+id = tom
+drum = 45
+volume = 80
+
+[part]
+id = a
+chords = D|A7 D A7 Em|A7 D|A7 D A7 A7|D
+lead = B5 A5 A5 G5 A5 G5 G5 F#5 G5 F#5 D5:2 -:2 A5 G5 A5 G5 G5 G5 A5 G5 F#5 F#5 G5 E5:3 -:2 B5 A5 B5 A5 A5 G5 A5 G5 G5 F#5 G5 F#5 D5:2 -:2 A5 G5 A5 G5 G5 G5 A5 G5 F#5 F#5 G5:2 E5:2 D5:2 B5 A5
+riff = @ 15 . 15 15 . 15 15 .
+bass = @ 1 . 1 1 . 1 1 .
+kick = X..xX...
+snare = ..X...X.
+hat = X.x.X.x.X.x.X.x.
+
+[part]
+id = a2
+chords = D|A7 D A7 Em|A7 D|A7 D A7 A7|D
+lead = B5 A5 A5 G5 A5 G5 G5 F#5 G5 F#5 D5:2 -:2 A5 G5 A5 G5 G5 G5 A5 G5 F#5 F#5 G5 E5:3 -:2 B5 A5 B5 A5 A5 G5 A5 G5 G5 F#5 G5 F#5 D5:2 -:2 A5 G5 A5 G5 G5 G5 A5 G5 F#5 F#5 G5:2 E5:2 D5:2 B5 A5
+riff = @ 15 15 15 15 15 15 15 15
+riff2 = @ 15 15 15 15 15 15 15 15
+bass = @ 1 1 1 1 1 1 1 1
+kick = X.x.X..x
+snare = ..X...X.
+hat = XxXxXxXx
+crash = X.......
+
+[part]
+id = b
+chords = Bm F#m G D Em D G|Em A7
+second = D6:4 Db6:2 B5:2 Db6:4 A5:4 B5:4 A5:2 G5:2 A5:4 F#5:4 G5:2 F#5:2 G5:2 B5:2 A5:6 F#5:2 B5:4 G5:2 E5:2 A5:6 B5 A5
+riff = @ 15 - - - 15 - - -
+riff2 = @ 158 - - - 158 - - -
+bass = @ 1 . 1 1 1 . 1 1
+kick = X...X...
+snare = ....X...
+hat = X...X...
+tom = ......xx
+
+[part]
+id = a3
+chords = D|A7 D A7 Em|A7 D|A7 D A7 A7|D
+lead = B5 A5 A5 G5 A5 G5 G5 F#5 G5 F#5 D5:2 -:2 A5 G5 A5 G5 G5 G5 A5 G5 F#5 F#5 G5 E5:3 -:2 B5 A5 B5 A5 A5 G5 A5 G5 G5 F#5 G5 F#5 D5:2 -:2 A5 G5 A5 G5 G5 G5 A5 G5 F#5 F#5 G5:2 E5:2 D5:2 B5 A5
+second = B5 A5 A5 G5 A5 G5 G5 F#5 G5 F#5 D5:2 -:2 A5 G5 A5 G5 G5 G5 A5 G5 F#5 F#5 G5 E5:3 -:2 B5 A5 B5 A5 A5 G5 A5 G5 G5 F#5 G5 F#5 D5:2 -:2 A5 G5 A5 G5 G5 G5 A5 G5 F#5 F#5 G5:2 E5:2 D5:2 B5 A5
+riff = @ 15 15 15 15 15 15 15 15
+riff2 = @ 15 15 15 15 15 15 15 15
+bass = @ 1 1 1 1 1 1 1 1
+kick = X.X.X.X.
+snare = ..X...X.
+hat = XxXxXxXx
+crash = X...X...

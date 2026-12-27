@@ -1,0 +1,111 @@
+# «Змея и попугай» для роликов: рок, агрессивно. Мелодию напела Полина (2026-12-26).
+
+[song]
+tempo = 126
+order = a a2 b a3
+loudness = -16
+
+[instrument]
+id = lead
+program = 30
+volume = 116
+pan = 58
+
+[instrument]
+id = second
+program = 68
+volume = 96
+pan = 44
+
+[instrument]
+id = riff
+program = 30
+volume = 60
+pan = 26
+octave = -1
+
+[instrument]
+id = riff2
+program = 29
+volume = 52
+pan = 102
+octave = -1
+
+[instrument]
+id = bass
+program = 34
+volume = 112
+pan = 64
+octave = -1
+
+[instrument]
+id = kick
+drum = 36
+volume = 112
+
+[instrument]
+id = snare
+drum = 40
+volume = 100
+
+[instrument]
+id = hat
+drum = 42
+volume = 58
+
+[instrument]
+id = crash
+drum = 49
+volume = 72
+
+[instrument]
+id = tom
+drum = 45
+volume = 80
+
+[part]
+id = a
+chords = E F E E E E F E
+lead = E5:1.5 Eb5 E5 Eb5:0.5 E5 Ab5 F5:2 F5 Ab5 F5 E5 Eb5 E5:3 E5 F5 E5 Eb5 C5 Eb5:3 E5 Ab5 F5 Eb5 Eb5 F5/E5:3 F5 A5 Ab5 Ab5 F5 A5/Ab5:3 Ab5 B5 A5 Ab5 F5 A5/Ab5:3 F5 A5 Ab5 F5 E5 Ab5/F5:3 E5 F5 E5 Eb5 F5/E5:4
+riff = @ 15 15 15 15 15 15 15 15
+bass = @ 1 1 1 1 1 1 1 1
+kick = X..xX...
+snare = ..X...X.
+hat = X.x.X.x.X.x.X.x.
+
+[part]
+id = a2
+chords = E F E E E E F E
+lead = E5:1.5 Eb5 E5 Eb5:0.5 E5 Ab5 F5:2 F5 Ab5 F5 E5 Eb5 E5:3 E5 F5 E5 Eb5 C5 Eb5:3 E5 Ab5 F5 Eb5 Eb5 F5/E5:3 F5 A5 Ab5 Ab5 F5 A5/Ab5:3 Ab5 B5 A5 Ab5 F5 A5/Ab5:3 F5 A5 Ab5 F5 E5 Ab5/F5:3 E5 F5 E5 Eb5 F5/E5:4
+riff = @ 15 15 . 15 15 . 15 15 15 15 . 15 15 . 15 15
+riff2 = @ 15 15 . 15 15 . 15 15 15 15 . 15 15 . 15 15
+bass = @ 1 1 1 1 1 1 1 1
+kick = X.x.X..x
+snare = ..X...X.
+hat = XxXxXxXx
+crash = X.......
+
+[part]
+id = b
+chords = Am E F E Am Dm F|B E
+second = A5 C6 B5 A5 Ab5 B5/A5:3 -:8 F5 A5 Ab5 F5 E5 Ab5/F5:3 -:8 C6 Eb6 C6 B5 A5 C6/B5:3 A5 C6 B5 A5 Ab5 B5/A5:3 A5 Ab5 F5 E5 Eb5 E5 F5 Eb5 F5/E5:8
+riff = @ 15 - - - 15 - - -
+riff2 = @ 158 - - - 158 - - -
+bass = @ 1 . 1 1 1 . 1 1
+kick = X...X...
+snare = ....X...
+hat = X...X...
+tom = ......xx
+
+[part]
+id = a3
+chords = E F E E E E F E
+lead = E5:1.5 Eb5 E5 Eb5:0.5 E5 Ab5 F5:2 F5 Ab5 F5 E5 Eb5 E5:3 E5 F5 E5 Eb5 C5 Eb5:3 E5 Ab5 F5 Eb5 Eb5 F5/E5:3 F5 A5 Ab5 Ab5 F5 A5/Ab5:3 Ab5 B5 A5 Ab5 F5 A5/Ab5:3 F5 A5 Ab5 F5 E5 Ab5/F5:3 E5 F5 E5 Eb5 F5/E5:4
+second = E5:1.5 Eb5 E5 Eb5:0.5 E5 Ab5 F5:2 F5 Ab5 F5 E5 Eb5 E5:3 E5 F5 E5 Eb5 C5 Eb5:3 E5 Ab5 F5 Eb5 Eb5 F5/E5:3 F5 A5 Ab5 Ab5 F5 A5/Ab5:3 Ab5 B5 A5 Ab5 F5 A5/Ab5:3 F5 A5 Ab5 F5 E5 Ab5/F5:3 E5 F5 E5 Eb5 F5/E5:4
+riff = @ 15 15 . 15 15 . 15 15 15 15 . 15 15 . 15 15
+riff2 = @ 15 15 . 15 15 . 15 15 15 15 . 15 15 . 15 15
+bass = @ 1 1 1 1 1 1 1 1
+kick = X.X.X.X.
+snare = ..X...X.
+hat = XxXxXxXx
+crash = X...X...

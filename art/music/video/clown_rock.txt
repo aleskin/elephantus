@@ -1,0 +1,111 @@
+# Бой с клоуном для роликов: рок, агрессивно. Мелодию напела Полина (2026-12-26).
+
+[song]
+tempo = 152
+order = a a2 b a3
+loudness = -16
+
+[instrument]
+id = lead
+program = 30
+volume = 116
+pan = 58
+
+[instrument]
+id = second
+program = 19
+volume = 96
+pan = 44
+
+[instrument]
+id = riff
+program = 30
+volume = 60
+pan = 26
+octave = -1
+
+[instrument]
+id = riff2
+program = 29
+volume = 52
+pan = 102
+octave = -1
+
+[instrument]
+id = bass
+program = 34
+volume = 112
+pan = 64
+octave = -1
+
+[instrument]
+id = kick
+drum = 36
+volume = 112
+
+[instrument]
+id = snare
+drum = 40
+volume = 100
+
+[instrument]
+id = hat
+drum = 42
+volume = 58
+
+[instrument]
+id = crash
+drum = 49
+volume = 72
+
+[instrument]
+id = tom
+drum = 45
+volume = 80
+
+[part]
+id = a
+chords = Em|B Em|Am B7 Em|B Em|E Am|B B7|Em Am|Em
+lead = G5:2 F#5:2 G5:4 G5:2 F#5 G5 A5:4 F#5 A5 A5:2 B5:2 B5 A5 G5 A5:2 A5 B5:4 G5:4 Ab5:4 A5:4 Eb6:4 F#5 G5 A5:2 G5 A5 B5:2 C6 A5 G5 F#5 E5:4
+riff = @ 15 15 . 15 15 . 15 15 15 15 . 15 15 . 15 15
+bass = @ 1 1 . 1 1 . 1 1 1 1 . 1 1 . 1 1
+kick = X..xX...
+snare = ..X...X.
+hat = X.x.X.x.X.x.X.x.
+
+[part]
+id = a2
+chords = Em|B Em|Am B7 Em|B Em|E Am|B B7|Em Am|Em
+lead = G5:2 F#5:2 G5:4 G5:2 F#5 G5 A5:4 F#5 A5 A5:2 B5:2 B5 A5 G5 A5:2 A5 B5:4 G5:4 Ab5:4 A5:4 Eb6:4 F#5 G5 A5:2 G5 A5 B5:2 C6 A5 G5 F#5 E5:4
+riff = @ 15 15 15 15 15 15 15 15
+riff2 = @ 15 15 15 15 15 15 15 15
+bass = @ 1 1 1 1 1 1 1 1
+kick = X.x.X..x
+snare = ..X...X.
+hat = XxXxXxXx
+crash = X.......
+
+[part]
+id = b
+chords = Em Am D G C F#dim B B7
+second = B5 G5 F#5 E5 G5 F#5 E5 B4 C6 A5 G5 F#5 E5:4 A5 F#5 E5 D5 F#5 E5 D5 A4 B5 G5 F#5 E5 D5:4 G5 E5 D5 C5 E5 D5 C5 G4 A5 F#5 E5 C5 A4:4 Eb5 E5 F#5 G5 A5 G5 F#5 E5 Eb5:2 F#5:2 A5:2 Eb6:2
+riff = @ 15 - - - 15 - - -
+riff2 = @ 158 - - - 158 - - -
+bass = @ 1 . 1 1 1 . 1 1
+kick = X...X...
+snare = ....X...
+hat = X...X...
+tom = ......xx
+
+[part]
+id = a3
+chords = Em|B Em|Am B7 Em|B Em|E Am|B B7|Em Am|Em
+lead = G5:2 F#5:2 G5:4 G5:2 F#5 G5 A5:4 F#5 A5 A5:2 B5:2 B5 A5 G5 A5:2 A5 B5:4 G5:4 Ab5:4 A5:4 Eb6:4 F#5 G5 A5:2 G5 A5 B5:2 C6 A5 G5 F#5 E5:4
+second = G5:2 F#5:2 G5:4 G5:2 F#5 G5 A5:4 F#5 A5 A5:2 B5:2 B5 A5 G5 A5:2 A5 B5:4 G5:4 Ab5:4 A5:4 Eb6:4 F#5 G5 A5:2 G5 A5 B5:2 C6 A5 G5 F#5 E5:4
+riff = @ 15 15 15 15 15 15 15 15
+riff2 = @ 15 15 15 15 15 15 15 15
+bass = @ 1 1 1 1 1 1 1 1
+kick = X.X.X.X.
+snare = ..X...X.
+hat = XxXxXxXx
+crash = X...X...

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Songs written as text -> MIDI -> FluidSynth -> looped OGG music for the game (CEL-00044).
 
-  music.py render [--only a,b] [--soundfont F] [--out DIR]
+  music.py render [--only a,b] [--soundfont F] [--songs DIR] [--out DIR]
                                 art/music/<ID>.txt -> assets/sounds/music/<ID>.ogg (in git)
 
 The tunes are Polina's: she hummed them, the notes were read from the recordings, which stay out
@@ -10,13 +10,16 @@ fluidsynth, fluid-soundfont-gm); the build and the game do not need them.
 
 A song file: [song] - tempo (quarters a minute), order (the parts one after another), loudness
 (LUFS), pickup (the eighths of the end that lead into the beginning: the file starts with
-them); [instrument] - id, program (General MIDI, from 0) or drum (its key), volume, pan, octave;
+them), swing (the share of a quarter its first eighth takes, 0.5 if not given); [instrument] -
+id, program (General MIDI, from 0) or drum (its key), volume, pan, octave;
 [part] - id, chords (one or two a bar) and one line for every instrument that plays:
   A4:2 C#5/Bb4 - A3+E4:4   notes, lengths in eighths (1 if not given), `-` a rest,
                            C#5/Bb4 a quick C#5 before Bb4, A3+E4 together
   @ 1 . 5 - 135 8          a bar of chord notes, repeated over the chords: 1 3 5 the chord, 8 the
-                           octave, 135 together, `.` a rest, `-` hold
-  X..x..x.                 a drum: X loud, x soft, . silent; 8 or 16 steps to a bar
+                           octave, 7 the seventh of C7, Cm7, Cmaj7 or Cdim, 135 together, `.` a
+                           rest, `-` hold; 8, 16 or 12 (triplets) steps to a bar
+                           (in C7no5 the 5 is the seventh, as in clown.txt)
+  X..x..x.                 a drum: X loud, x soft, . silent; 8, 16 or 12 steps to a bar
 """
 
 import argparse
@@ -41,7 +44,8 @@ BAR = 8 * EIGHTH
 GRACE = 50
 DRUMS = 9
 STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
-CHORDS = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 10), "dim": (0, 3, 6)}
+CHORDS = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "7no5": (0, 4, 10),
+          "dim": (0, 3, 6, 9), "maj7": (0, 4, 7, 11), "m7": (0, 3, 7, 10)}
 
 
 def step_size(steps, line):
@@ -95,11 +99,15 @@ def written(line, start):
 
 
 def chord_key(chords, bar, share, digit):
-    if digit not in "1358":
-        sys.exit(f"music: {digit} is not 1, 3, 5 or 8 of the chord")
     here = chords[bar].split("|")
-    root, third, fifth = chord(here[int(share * len(here))])
-    return {"1": root, "3": third, "5": fifth, "8": root + 12}[digit]
+    name = here[int(share * len(here))]
+    root, third, fifth, *seventh = chord(name)
+    keys = {"1": root, "3": third, "5": fifth, "8": root + 12}
+    if seventh:
+        keys["7"] = seventh[0]
+    if digit not in keys:
+        sys.exit(f"music: {name} has no {digit}")
+    return keys[digit]
 
 
 def patterned(line, start, chords):
@@ -129,23 +137,39 @@ def drummed(line, start, bars, key):
                 yield start + bar * BAR + i * size, size - 5, key, 112 if step == "X" else 72
 
 
-def part_notes(part, instrument, start):
+def swung(notes, share):
+    """The first eighth of every quarter takes `share` of it, the second one the rest."""
+    def moved(tick):
+        beat, inside = divmod(tick, TICKS)
+        first = share * TICKS
+        if inside <= EIGHTH:
+            return round(beat * TICKS + inside / EIGHTH * first)
+        return round(beat * TICKS + first + (inside - EIGHTH) / EIGHTH * (TICKS - first))
+
+    return [(moved(at), moved(at + length) - moved(at), key, loud)
+            for at, length, key, loud in notes]
+
+
+def part_notes(part, instrument, start, swing=0.5):
     line = part.get(instrument["id"])
     if not line:
         return []
     chords = part["chords"].split()
     if "drum" in instrument:
-        return list(drummed(line, start, len(chords), int(instrument["drum"])))
+        notes = list(drummed(line, start, len(chords), int(instrument["drum"])))
+        return notes if len("".join(line.split())) == 12 else swung(notes, swing)
     shift = 12 * int(instrument.get("octave", 0))
     if line.startswith("@"):
         notes = list(patterned(line, start, chords))
+        if len(line.split()) == 13:  # `@` and 12 steps: triplets swing already
+            swing = 0.5
     else:
         notes = list(written(line, start))
         end = sum(float(t.partition(":")[2] or 1) for t in line.split())
         if end != 8 * len(chords):
             sys.exit(f"music: part {part['id']}, {instrument['id']}: {end} eighths, "
                      f"{8 * len(chords)} wanted")
-    return [(at, length, key + shift, loud) for at, length, key, loud in notes]
+    return [(at, length, key + shift, loud) for at, length, key, loud in swung(notes, swing)]
 
 
 def number(value):
@@ -164,12 +188,12 @@ def setup(instrument, channel):
         yield 0, 0, bytes([0xB0 | channel, control, int(instrument.get(name, usual))])
 
 
-def played(instrument, channel, order, parts):
+def played(instrument, channel, order, parts, swing):
     """The note events of one instrument through the whole song."""
     gain = int(instrument.get("volume", 90)) / 100 if channel == DRUMS else 1
     at = 0
     for name in order:
-        for start, length, key, loud in part_notes(parts[name], instrument, at):
+        for start, length, key, loud in part_notes(parts[name], instrument, at, swing):
             hit = max(1, min(127, round(loud * gain)))
             yield start, 2, bytes([0x90 | channel, key, hit])
             yield start + length, 1, bytes([0x80 | channel, key, 0])
@@ -178,6 +202,9 @@ def played(instrument, channel, order, parts):
 
 def midi(song, instruments, parts, rounds):
     """The whole song `rounds` times; the length of one round in ticks."""
+    swing = float(song.get("swing", 0.5))
+    if not 0.5 <= swing <= 0.8:
+        sys.exit(f"music: swing = {swing:g}, 0.5 to 0.8 wanted")
     tempo = round(6e7 / float(song["tempo"]))
     events = [(0, 0, b"\xff\x51\x03" + struct.pack(">I", tempo)[1:])]
     free = iter(c for c in range(16) if c != DRUMS)
@@ -186,7 +213,7 @@ def midi(song, instruments, parts, rounds):
         channel = DRUMS if "drum" in instrument else next(free)
         if channel != DRUMS:
             events += setup(instrument, channel)
-        events += played(instrument, channel, order, parts)
+        events += played(instrument, channel, order, parts, swing)
     events.sort(key=lambda e: e[:2])
     track, now = b"", 0
     for at, _, data in events:
@@ -244,17 +271,22 @@ def main():
     parser.add_argument("cmd", choices=["render"])
     parser.add_argument("--only")
     parser.add_argument("--soundfont", default=SOUNDFONT)
-    parser.add_argument("--out", default=OUT)
+    parser.add_argument("--songs", default=SONGS)
+    parser.add_argument("--out")
     args = parser.parse_args()
+    if not os.path.isdir(args.songs):
+        sys.exit(f"music: no folder {args.songs}")
+    if args.songs != SONGS and not args.out:
+        sys.exit("music: --songs needs --out: assets/ is for the songs of the game")
     for tool in ("fluidsynth", "ffmpeg"):
         if not shutil.which(tool):
             sys.exit(f"music: no {tool} - install it first")
     if not os.path.isfile(args.soundfont):
         sys.exit(f"music: no sound font {args.soundfont}")
     names = args.only.split(",") if args.only else sorted(
-        os.path.splitext(f)[0] for f in os.listdir(SONGS) if f.endswith(".txt"))
+        os.path.splitext(f)[0] for f in os.listdir(args.songs) if f.endswith(".txt"))
     for name in names:
-        render(os.path.join(SONGS, name + ".txt"), args.soundfont, args.out)
+        render(os.path.join(args.songs, name + ".txt"), args.soundfont, args.out or OUT)
 
 
 if __name__ == "__main__":

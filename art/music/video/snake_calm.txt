@@ -1,0 +1,83 @@
+# «Змея и попугай» для роликов: спокойно. Мелодию напела Полина (2026-12-26).
+
+[song]
+tempo = 80
+order = a a2 b a3
+loudness = -20
+
+[instrument]
+id = lead
+program = 75
+volume = 92
+pan = 60
+
+[instrument]
+id = second
+program = 73
+volume = 80
+pan = 46
+
+[instrument]
+id = guitar
+program = 24
+volume = 88
+pan = 78
+
+[instrument]
+id = pad
+program = 89
+volume = 52
+pan = 64
+
+[instrument]
+id = keys
+program = 4
+volume = 60
+pan = 36
+
+[instrument]
+id = bass
+program = 32
+volume = 84
+pan = 64
+octave = -1
+
+[instrument]
+id = shaker
+drum = 70
+volume = 20
+
+[part]
+id = a
+chords = F C7|F Bb|C7 C7|F C7|F F C7 F
+lead = F4:1.5 E4 F4 E4:0.5 F4 A4 G4:2 G4 A4 G4 F4 E4 F4:3 F4 G4 F4 E4 D4 E4:3 F4 A4 G4 E4 E4 G4/F4:3 G4 Bb4 A4 A4 G4 Bb4/A4:3 A4 C5 Bb4 A4 G4 Bb4/A4:3 G4 Bb4 A4 G4 F4 A4/G4:3 F4 G4 F4 E4 G4/F4:4
+guitar = @ 1 5 8 5 3 5 8 5
+
+[part]
+id = a2
+chords = F C7|F Bb|C7 C7|F C7|F F C7 F
+lead = F4:1.5 E4 F4 E4:0.5 F4 A4 G4:2 G4 A4 G4 F4 E4 F4:3 F4 G4 F4 E4 D4 E4:3 F4 A4 G4 E4 E4 G4/F4:3 G4 Bb4 A4 A4 G4 Bb4/A4:3 A4 C5 Bb4 A4 G4 Bb4/A4:3 G4 Bb4 A4 G4 F4 A4/G4:3 F4 G4 F4 E4 G4/F4:4
+guitar = @ 1 5 8 5 3 5 8 5
+pad = @ 135 - - - 135 - - -
+bass = @ 1 - - . 5 - - .
+
+[part]
+id = b
+chords = Bb F C7 F Bb Bb C7 F
+second = Bb4 D5 C5 Bb4 A4 C5/Bb4:3 -:8 G4 Bb4 A4 G4 F4 A4/G4:3 -:8 D5 E5 D5 C5 Bb4 D5/C5:3 Bb4 D5 C5 Bb4 A4 C5/Bb4:3 Bb4 A4 G4 F4 E4 F4 G4 E4 G4/F4:8
+guitar = @ 1 . 5 . 8 . 5 .
+pad = @ 135 - - - 135 - - -
+keys = @ . . 135 - - - . .
+bass = @ 1 - - - - - 5 -
+shaker = x.x.x.x.
+
+[part]
+id = a3
+chords = F C7|F Bb|C7 C7|F C7|F F C7 F
+lead = F4:1.5 E4 F4 E4:0.5 F4 A4 G4:2 G4 A4 G4 F4 E4 F4:3 F4 G4 F4 E4 D4 E4:3 F4 A4 G4 E4 E4 G4/F4:3 G4 Bb4 A4 A4 G4 Bb4/A4:3 A4 C5 Bb4 A4 G4 Bb4/A4:3 G4 Bb4 A4 G4 F4 A4/G4:3 F4 G4 F4 E4 G4/F4:4
+second = F3:1.5 E3 F3 E3:0.5 F3 A3 G3:2 G3 A3 G3 F3 E3 F3:3 F3 G3 F3 E3 D3 E3:3 F3 A3 G3 E3 E3 G3/F3:3 G3 Bb3 A3 A3 G3 Bb3/A3:3 A3 C4 Bb3 A3 G3 Bb3/A3:3 G3 Bb3 A3 G3 F3 A3/G3:3 F3 G3 F3 E3 G3/F3:4
+guitar = @ 1 5 8 5 3 5 8 5
+pad = @ 135 - - - 135 - - -
+keys = @ . . 135 - . . 135 -
+bass = @ 1 - - . 5 - - .
+shaker = x.x.x.x.

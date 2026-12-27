@@ -1,0 +1,100 @@
+# «Змея и попугай» для роликов: мистично. Мелодию напела Полина (2026-12-26).
+
+[song]
+tempo = 76
+order = a a2 b a3
+loudness = -19
+
+[instrument]
+id = lead
+program = 11
+volume = 96
+pan = 60
+
+[instrument]
+id = second
+program = 71
+volume = 84
+pan = 44
+
+[instrument]
+id = pizz
+program = 45
+volume = 86
+pan = 34
+octave = -1
+
+[instrument]
+id = chime
+program = 11
+volume = 50
+pan = 88
+
+[instrument]
+id = trem
+program = 44
+volume = 50
+pan = 64
+
+[instrument]
+id = voices
+program = 53
+volume = 42
+pan = 64
+
+[instrument]
+id = low
+program = 43
+volume = 80
+pan = 70
+octave = -1
+
+[instrument]
+id = triangle
+drum = 81
+volume = 24
+
+[instrument]
+id = block
+drum = 76
+volume = 22
+
+[part]
+id = a
+chords = B C B B B B C B
+lead = B4:1.5 Bb4 B4 Bb4:0.5 B4 Eb5 C5:2 C5 Eb5 C5 B4 Bb4 B4:3 B4 C5 B4 Bb4 G4 Bb4:3 B4 Eb5 C5 Bb4 Bb4 C5/B4:3 C5 E5 Eb5 Eb5 C5 E5/Eb5:3 Eb5 F#5 E5 Eb5 C5 E5/Eb5:3 C5 E5 Eb5 C5 B4 Eb5/C5:3 B4 C5 B4 Bb4 C5/B4:4
+pizz = @ 1 . . 5 . . 1 .
+trem = @ 15 - - - - - - -
+
+[part]
+id = a2
+chords = B C B B B B C B
+lead = B4:1.5 Bb4 B4 Bb4:0.5 B4 Eb5 C5:2 C5 Eb5 C5 B4 Bb4 B4:3 B4 C5 B4 Bb4 G4 Bb4:3 B4 Eb5 C5 Bb4 Bb4 C5/B4:3 C5 E5 Eb5 Eb5 C5 E5/Eb5:3 Eb5 F#5 E5 Eb5 C5 E5/Eb5:3 C5 E5 Eb5 C5 B4 Eb5/C5:3 B4 C5 B4 Bb4 C5/B4:4
+pizz = @ 1 . . 5 . . 1 .
+chime = @ . . 3 . . . 5 .
+trem = @ 135 - - - 135 - - -
+low = @ 1 - - - 1 - - -
+triangle = X.......
+
+[part]
+id = b
+chords = Em B C B Em Am C|F# B
+second = E5 G5 F#5 E5 Eb5 F#5/E5:3 -:8 C5 E5 Eb5 C5 B4 Eb5/C5:3 -:8 G5 Bb5 G5 F#5 E5 G5/F#5:3 E5 G5 F#5 E5 Eb5 F#5/E5:3 E5 Eb5 C5 B4 Bb4 B4 C5 Bb4 C5/B4:8
+pizz = @ 1 . . 5 . . 1 .
+chime = @ . . 3 . . . 5 .
+voices = @ 135 - - - 135 - - -
+low = @ 1 - - - 5 - - -
+block = ..x...x.
+
+[part]
+id = a3
+chords = B C B B B B C B
+lead = B4:1.5 Bb4 B4 Bb4:0.5 B4 Eb5 C5:2 C5 Eb5 C5 B4 Bb4 B4:3 B4 C5 B4 Bb4 G4 Bb4:3 B4 Eb5 C5 Bb4 Bb4 C5/B4:3 C5 E5 Eb5 Eb5 C5 E5/Eb5:3 Eb5 F#5 E5 Eb5 C5 E5/Eb5:3 C5 E5 Eb5 C5 B4 Eb5/C5:3 B4 C5 B4 Bb4 C5/B4:4
+second = B3:1.5 Bb3 B3 Bb3:0.5 B3 Eb4 C4:2 C4 Eb4 C4 B3 Bb3 B3:3 B3 C4 B3 Bb3 G3 Bb3:3 B3 Eb4 C4 Bb3 Bb3 C4/B3:3 C4 E4 Eb4 Eb4 C4 E4/Eb4:3 Eb4 F#4 E4 Eb4 C4 E4/Eb4:3 C4 E4 Eb4 C4 B3 Eb4/C4:3 B3 C4 B3 Bb3 C4/B3:4
+pizz = @ 1 . . 5 . . 1 .
+chime = @ . . 3 . . . 5 .
+trem = @ 135 - - - 135 - - -
+voices = @ 8 - - - 8 - - -
+low = @ 1 - - - 1 - - -
+triangle = X...x...
+block = ..x...x.

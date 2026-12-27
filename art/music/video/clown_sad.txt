@@ -1,0 +1,76 @@
+# Бой с клоуном для роликов: грустно. Мелодию напела Полина (2026-12-26).
+
+[song]
+tempo = 72
+order = a a2 b a3
+loudness = -20
+
+[instrument]
+id = lead
+program = 21
+volume = 98
+pan = 60
+
+[instrument]
+id = second
+program = 40
+volume = 84
+pan = 48
+
+[instrument]
+id = left
+program = 0
+volume = 74
+pan = 70
+
+[instrument]
+id = strings
+program = 48
+volume = 60
+pan = 64
+
+[instrument]
+id = cello
+program = 42
+volume = 74
+pan = 82
+octave = -1
+
+[instrument]
+id = harp
+program = 46
+volume = 56
+pan = 34
+
+[part]
+id = a
+chords = Am|E Am|Dm E7 Am|E Am|A Dm|E E7|Am Dm|Am
+lead = C5:2 B4:2 C5:4 C5:2 B4 C5 D5:4 B4 D5 D5:2 E5:2 E5 D5 C5 D5:2 D5 E5:4 C5:4 Db5:4 D5:4 Ab5:4 B4 C5 D5:2 C5 D5 E5:2 F5 D5 C5 B4 A4:4
+left = @ 1 . 5 . 8 . 5 .
+
+[part]
+id = a2
+chords = Am|E Am|Dm E7 Am|E Am|A Dm|E E7|Am Dm|Am
+lead = C5:2 B4:2 C5:4 C5:2 B4 C5 D5:4 B4 D5 D5:2 E5:2 E5 D5 C5 D5:2 D5 E5:4 C5:4 Db5:4 D5:4 Ab5:4 B4 C5 D5:2 C5 D5 E5:2 F5 D5 C5 B4 A4:4
+left = @ 1 5 8 5 3 5 8 5
+strings = @ 135 - - - 135 - - -
+cello = @ 1 - - - 1 - - -
+
+[part]
+id = b
+chords = Am Dm G C F Bdim E E7
+second = E5 C5 B4 A4 C5 B4 A4 E4 F5 D5 C5 B4 A4:4 D5 B4 A4 G4 B4 A4 G4 D4 E5 C5 B4 A4 G4:4 C5 A4 G4 F4 A4 G4 F4 C4 D5 B4 A4 F4 D4:4 Ab4 A4 B4 C5 D5 C5 B4 A4 Ab4:2 B4:2 D5:2 Ab5:2
+left = @ 1 5 8 5 3 5 8 5
+strings = @ 135 - - - 135 - - -
+cello = @ 1 - - - 5 - - -
+harp = @ . . . . 8 . . .
+
+[part]
+id = a3
+chords = Am|E Am|Dm E7 Am|E Am|A Dm|E E7|Am Dm|Am
+second = C5:2 B4:2 C5:4 C5:2 B4 C5 D5:4 B4 D5 D5:2 E5:2 E5 D5 C5 D5:2 D5 E5:4 C5:4 Db5:4 D5:4 Ab5:4 B4 C5 D5:2 C5 D5 E5:2 F5 D5 C5 B4 A4:4
+lead = C5:2 B4:2 C5:4 C5:2 B4 C5 D5:4 B4 D5 D5:2 E5:2 E5 D5 C5 D5:2 D5 E5:4 C5:4 Db5:4 D5:4 Ab5:4 B4 C5 D5:2 C5 D5 E5:2 F5 D5 C5 B4 A4:4
+left = @ 1 5 8 5 3 5 8 5
+strings = @ 358 - - - 358 - - -
+cello = @ 1 - - - 1 - - -
+harp = @ . . 8 . . . 5 .

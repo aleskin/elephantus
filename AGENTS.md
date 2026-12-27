@@ -270,6 +270,7 @@ make bump-version # версия +1 (TYPE=patch|minor|major) + CHANGELOG.md + ч
 make package      # релизная сборка → dist/elephantus-<версия>-linux-x86_64.tar.gz (CEL-00100)
 make voice        # голос «Алле-оп!»/«Браво» заново через Together → assets/sounds/voice/ (CEL-00128)
 make music        # ноты art/music/*.txt → assets/sounds/music/*.ogg (CEL-00044; нужны fluidsynth, FluidR3)
+make music-video  # те же мелодии для роликов, 8 настроений → art/music/candidates/video/, вне git (CEL-00167)
 make clean
 ```
 

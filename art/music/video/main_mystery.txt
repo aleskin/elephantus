@@ -1,0 +1,102 @@
+# Главная тема для роликов: мистично. Мелодию напела Полина (2026-12-27).
+
+[song]
+tempo = 84
+order = a a2 b a3
+loudness = -19
+swing = 0.667
+pickup = 2
+
+[instrument]
+id = lead
+program = 8
+volume = 96
+pan = 60
+
+[instrument]
+id = second
+program = 70
+volume = 84
+pan = 44
+
+[instrument]
+id = pizz
+program = 45
+volume = 86
+pan = 34
+octave = -1
+
+[instrument]
+id = chime
+program = 11
+volume = 50
+pan = 88
+
+[instrument]
+id = trem
+program = 44
+volume = 50
+pan = 64
+
+[instrument]
+id = voices
+program = 53
+volume = 42
+pan = 64
+
+[instrument]
+id = low
+program = 43
+volume = 80
+pan = 70
+octave = -1
+
+[instrument]
+id = triangle
+drum = 81
+volume = 24
+
+[instrument]
+id = block
+drum = 76
+volume = 22
+
+[part]
+id = a
+chords = Em|B7 Em B7 Am|B7 Em|B7 Em B7 B7|Em
+lead = C5 B4 B4 A4 B4 A4 A4 G4 A4 G4 E4:2 -:2 B4 A4 B4 A4 A4 A4 B4 A4 G4 G4 A4 F#4:3 -:2 C5 B4 C5 B4 B4 A4 B4 A4 A4 G4 A4 G4 E4:2 -:2 B4 A4 B4 A4 A4 A4 B4 A4 G4 G4 A4:2 F#4:2 E4:2 C5 B4
+pizz = @ 1 . . 5 . . 1 . . 5 . .
+trem = @ 15 - - - - - - -
+
+[part]
+id = a2
+chords = Em|B7 Em B7 Am|B7 Em|B7 Em B7 B7|Em
+lead = C5 B4 B4 A4 B4 A4 A4 G4 A4 G4 E4:2 -:2 B4 A4 B4 A4 A4 A4 B4 A4 G4 G4 A4 F#4:3 -:2 C5 B4 C5 B4 B4 A4 B4 A4 A4 G4 A4 G4 E4:2 -:2 B4 A4 B4 A4 A4 A4 B4 A4 G4 G4 A4:2 F#4:2 E4:2 C5 B4
+pizz = @ 1 . . 5 . . 1 . . 5 . .
+chime = @ . 35 35 . 35 35 . 35 35 . 35 35
+trem = @ 135 - - - 135 - - -
+low = @ 1 - - - 1 - - -
+triangle = X.......
+
+[part]
+id = b
+chords = C Bm Am Em Am Em Am|F#dim B7
+second = E5:4 D5:2 C5:2 D5:4 B4:4 C5:4 B4:2 A4:2 B4:4 G4:4 A4:2 G4:2 A4:2 C5:2 B4:6 G4:2 C5:4 A4:2 F#4:2 B4:6 C5 B4
+pizz = @ 1 . . 5 . . 1 . . 5 . .
+chime = @ . 35 35 . 35 35 . 35 35 . 35 35
+voices = @ 135 - - - 135 - - -
+low = @ 1 - - - 5 - - -
+block = ..x...x.
+
+[part]
+id = a3
+chords = Em|B7 Em B7 Am|B7 Em|B7 Em B7 B7|Em
+lead = C5 B4 B4 A4 B4 A4 A4 G4 A4 G4 E4:2 -:2 B4 A4 B4 A4 A4 A4 B4 A4 G4 G4 A4 F#4:3 -:2 C5 B4 C5 B4 B4 A4 B4 A4 A4 G4 A4 G4 E4:2 -:2 B4 A4 B4 A4 A4 A4 B4 A4 G4 G4 A4:2 F#4:2 E4:2 C5 B4
+second = C4 B3 B3 A3 B3 A3 A3 G3 A3 G3 E3:2 -:2 B3 A3 B3 A3 A3 A3 B3 A3 G3 G3 A3 F#3:3 -:2 C4 B3 C4 B3 B3 A3 B3 A3 A3 G3 A3 G3 E3:2 -:2 B3 A3 B3 A3 A3 A3 B3 A3 G3 G3 A3:2 F#3:2 E3:2 C4 B3
+pizz = @ 1 . . 5 . . 1 . . 5 . .
+chime = @ . 35 35 . 35 35 . 35 35 . 35 35
+trem = @ 135 - - - 135 - - -
+voices = @ 8 - - - 8 - - -
+low = @ 1 - - - 1 - - -
+triangle = X...x...
+block = ..x...x.

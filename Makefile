@@ -4,7 +4,7 @@ CTEST     ?= $(patsubst %cmake,%ctest,$(CMAKE))
 BUILD_DIR ?= build
 JOBS      ?= $(shell nproc 2>/dev/null || echo 4)
 
-.PHONY: all deps build test run run-dev shots perf package clean format bump-dry bump-version art art-models art-compare art-all art-pick art-cut music voice voice-list voice-try voice-check
+.PHONY: all deps build test run run-dev shots perf package clean format bump-dry bump-version art art-models art-compare art-all art-pick art-cut music music-video voice voice-list voice-try voice-check
 
 all: build
 
@@ -104,6 +104,10 @@ art-cut:
 #   make music [ONLY=snake,clown] [SOUNDFONT=file.sf2]
 music:
 	python3 scripts/music.py render $(if $(ONLY),--only $(ONLY)) $(if $(SOUNDFONT),--soundfont $(SOUNDFONT))
+
+# Music for the lesson videos, not for the game (CEL-00167): art/music/video/*.txt -> art/music/candidates/video/.
+music-video:
+	python3 scripts/music.py render --songs art/music/video --out art/music/candidates/video $(if $(ONLY),--only $(ONLY)) $(if $(SOUNDFONT),--soundfont $(SOUNDFONT))
 
 # Voice (CEL-00128, CEL-00129): art/voice/lines.txt -> Together AI text-to-speech -> assets/sounds/voice/.
 #   make voice-list [VLANG=en]               models and voices for a language
