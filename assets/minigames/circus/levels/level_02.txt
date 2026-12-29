@@ -5,6 +5,7 @@
 
 [level]
 title = Ten Hoops
+music = milk_happy
 location = arena
 length = 76
 start = 2

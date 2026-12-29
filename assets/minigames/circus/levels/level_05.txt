@@ -11,6 +11,7 @@
 
 [level]
 title = The clown
+music = clown
 location = arena
 length = 400
 start = 2

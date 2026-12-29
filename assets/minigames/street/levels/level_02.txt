@@ -3,6 +3,7 @@
 
 [level]
 title = Ten Bites
+music = spring_calm
 location = street
 length = 74
 start = 2

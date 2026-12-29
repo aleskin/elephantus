@@ -5,6 +5,7 @@
 
 [level]
 title = Faster and Faster
+music = main_happy
 location = street
 length = 80
 start = 2

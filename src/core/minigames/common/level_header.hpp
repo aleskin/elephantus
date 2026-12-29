@@ -12,6 +12,7 @@ struct LevelHeader
 {
     const KvSection* section = nullptr; // in the document it was read from
     std::string title;
+    std::string music; // assets/sounds/music/<music>.ogg, empty - silence
     double length = 0.0;
     double start_x = 0.0;
     double speed_up = 0.0;

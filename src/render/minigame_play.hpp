@@ -3,8 +3,8 @@
 #include "core/input/controls.hpp"
 #include "core/party/minigame.hpp"
 #include "sound/cue.hpp"
-#include "sound/tune.hpp"
 
+#include <string>
 #include <vector>
 
 namespace ce::render
@@ -28,8 +28,8 @@ public:
     virtual void draw(const core::ButtonLabels& labels, double alpha) const = 0;
     // The sounds for what happened since the last call.
     virtual std::vector<sound::Cue> take_cues() = 0;
-    // The music to play now.
-    virtual sound::Tune tune() const = 0;
+    // The music to play now: assets/sounds/music/<name>.ogg, empty - silence.
+    virtual std::string music() const = 0;
 };
 
 } // namespace ce::render

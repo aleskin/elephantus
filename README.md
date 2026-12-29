@@ -68,9 +68,12 @@ recognition, `make voice-list` lists the voices. The voice itself - a funny clow
 speed and pitch - is described once in the `[voice]` section of `lines.txt`; a new
 `praise_*` section is a new cheer, a new `sigh_*` section a new sad sound. Without the files the game is just silent there.
 
-The music in `assets/sounds/music/` is written as text notes in `art/music/`: `make music` plays
-them with FluidSynth and the FluidR3 sound font (Ubuntu packages `fluidsynth`,
-`fluid-soundfont-gm`) and needs `ffmpeg`. The build and the game do not need any of them.
+Every level names its music, a file of `assets/sounds/music/`, in the `music` line of its level file.
+The tunes `title`, `march`, `snake`, `clown` and `street` are written as text notes in `art/music/`:
+`make music` plays them with FluidSynth and the FluidR3 sound font (Ubuntu packages `fluidsynth`,
+`fluid-soundfont-gm`) and needs `ffmpeg`. The build and the game do not need any of them. The other tunes are finished
+files made outside this repository; songs of the band Mando are not under the MIT license, see
+`art/LICENSE.md`.
 
 Text is drawn with `assets/fonts/Nunito-ExtraBold.ttf` (SIL OFL 1.1 license, text in
 `assets/fonts/OFL.txt`); the game does not start without it.
@@ -231,6 +234,7 @@ Where models come from — `art/README.md`.
 Elephantus is free and open: the code and the game data are under the [MIT license](LICENSE) — use,
 change and share it, keeping the copyright notice. Polina's drawings in `art/original/` and the
 pictures made from them are under [CC BY 4.0](art/LICENSE.md) — use them for anything, crediting
-the author. The font is under the SIL Open Font License 1.1 (`assets/fonts/OFL.txt`). raylib and
+the author. Seven songs of the band Mando in `assets/sounds/music/` are not free to reuse, they are
+listed in the notices. The font is under the SIL Open Font License 1.1 (`assets/fonts/OFL.txt`). raylib and
 the libraries inside it are listed with their licenses in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); both files go into every release archive.

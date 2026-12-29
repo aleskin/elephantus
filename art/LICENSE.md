@@ -15,8 +15,16 @@ the code.
 The cries of the parrot and the snake in `assets/sounds/animals/` are generated with ElevenLabs
 sound effects through fal.ai; they are shared under the MIT license with the code.
 
-The music in `assets/sounds/music/` is made from tunes hummed by Polina Leskina, written down in
-`art/music/`; it is shared under the MIT license with the code.
+The music in `assets/sounds/music/` has two sources:
+
+- tunes hummed by Polina Leskina (`title`, `march`, `snake`, `clown`, `street`, `main_happy`,
+  `snake_calm`, `snake_jazz`), written down in `art/music/`; shared under the MIT license with the code;
+- songs of the band Mando (`milk_happy`, `friend_happy`, `primakov_jazz`, `spring_calm`,
+  `worker_mystery`, `cannibal_dance`, `jester_punk`): all rights stay with their authors. They are
+  here to be played in this game, **not** under the MIT license; ask before using them elsewhere.
+
+`main_happy`, `snake_calm`, `snake_jazz` and the Mando songs were played by an AI audio model
+through fal.ai from the notes.
 
 Everything else in the repository — code, game data, models in `assets/models/`, texts in `art/`
 — is under the MIT license (`../LICENSE`).

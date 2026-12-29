@@ -43,6 +43,11 @@ public:
         return cues;
     }
 
+    std::string music() const override
+    {
+        return game_.game().world().level().music;
+    }
+
 protected:
     LevelPlay(const std::filesystem::path& assets, core::Campaign campaign,
               typename Game::Game::LevelLoader loader, const core::KvDocument& config,

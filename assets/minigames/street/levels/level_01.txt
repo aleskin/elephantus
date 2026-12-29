@@ -4,6 +4,7 @@
 
 [level]
 title = The Street
+music = street
 location = street
 length = 50
 start = 2

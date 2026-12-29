@@ -134,7 +134,7 @@
 | `TODO.md` | текущий спринт: доска (сверху) + детали задач (снизу), максимум **30** открытых задач |
 | `TODO-next-sprint.md` | бэклог: идеи и отложенные задачи |
 | `SPEC.md` | концепция игры: что согласовано, что ещё открыто |
-| `LICENSE`, `THIRD_PARTY_NOTICES.md` | MIT для всего репозитория (кроме шрифта — OFL); чужие библиотеки и их лицензии — новая зависимость или ресурс добавляется туда в том же коммите |
+| `LICENSE`, `THIRD_PARTY_NOTICES.md` | MIT для всего репозитория (кроме шрифта — OFL, рисунков Полины — CC BY и песен «Мандо» — все права у авторов); чужие библиотеки и их лицензии — новая зависимость или ресурс добавляется туда в том же коммите |
 | `CHANGELOG.md` | что вошло в каждую версию; пишет только `make bump-version` |
 | `Makefile.version` | версия `MAJOR.MINOR.PATCH`; меняет только `make bump-version` |
 
@@ -452,7 +452,7 @@ src/render/                raylib: рисование
                            зрителями, Audience — люди и герои других мини-игр), level_play (LevelPlay — основа *_play), felt (барабан, пьедестал), hoop_parts (кольцо), feather, hud_parts
   minigames/circus/        ce::render::circus
     elephant_play          ElephantPlay — рисование и звуки обеих мини-игр слоника (цирк и улица)
-    circus_play            start(): загрузка уровней, CircusMinigame, музыка
+    circus_play            start(): загрузка уровней, CircusMinigame
     scene                  кадр: место, предметы (world.hoops/podium), клоун, слоник, мыши
     hud                    надписи поверх: подсказка кнопок, номер уровня, «упал» / «пройден», мордочки попыток, сердечки
     elephant_view          как выглядит слоник: картинки-позы assets/sprites/elephant_poses (CEL-00149), нет их — модель
@@ -463,11 +463,11 @@ src/render/                raylib: рисование
     locations/             одно место — один файл: arena, street (улица: дома, лица в окнах); реестр по имени
     lanes                  три дорожки улицы: где линия каждой
     obstacles/             вид обруча — один файл: stand, drum, позже клоун, лев, …; реестр по имени
-  minigames/street/        ce::render::street: street_play — ElephantPlay со своими уровнями и музыкой
+  minigames/street/        ce::render::street: street_play — ElephantPlay со своими уровнями
   minigames/chase/         ce::render::chase: вид сверху, 2D — scene (лабиринт, змея, попугай), hud
 src/input/                 клавиатура и джойстики (raylib) → ButtonsDown по привязкам core::Controls;
                            menu — кнопки меню (стрелки, A/B, Esc/Start — выйти из мини-игры)
-src/sound/                 звуки, сделанные кодом при старте, и голоса диктора и клоуна из assets/sounds/voice/, крики попугая и змеи из assets/sounds/animals/: Cue — какой звук, Tune — какая музыка (assets/sounds/music/), Sounds — играть
+src/sound/                 звуки, сделанные кодом при старте, и голоса диктора и клоуна из assets/sounds/voice/, крики попугая и змеи из assets/sounds/animals/: Cue — какой звук, Sounds — играть; музыка — по имени файла assets/sounds/music/<имя>.ogg, у уровня — строка music
 src/app/                   main — окно и режим запуска; options — параметры запуска; game_app — GameApp, главный цикл по экранам;
                            player_files — файлы игрока (кнопки, язык, рекорды, сохранение); сценарии и скриншоты (screen_shots — экраны меню)
   dev_tools                только в отладочной сборке: прыжок по уровням, полоска DEV
@@ -507,7 +507,7 @@ z = 0 — линия, +z — к экрану. **Никаких своих абс
 передним краем на `path_front`, растёт назад, рисуется до героя.
 
 **Уровень и место (слоник).** Файл уровня — `assets/minigames/circus/levels/level_NN.txt`: какое место (`location =
-arena`), длина, список предметов с координатами. Место (`location`) — это декорации и пол: в ядре
+arena`), мелодия (`music`), длина, список предметов с координатами. Место (`location`) — это декорации и пол: в ядре
 — только имя и размеры, в `render/minigames/circus/locations/` — как оно выглядит. Новое место =
 новый файл там + строка в реестре. Порядок уровней — `assets/minigames/circus/levels/campaign.txt`.
 

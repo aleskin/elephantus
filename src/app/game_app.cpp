@@ -218,7 +218,7 @@ void GameApp::frame(double seconds)
         use_menus(pressed.menu, seconds);
     }
 
-    sounds_.play_music(running_ ? running_->tune() : sound::Tune::Title, seconds);
+    sounds_.play_music(running_ ? running_->music() : "title", seconds);
 
     if (flow_.screen() == Screen::Controls && !controls_menu_)
     {

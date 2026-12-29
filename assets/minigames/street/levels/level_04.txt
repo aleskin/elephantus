@@ -6,6 +6,7 @@
 
 [level]
 title = Mice!
+music = worker_mystery
 location = street
 length = 107
 start = 2

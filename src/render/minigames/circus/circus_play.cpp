@@ -20,11 +20,6 @@ class CircusPlay : public ElephantPlay<core::circus::CircusMinigame>
 {
 public:
     using ElephantPlay::ElephantPlay;
-
-    sound::Tune tune() const override
-    {
-        return fight() ? sound::Tune::Clown : sound::Tune::March;
-    }
 };
 
 } // namespace

@@ -35,6 +35,7 @@ LevelData parse_level(const KvDocument& document)
 
     LevelData level;
     level.title = common.title;
+    level.music = common.music;
     level.length = common.length;
     level.start_x = common.start_x;
     level.speed_up = common.speed_up;

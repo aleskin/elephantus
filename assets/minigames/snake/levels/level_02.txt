@@ -3,6 +3,7 @@
 
 [level]
 title = Ten Obstacles
+music = snake
 length = 90
 start = 2
 

@@ -6,6 +6,7 @@
 
 [level]
 title = Faster and Faster
+music = friend_happy
 location = arena
 length = 78
 start = 2

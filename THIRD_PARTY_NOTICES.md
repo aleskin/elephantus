@@ -67,8 +67,12 @@ The MIT license of the libraries above (each with its own copyright line):
 
 ## Music
 
-`assets/sounds/music/` is played with the samples of the Fluid (R3) General MIDI SoundFont,
+`title`, `march`, `snake`, `clown` and `street` in `assets/sounds/music/` are played with the samples of the Fluid (R3) General MIDI SoundFont,
 Copyright (c) 2000-2002, 2008 Frank Wen, MIT license. The sound font itself is not in the game.
+
+`milk_happy`, `friend_happy`, `primakov_jazz`, `spring_calm`, `worker_mystery`, `cannibal_dance` and
+`jester_punk` in the same folder are songs of the band Mando. All rights stay with their authors; the
+songs are here to be played in this game and are **not** under the MIT license.
 
 ## Tests only (not in the game)
 

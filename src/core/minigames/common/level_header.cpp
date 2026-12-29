@@ -25,6 +25,7 @@ LevelHeader parse_level_header(const KvDocument& document)
     LevelHeader level;
     level.section = &header;
     level.title = header.text("title", "");
+    level.music = header.text("music", "");
     level.length = header.require_number("length");
     if (level.length <= 0.0)
     {

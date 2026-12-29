@@ -71,11 +71,6 @@ public:
     {
     }
 
-    sound::Tune tune() const override
-    {
-        return sound::Tune::Snake;
-    }
-
 protected:
     Vector2 draw_world(double alpha) const override
     {

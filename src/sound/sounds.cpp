@@ -188,26 +188,6 @@ const char* voice_file(Cue cue)
     }
 }
 
-const char* music_file(Tune tune)
-{
-    switch (tune)
-    {
-    case Tune::Title:
-        return "title.ogg";
-    case Tune::March:
-        return "march.ogg";
-    case Tune::Snake:
-        return "snake.ogg";
-    case Tune::Clown:
-        return "clown.ogg";
-    case Tune::Street:
-        return "street.ogg";
-    case Tune::None:
-        return nullptr;
-    }
-    return nullptr;
-}
-
 // Every <prefix>*.wav of the folder, sorted, so a new cheer, sigh or cry needs no code.
 std::vector<std::filesystem::path> voice_files(const std::filesystem::path& voice,
                                                const std::string& prefix)
@@ -273,7 +253,7 @@ struct Sounds::Bank
     std::mt19937 random{std::random_device{}()};
     std::filesystem::path music_dir;
     Music music{};
-    Tune tune = Tune::None;
+    std::string music_name;
     bool fading = false;
     double loudness = 1.0; // falls to 0 while the music fades out
 };
@@ -393,19 +373,19 @@ void Sounds::play(Cue cue)
     }
 }
 
-void Sounds::play_music(Tune tune, double seconds)
+void Sounds::play_music(const std::string& name, double seconds)
 {
     if (!bank_)
     {
         return;
     }
-    bank_->fading = bank_->fading || tune != bank_->tune;
+    bank_->fading = bank_->fading || name != bank_->music_name;
     if (bank_->fading)
     {
         bank_->loudness -= seconds / music_fade;
         if (!IsMusicValid(bank_->music) || bank_->loudness <= 0.0)
         {
-            start_music(tune);
+            start_music(name);
         }
     }
     if (IsMusicValid(bank_->music))
@@ -415,22 +395,26 @@ void Sounds::play_music(Tune tune, double seconds)
     }
 }
 
-void Sounds::start_music(Tune tune)
+void Sounds::start_music(const std::string& name)
 {
     if (IsMusicValid(bank_->music))
     {
         UnloadMusicStream(bank_->music);
     }
     bank_->music = Music{};
-    bank_->tune = tune;
+    bank_->music_name = name;
     bank_->fading = false;
     bank_->loudness = 1.0;
-    const char* file = music_file(tune);
-    if (file == nullptr || !std::filesystem::is_regular_file(bank_->music_dir / file))
+    const std::filesystem::path file = bank_->music_dir / (name + ".ogg");
+    if (!std::filesystem::is_regular_file(file))
     {
+        if (!name.empty())
+        {
+            TraceLog(LOG_WARNING, "MUSIC: no file %s", file.string().c_str());
+        }
         return;
     }
-    bank_->music = LoadMusicStream((bank_->music_dir / file).string().c_str());
+    bank_->music = LoadMusicStream(file.string().c_str());
     if (IsMusicValid(bank_->music))
     {
         PlayMusicStream(bank_->music);

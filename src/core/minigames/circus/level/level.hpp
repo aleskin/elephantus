@@ -26,6 +26,7 @@ inline constexpr std::string_view street_location = "street";
 struct LevelData
 {
     std::string title;
+    std::string music; // assets/sounds/music/<music>.ogg, empty - silence
     std::string location;
     double length = 0.0;
     double start_x = 0.0;
@@ -41,9 +42,9 @@ struct LevelData
     bool street() const;
 };
 
-// Level file: one [level] section (title, location, length, start, speed_up, seed) and one section
-// per object ([hoop], [podium], ...); at most one [podium]. Or, for the fight: one [clown] and
-// its [stage] sections in order, without objects.
+// Level file: one [level] section (title, music, location, length, start, speed_up, seed) and one
+// section per object ([hoop], [podium], ...); at most one [podium]. Or, for the fight: one [clown]
+// and its [stage] sections in order, without objects.
 LevelData parse_level(const KvDocument& document);
 LevelData load_level(const std::filesystem::path& path);
 

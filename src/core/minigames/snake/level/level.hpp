@@ -89,6 +89,7 @@ struct Podium
 struct LevelData
 {
     std::string title;
+    std::string music; // assets/sounds/music/<music>.ogg, empty - silence
     double length = 0.0;
     double start_x = 0.0;
     // How much faster the pair crawls after every obstacle passed, metres per second.
@@ -97,7 +98,7 @@ struct LevelData
     std::optional<Podium> podium;
 };
 
-// Level file: one [level] section (title, length, start, speed_up), one [obstacle] section
+// Level file: one [level] section (title, music, length, start, speed_up), one [obstacle] section
 // per obstacle (place = low | middle | top, x, look = feather for one top obstacle, look = ring
 // for low ones) and at most one [podium] (x, width, height).
 LevelData parse_level(const KvDocument& document);

@@ -13,11 +13,6 @@ class StreetPlay : public circus::ElephantPlay<core::street::StreetMinigame>
 {
 public:
     using ElephantPlay::ElephantPlay;
-
-    sound::Tune tune() const override
-    {
-        return fight() ? sound::Tune::Clown : sound::Tune::Street;
-    }
 };
 
 } // namespace

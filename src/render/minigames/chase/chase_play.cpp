@@ -4,6 +4,7 @@
 #include "render/minigames/chase/hud.hpp"
 #include "render/minigames/chase/scene.hpp"
 
+#include <string>
 #include <vector>
 
 namespace ce::render::chase
@@ -63,9 +64,9 @@ public:
         return cues;
     }
 
-    sound::Tune tune() const override
+    std::string music() const override
     {
-        return sound::Tune::Snake;
+        return "cannibal_dance";
     }
 
 private:

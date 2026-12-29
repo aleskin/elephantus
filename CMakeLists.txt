@@ -206,6 +206,7 @@ if(CE_BUILD_TESTS)
         tests/core/minigames/circus/test_level.cpp
         tests/core/minigames/circus/test_world.cpp
         tests/core/minigames/street/test_street.cpp
+        tests/core/minigames/test_level_music.cpp
         tests/core/minigames/snake/test_snake.cpp
         tests/core/minigames/chase/bots.cpp
         tests/core/minigames/chase/test_balance.cpp

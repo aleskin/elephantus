@@ -5,6 +5,7 @@
 
 [level]
 title = Circus Arena
+music = march
 location = arena
 length = 44
 start = 2

@@ -8,6 +8,7 @@
 
 [level]
 title = The clown on the street
+music = jester_punk
 location = street
 length = 400
 start = 2

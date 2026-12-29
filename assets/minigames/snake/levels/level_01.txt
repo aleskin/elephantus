@@ -5,6 +5,7 @@
 
 [level]
 title = Training
+music = snake_calm
 length = 42
 start = 2
 

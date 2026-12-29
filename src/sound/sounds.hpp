@@ -1,10 +1,10 @@
 #pragma once
 
 #include "sound/cue.hpp"
-#include "sound/tune.hpp"
 
 #include <filesystem>
 #include <memory>
+#include <string>
 
 namespace ce::sound
 {
@@ -22,15 +22,15 @@ public:
     ~Sounds();
 
     void play(Cue cue);
-    // Every frame: keeps `tune` playing in a loop from its beginning; the one before fades out
-    // first. No file in assets/sounds/music/ - no music.
-    void play_music(Tune tune, double seconds);
+    // Every frame: keeps assets/sounds/music/<name>.ogg playing in a loop from its beginning;
+    // the one before fades out first. No such file or an empty name - no music.
+    void play_music(const std::string& name, double seconds);
 
 private:
     struct Group;
     void play_one_of(Group& group);
     void hush_voice();
-    void start_music(Tune tune);
+    void start_music(const std::string& name);
 
     struct Bank;
     std::unique_ptr<Bank> bank_;

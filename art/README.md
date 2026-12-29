@@ -163,6 +163,10 @@ flowchart LR
 Варианты на выбор — `art/music/candidates/index.html` (вне git), сменить — положить файл на место
 `assets/sounds/music/<песня>.ogg`.
 
+Так сделаны `title`, `march`, `snake`, `clown`, `street`. Остальные (CEL-00175) — готовые файлы, `make music` их не
+трогает: `main_happy`, `snake_calm`, `snake_jazz` — это `…_live.ogg` из роликов (ниже), песни «Мандо» — из
+закрытой базы мелодий владельца. Какая мелодия на каком уровне — строка `music` в файле уровня.
+
 **Для роликов (CEL-00167).** Три мелодии Полины в восьми настроениях —
 `art/music/video/<тема>_<настроение>.txt`: тема `main`, `snake`, `clown`; настроение `jazz`, `rock`
 (агрессивно), `sad`, `happy`, `calm`, `dance`, `fantasy`, `mystery`. `make music-video` →

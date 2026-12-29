@@ -3,6 +3,7 @@
 
 [level]
 title = Faster
+music = snake_jazz
 length = 90
 start = 2
 speed_up = 0.25
