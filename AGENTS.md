@@ -263,7 +263,7 @@ make test         # GoogleTest: тесты ядра (ctest)
 make run          # запустить игру (LEVEL=N — слоник с уровня N)
 make run-dev      # отладочная сборка circus_elephant_dev: 1..9 — уровень, R — заново
 make shots        # прогон сценариев → PNG в build/shots/ (CEL-00023)
-make perf         # время кадра (Release) на уровнях 3–5 слоника и 3 змеи, порог PERF_BUDGET=10 мс (CEL-00069)
+make perf         # время кадра (Release) на уровнях 3–5 и улице слоника, 3 змеи и в догонялках, порог PERF_BUDGET=10 мс (CEL-00069)
 make format       # clang-format (Allman, 4 пробела)
 make bump-dry     # что сделает бамп, ничего не меняя
 make bump-version # версия +1 (TYPE=patch|minor|major) + CHANGELOG.md + чистка TODO.md + коммит + тег vX.Y.Z
@@ -431,7 +431,7 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
     circus                 CircusMinigame (Minigame поверх Game) и info: id "circus", по очереди
     settings/              все числа слоника (Tunables) с TODO(CEL-…); config — секции [circus.*]
     elephant/              слоник: явные состояния (стоит, встаёт, идёт, прыгает, упал, приветствует)
-    objects/               предметы уровня, один файл на вид: hoop, podium (финиш), mice (стая сзади), clown (бой: этапы, сердечки), позже cup, …
+    objects/               предметы уровня, один файл на вид: hoop, podium (финиш), food (еда улицы), mice (стая сзади), clown (бой: этапы, сердечки), позже cup, …
     level/                 LevelData (место, длина, предметы), загрузка уровня, список уровней
     world/                 World::step(input, dt) — слоник + предметы + правила → события
     game/                  ход игры: уровень идёт → упал — уровень сначала / пройден → следующий
@@ -456,7 +456,8 @@ src/render/                raylib: рисование
     object_views           как выглядят предметы
     clown_view             бой с клоуном: клоун из assets/sprites/clown (целый, хромает, скачет, лежит), полёт бросков
     mice_view              стая мышей: кадры бега из assets/sprites/mouse_poses, иначе серые шары
-    locations/             одно место — один файл: arena, позже street, …; реестр по имени
+    locations/             одно место — один файл: arena, street (улица: дома, лица в окнах); реестр по имени
+    lanes                  три дорожки улицы: где линия каждой
     obstacles/             вид обруча — один файл: stand, drum, позже клоун, лев, …; реестр по имени
   minigames/chase/         ce::render::chase: вид сверху, 2D — scene (лабиринт, змея, попугай), hud
 src/input/                 клавиатура и джойстики (raylib) → ButtonsDown по привязкам core::Controls;

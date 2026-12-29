@@ -72,6 +72,7 @@ add_library(elephant_core STATIC
     src/core/minigames/circus/objects/hoop.cpp
     src/core/minigames/circus/objects/podium.cpp
     src/core/minigames/circus/objects/mice.cpp
+    src/core/minigames/circus/objects/food.cpp
     src/core/minigames/circus/objects/clown.cpp
     src/core/minigames/circus/objects/level_object.cpp
     src/core/minigames/circus/level/level.cpp
@@ -144,6 +145,7 @@ set(CE_GAME_SOURCES
     src/render/minigames/circus/object_views.cpp
     src/render/minigames/circus/locations/registry.cpp
     src/render/minigames/circus/locations/arena.cpp
+    src/render/minigames/circus/locations/street.cpp
     src/render/minigames/circus/obstacles/registry.cpp
     src/render/minigames/circus/obstacles/stand.cpp
     src/render/minigames/circus/obstacles/drum.cpp
@@ -198,6 +200,7 @@ if(CE_BUILD_TESTS)
         tests/core/minigames/circus/test_circus.cpp
         tests/core/minigames/circus/test_level.cpp
         tests/core/minigames/circus/test_world.cpp
+        tests/core/minigames/circus/test_street.cpp
         tests/core/minigames/snake/test_snake.cpp
         tests/core/minigames/chase/bots.cpp
         tests/core/minigames/chase/test_balance.cpp

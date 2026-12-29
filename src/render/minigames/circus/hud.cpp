@@ -81,11 +81,22 @@ void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels,
     x = draw_button(label_of(labels, core::GameButton::X), x, y);
     x = draw_words(core::tr("circus.then"), x, y);
     x = draw_button(label_of(labels, core::GameButton::B), x, y);
-    x = draw_words(core::tr("circus.salto"), x, y);
-    x = draw_button(label_of(labels, core::GameButton::B), x, y);
-    x = draw_words(core::tr("circus.then"), x, y);
-    x = draw_button(label_of(labels, core::GameButton::X), x, y);
-    draw_words(core::tr("circus.backward"), x, y);
+    if (!game.world().level().street())
+    {
+        x = draw_words(core::tr("circus.salto"), x, y);
+        x = draw_button(label_of(labels, core::GameButton::B), x, y);
+        x = draw_words(core::tr("circus.then"), x, y);
+        x = draw_button(label_of(labels, core::GameButton::X), x, y);
+        draw_words(core::tr("circus.backward"), x, y);
+    }
+    else
+    {
+        x = draw_words(core::tr("circus.jump"), x, y);
+        x += 40;
+        x = draw_button(label_of(labels, core::GameButton::Up), x, y);
+        x = draw_button(label_of(labels, core::GameButton::Down), x, y);
+        draw_words(core::tr("circus.lanes"), x, y);
+    }
 
     if (draw_run_message(run, labels, holder))
     {

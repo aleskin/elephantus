@@ -41,6 +41,7 @@ enum class EventKind
     ClownFell,  // the last leg: he lies down, the podium to land on
     HeartLost,  // a mistake in the fight: minus a heart, A gets the elephant up
     LevelFinished,
+    FoodEaten, // on the street (CEL-00027)
 };
 
 struct Event
@@ -86,6 +87,13 @@ struct Cheer
     double age = 0.0; // seconds since then
 };
 
+// Food of the street and whether the elephant has had it.
+struct Snack
+{
+    Food food;
+    bool eaten = false;
+};
+
 // One level being played: the elephant, the objects and the rules from SPEC.md.
 class World
 {
@@ -102,6 +110,8 @@ public:
     const std::vector<MicePack>& mice() const;
     // Hoops on the path now: the level's, or the ones the clown threw, sorted by x.
     const std::vector<Hoop>& hoops() const;
+    // The food of the street, sorted by x (CEL-00027).
+    const std::vector<Snack>& snacks() const;
     // The podium now: the level's, or the clown lying on the floor.
     const std::optional<Podium>& podium() const;
     // The fight, on a level with [clown].
@@ -149,6 +159,10 @@ private:
     void check_podium(std::vector<Event>& events);
     void run_mice(double dt, std::vector<Event>& events);
     void run_away(double dt);
+    // Up - a lane farther, Down - a lane nearer; in a jump too.
+    void change_lane(const InputFrame& input);
+    void step_over(double dt);
+    void eat(std::vector<Event>& events);
     void run_clown(std::vector<Event>& events);
     // The throws and the mice of the stage from where the elephant is, all of them to do; what
     // lies on the floor stays. `reused` - lands as the first throw what lies ahead already.
@@ -177,6 +191,7 @@ private:
     int speed_ups_ = 0;
     std::optional<Podium> podium_;
     std::vector<MicePack> mice_;
+    std::vector<Snack> snacks_;
     std::optional<ClownFight> fight_;
     Combo salto_;          // X then B: the salto forward
     Combo backward_salto_; // B then X: the salto backward

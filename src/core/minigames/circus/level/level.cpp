@@ -14,13 +14,18 @@ namespace ce::core::circus
 namespace
 {
 
-constexpr std::array<std::string_view, 1> known_locations = {"arena"};
+constexpr std::array<std::string_view, 2> known_locations = {"arena", street_location};
 
 } // namespace
 
 bool is_known_location(std::string_view name)
 {
     return std::find(known_locations.begin(), known_locations.end(), name) != known_locations.end();
+}
+
+bool LevelData::street() const
+{
+    return location == street_location;
 }
 
 LevelData parse_level(const KvDocument& document)
@@ -57,6 +62,10 @@ LevelData parse_level(const KvDocument& document)
         }
         if (section.name() == "clown")
         {
+            if (level.street())
+            {
+                throw KvError(section.line(), "no [clown] on the street yet");
+            }
             if (level.clown)
             {
                 throw KvError(section.line(), "only one [clown] per level");
@@ -74,6 +83,11 @@ LevelData parse_level(const KvDocument& document)
         if (!object)
         {
             throw KvError(section.line(), "unknown section [" + section.name() + "]");
+        }
+        if (std::holds_alternative<Food>(*object) != level.street())
+        {
+            throw KvError(section.line(),
+                          "[food] is only for the street, and nothing else is there");
         }
         const double x = object_x(*object);
         if (x < 0.0 || x > level.length)

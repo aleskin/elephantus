@@ -19,6 +19,10 @@ std::optional<LevelObject> parse_object(const KvSection& section)
     {
         return parse_mice(section);
     }
+    if (section.name() == "food")
+    {
+        return parse_food(section);
+    }
     return std::nullopt;
 }
 

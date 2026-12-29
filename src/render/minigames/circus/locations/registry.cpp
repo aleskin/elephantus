@@ -8,8 +8,9 @@ namespace ce::render::circus
 namespace
 {
 
-constexpr std::array<LocationView, 1> locations = {{
+constexpr std::array<LocationView, 2> locations = {{
     {"arena", &draw_arena},
+    {core::circus::street_location, &draw_street},
 }};
 
 } // namespace

@@ -2,19 +2,19 @@
 
 #include "core/minigames/circus/level/level.hpp"
 #include "render/minigames/common/circus_hall.hpp"
+#include "render/minigames/common/props.hpp"
 #include "render/minigames/common/stage.hpp"
-#include "render/sprites.hpp"
 
 #include <string_view>
 
 namespace ce::render::circus
 {
 
-// What a place may need besides the level: the spectators' pictures, where the camera is, time,
+// What a place may need besides the level: the pictures, where the camera is, time,
 // where the elephant's line is, who cheers.
 struct PlaceContext
 {
-    Audience& audience;
+    Props& props;
     float focus_x;
     double time;
     StageLine stage;
@@ -34,5 +34,6 @@ struct LocationView
 const LocationView* find_location(std::string_view name);
 
 void draw_arena(const core::circus::LevelData& level, const PlaceContext& context);
+void draw_street(const core::circus::LevelData& level, const PlaceContext& context);
 
 } // namespace ce::render::circus

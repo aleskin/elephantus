@@ -200,6 +200,8 @@ const char* music_file(Tune tune)
         return "snake.ogg";
     case Tune::Clown:
         return "clown.ogg";
+    case Tune::Street:
+        return "street.ogg";
     case Tune::None:
         return nullptr;
     }

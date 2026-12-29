@@ -3,6 +3,7 @@
 #include "render/camera.hpp"
 #include "render/minigames/circus/clown_view.hpp"
 #include "render/minigames/circus/elephant_view.hpp"
+#include "render/minigames/circus/lanes.hpp"
 #include "render/minigames/circus/locations/location.hpp"
 #include "render/minigames/circus/mice_view.hpp"
 #include "render/minigames/circus/object_views.hpp"
@@ -38,6 +39,20 @@ constexpr float shadow_shrink_per_metre = 0.25f;
 // Over the elephant's head: the "+10" flies up from here (CEL-00137).
 constexpr float points_anchor_height = 2.6f;
 
+// The food of one lane, on its line.
+void draw_lane(const core::circus::World& world, int lane, double focus_x, Props& props)
+{
+    const OnStageLine on_lane(lane_line(stage, lane));
+    for (const core::circus::Snack& snack : world.snacks())
+    {
+        if (snack.food.lane == lane && !snack.eaten &&
+            std::abs(snack.food.x - focus_x) <= visible_half_width)
+        {
+            draw_food(snack.food, world.tunables().jump_height, world.time(), props);
+        }
+    }
+}
+
 float shadow_half_width(double y)
 {
     const float k = 1.0f - shadow_shrink_per_metre * static_cast<float>(std::max(0.0, y));
@@ -60,14 +75,28 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
     if (const LocationView* location = find_location(level.location))
     {
         const core::circus::Cheer& cheer = world.cheer();
-        const PlaceContext place{props.audience, static_cast<float>(focus_x), world.time(), stage,
+        const PlaceContext place{props, static_cast<float>(focus_x), world.time(), stage,
                                  HallCheer{cheer.spectators, static_cast<float>(cheer.x),
                                            static_cast<float>(cheer.age)}};
         location->draw(level, place);
     }
     const float cup_taken = record_beaten ? record_cup_taken(shown) : 0.0f;
+    // The lanes from the houses to the player: the elephant hides what is on its lane and behind
+    // it.
+    const auto draw_lanes = [&](bool in_front)
     {
-        const OnStageLine on_stage(stage);
+        for (int lane = core::circus::far_lane; lane >= core::circus::near_lane; --lane)
+        {
+            if ((static_cast<double>(lane) < shown.across) == in_front)
+            {
+                draw_lane(world, lane, focus_x, props);
+            }
+        }
+    };
+    draw_lanes(false);
+    const StageLine line = lane_line(stage, shown.across);
+    {
+        const OnStageLine on_stage(line);
         const FeltCloth felt(props.felt);
         // The obstacles first: the drum and the feather write no depth, the elephant is in front.
         draw_clown(world, shown.x, props, world.time());
@@ -83,11 +112,13 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
                           elephant_shadow_half_depth);
         const auto draw_cup = [&]
         {
-            draw_record_cup(props, static_cast<float>(world.podium()->x),
+            // No podium on the street: the cup comes out from behind the elephant.
+            const double from_x = world.podium() ? world.podium()->x : shown.x;
+            draw_record_cup(props, static_cast<float>(from_x),
                             Vector3{static_cast<float>(shown.x), static_cast<float>(shown.y), 0.0f},
                             cup_taken);
         };
-        const bool cup_shown = cup_taken > 0.0f && world.podium();
+        const bool cup_shown = cup_taken > 0.0f;
         // The pictures of the elephant write no depth: the cup behind him is drawn before him.
         if (cup_shown && record_cup_behind(cup_taken))
         {
@@ -104,9 +135,10 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
                                     : std::numeric_limits<double>::infinity();
         draw_mice(world.mice(), props.mice, focus_x, mice_end, world.time());
     }
+    draw_lanes(true);
     EndMode3D();
     return GetWorldToScreen(Vector3{static_cast<float>(shown.x),
-                                    static_cast<float>(shown.y) + points_anchor_height, 0.0f},
+                                    static_cast<float>(shown.y) + points_anchor_height, line.z},
                             camera);
 }
 

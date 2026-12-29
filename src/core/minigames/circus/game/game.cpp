@@ -1,5 +1,7 @@
 #include "core/minigames/circus/game/game.hpp"
 
+#include <cmath>
+
 namespace ce::core::circus
 {
 
@@ -10,6 +12,10 @@ LevelData Rules::load_level(const std::filesystem::path& path)
 
 int Rules::points(const Event& event, const Tunables& tunables)
 {
+    if (event.kind == EventKind::FoodEaten)
+    {
+        return static_cast<int>(std::lround(tunables.food_points));
+    }
     return event.kind == EventKind::SaltoDone
                ? tunables.salto_score(event.hoops, event.speed_ups) + event.exactness
                : 0;

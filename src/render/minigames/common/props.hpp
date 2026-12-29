@@ -23,6 +23,9 @@ struct Props
         , clown(assets / "sprites" / "clown")
         , drum(assets / "sprites" / "drum")
         , felt(assets / "sprites" / "felt")
+        , house(assets / "sprites" / "house")
+        , tree_house(assets / "sprites" / "tree_house")
+        , food(assets / "sprites" / "food")
         , elephant(assets / "sprites" / "elephant_poses")
         , snake(assets / "sprites" / "snake_poses")
         , parrot(assets / "sprites" / "parrot_poses")
@@ -37,6 +40,9 @@ struct Props
     SpriteSet clown;
     SpriteSet drum;
     SpriteSet felt;
+    SpriteSet house;      // the street (CEL-00027)
+    SpriteSet tree_house; // from Polina's drawing
+    SpriteSet food;       // banana, apple, burger
     SpriteSet elephant;
     SpriteSet snake;
     SpriteSet parrot;

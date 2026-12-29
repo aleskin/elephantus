@@ -58,6 +58,19 @@ std::vector<MicePack> mice_of(const LevelData& level)
     return packs;
 }
 
+std::vector<Snack> snacks_of(const LevelData& level)
+{
+    std::vector<Snack> snacks;
+    for (const LevelObject& object : level.objects)
+    {
+        if (const Food* food = std::get_if<Food>(&object))
+        {
+            snacks.push_back(Snack{*food});
+        }
+    }
+    return snacks;
+}
+
 // A pack that ran past the elephant shoots off like a bullet (owner, 2026-12-24).
 constexpr double run_away_boost = 12.0;
 
@@ -98,6 +111,7 @@ World::World(LevelData level, Tunables tunables)
     , hoops_(hoops_of(level_))
     , podium_(podium_of(level_))
     , mice_(mice_of(level_))
+    , snacks_(snacks_of(level_))
     , salto_({GameButton::X, GameButton::B}, tunables_.salto_window)
     , backward_salto_({GameButton::B, GameButton::X}, tunables_.salto_window)
 {
@@ -172,6 +186,11 @@ const std::vector<Hoop>& World::hoops() const
     return hoops_;
 }
 
+const std::vector<Snack>& World::snacks() const
+{
+    return snacks_;
+}
+
 const std::optional<Podium>& World::podium() const
 {
     return podium_;
@@ -200,6 +219,7 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     if (finished_)
     {
         elephant_.greeting += dt;
+        step_over(dt);
         run_away(dt);
         return events;
     }
@@ -269,6 +289,17 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     }
     if (fallen())
     {
+        return events;
+    }
+    if (level_.street())
+    {
+        change_lane(input);
+        step_over(dt);
+        eat(events);
+        if (elephant_.x >= level_.length && elephant_.state == ElephantState::Walking)
+        {
+            finish(events);
+        }
         return events;
     }
 
@@ -380,6 +411,13 @@ void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<E
     elephant_.without_a += dt;
     if (elephant_.without_a > tunables_.fall_grace)
     {
+        if (level_.street())
+        {
+            // Nothing to lose here: it only gets down onto four legs and waits for A.
+            elephant_.state = ElephantState::Rising;
+            elephant_.rise = 1.0;
+            return;
+        }
         fall(EventKind::Fell, events);
     }
 }
@@ -556,6 +594,41 @@ void World::run_away(double dt)
         {
             pack.speed += run_away_boost * dt;
             pack.front += pack.speed * dt;
+        }
+    }
+}
+
+void World::change_lane(const InputFrame& input)
+{
+    if (elephant_.state == ElephantState::Walking || elephant_.state == ElephantState::Jumping)
+    {
+        const int step =
+            (input.pressed(GameButton::Up) ? 1 : 0) - (input.pressed(GameButton::Down) ? 1 : 0);
+        elephant_.lane = std::clamp(elephant_.lane + step, near_lane, far_lane);
+    }
+}
+
+void World::step_over(double dt)
+{
+    const double way = tunables_.lane_time > 0.0 ? dt / tunables_.lane_time : 2.0;
+    const double left = static_cast<double>(elephant_.lane) - elephant_.across;
+    elephant_.across += std::clamp(left, -way, way);
+}
+
+void World::eat(std::vector<Event>& events)
+{
+    for (Snack& snack : snacks_)
+    {
+        const Food& food = snack.food;
+        // Halfway to the next lane its food is within reach already.
+        const bool same_lane = std::abs(elephant_.across - food.lane) <= 0.5;
+        const bool in_reach = !food.hangs || elephant_.y > 0.0;
+        const double up = food.height(tunables_.jump_height) - elephant_.centre_y();
+        if (!snack.eaten && same_lane && in_reach &&
+            std::hypot(food.x - elephant_.x, up) <= Food::reach)
+        {
+            snack.eaten = true;
+            events.push_back(Event{EventKind::FoodEaten});
         }
     }
 }

@@ -37,6 +37,11 @@ struct Elephant
     double greeting = 0.0;  // seconds since the level was done, for the bow and the wave
     double rise = 0.0;      // how far up on the hind legs: 0 on four legs, 1 up
 
+    // The street (CEL-00027): the lane it steps to and where between the lanes it is now, from
+    // near_lane to far_lane; in the circus always the middle one.
+    int lane = 0;
+    double across = 0.0;
+
     double centre_y() const
     {
         return y + body_radius;
@@ -55,6 +60,7 @@ inline Elephant blend(const Elephant& previous, const Elephant& current, double 
     }
     shown.x = previous.x + (current.x - previous.x) * alpha;
     shown.y = previous.y + (current.y - previous.y) * alpha;
+    shown.across = previous.across + (current.across - previous.across) * alpha;
     if (previous.state == ElephantState::Jumping && current.state == ElephantState::Jumping)
     {
         shown.salto = previous.salto + (current.salto - previous.salto) * alpha;

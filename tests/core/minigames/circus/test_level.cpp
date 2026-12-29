@@ -251,9 +251,9 @@ TEST(Assets, EveryLevelHasOneFeather)
     {
         SCOPED_TRACE(path.string());
         const LevelData level = ce::core::circus::load_level(path);
-        if (level.clown)
+        if (level.clown || level.street())
         {
-            continue; // the clown throws whatever he has
+            continue; // the clown throws whatever he has, the street has food
         }
         int feathers = 0;
         for (const auto& object : level.objects)
@@ -268,6 +268,7 @@ TEST(Assets, EveryLevelHasOneFeather)
 TEST(Level, KnownLocations)
 {
     EXPECT_TRUE(ce::core::circus::is_known_location("arena"));
+    EXPECT_TRUE(ce::core::circus::is_known_location("street"));
     EXPECT_FALSE(ce::core::circus::is_known_location("Arena"));
     EXPECT_FALSE(ce::core::circus::is_known_location(""));
 }

@@ -1614,7 +1614,7 @@ TEST(Assets, JumpingOnTheAlleOpFinishesEveryLevel)
     {
         SCOPED_TRACE(path.string());
         const LevelData data = ce::core::circus::load_level(path);
-        if (has_mice(data) || data.clown)
+        if (has_mice(data) || data.clown || data.street())
         {
             continue;
         }

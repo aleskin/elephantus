@@ -54,6 +54,7 @@ std::vector<sound::Cue> cues_for(core::circus::EventKind kind, bool fight)
     case core::circus::EventKind::Landed:
         return {sound::Cue::Land};
     case core::circus::EventKind::HoopPassed:
+    case core::circus::EventKind::FoodEaten:
         return {sound::Cue::HoopPassed};
     case core::circus::EventKind::HoopTouched:
     case core::circus::EventKind::Fell:
@@ -92,6 +93,10 @@ public:
 
     sound::Tune tune() const override
     {
+        if (game_.game().world().level().street())
+        {
+            return sound::Tune::Street;
+        }
         return fight() ? sound::Tune::Clown : sound::Tune::March;
     }
 

@@ -62,28 +62,45 @@ const std::vector<Texture2D>& SpriteSet::textures()
     return textures_;
 }
 
-void draw_picture(const Texture2D& texture, Vector3 feet, float height, Color tint, bool mirrored)
+namespace
 {
-    const float width = height * static_cast<float>(texture.width) / texture.height;
-    const float left = feet.x - width / 2.0f;
-    const float right = feet.x + width / 2.0f;
-    const float top = feet.y + height;
-    const float u_left = mirrored ? 1.0f : 0.0f;
-    const float u_right = 1.0f - u_left;
+
+// The part of the picture between the texture coordinates on an upright rectangle.
+void picture_quad(const Texture2D& texture, Rectangle from, Rectangle where, float z, Color tint)
+{
     rlSetTexture(texture.id);
     rlBegin(RL_QUADS);
     rlColor4ub(tint.r, tint.g, tint.b, tint.a);
     rlNormal3f(0.0f, 0.0f, 1.0f);
-    rlTexCoord2f(u_left, 0.0f);
-    rlVertex3f(left, top, feet.z);
-    rlTexCoord2f(u_left, 1.0f);
-    rlVertex3f(left, feet.y, feet.z);
-    rlTexCoord2f(u_right, 1.0f);
-    rlVertex3f(right, feet.y, feet.z);
-    rlTexCoord2f(u_right, 0.0f);
-    rlVertex3f(right, top, feet.z);
+    rlTexCoord2f(from.x, from.y);
+    rlVertex3f(where.x, where.y + where.height, z);
+    rlTexCoord2f(from.x, from.y + from.height);
+    rlVertex3f(where.x, where.y, z);
+    rlTexCoord2f(from.x + from.width, from.y + from.height);
+    rlVertex3f(where.x + where.width, where.y, z);
+    rlTexCoord2f(from.x + from.width, from.y);
+    rlVertex3f(where.x + where.width, where.y + where.height, z);
     rlEnd();
     rlSetTexture(rlGetTextureIdDefault());
+}
+
+} // namespace
+
+void draw_picture(const Texture2D& texture, Vector3 feet, float height, Color tint, bool mirrored)
+{
+    const float width = height * static_cast<float>(texture.width) / texture.height;
+    const Rectangle whole =
+        mirrored ? Rectangle{1.0f, 0.0f, -1.0f, 1.0f} : Rectangle{0.0f, 0.0f, 1.0f, 1.0f};
+    picture_quad(texture, whole, Rectangle{feet.x - width / 2.0f, feet.y, width, height}, feet.z,
+                 tint);
+}
+
+void draw_picture_part(const Texture2D& texture, Rectangle part, Vector3 centre, Vector2 size,
+                       Color tint)
+{
+    picture_quad(texture, part,
+                 Rectangle{centre.x - size.x / 2.0f, centre.y - size.y / 2.0f, size.x, size.y},
+                 centre.z, tint);
 }
 
 } // namespace ce::render
