@@ -449,7 +449,7 @@ src/render/                raylib: рисование
   minigame_play            MinigamePlay — запущенная мини-игра: правила + как её рисовать
   screens/                 экраны вокруг мини-игр, один файл на экран: title, main_menu, minigame_list, controls, result, name_entry, high_scores
   minigames/common/        общее для мини-игр в цирке: stage (линия сцены), circus_hall (зал со
-                           зрителями, Audience — люди и герои других мини-игр), level_play (LevelPlay — основа *_play), felt (барабан, пьедестал), hoop_parts (кольцо), feather, hud_parts
+                           зрителями, Audience — люди и герои других мини-игр), level_play (LevelPlay — основа *_play), felt (барабан, пьедестал), hoop_parts (кольцо), feather, hud_parts, shout_bubble (возгласы-пузыри, как в комиксах)
   minigames/circus/        ce::render::circus
     elephant_play          ElephantPlay — рисование и звуки обеих мини-игр слоника (цирк и улица)
     circus_play            start(): загрузка уровней, CircusMinigame
@@ -460,7 +460,7 @@ src/render/                raylib: рисование
     object_views           как выглядят предметы
     clown_view             бой с клоуном: клоун из assets/sprites/clown (целый, хромает, скачет, лежит), полёт бросков
     mice_view              стая мышей: кадры бега из assets/sprites/mouse_poses, иначе серые шары
-    locations/             одно место — один файл: arena, street (улица: дома, лица в окнах); реестр по имени
+    locations/             одно место — один файл: arena, street (улица: дома, лица в окнах, кусты, деревья с птичками, кто кричит за точный прыжок); реестр по имени
     lanes                  три дорожки улицы: где линия каждой
     obstacles/             вид обруча — один файл: stand, drum, позже клоун, лев, …; реестр по имени
   minigames/street/        ce::render::street: street_play — ElephantPlay со своими уровнями

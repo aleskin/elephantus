@@ -93,12 +93,12 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
 
     ClearBackground(background);
     BeginMode3D(camera);
+    const core::circus::Cheer& cheer = world.cheer();
+    const PlaceContext place{
+        props, static_cast<float>(focus_x), world.time(), stage,
+        HallCheer{cheer.spectators, static_cast<float>(cheer.x), static_cast<float>(cheer.age)}};
     if (const LocationView* location = find_location(level.location))
     {
-        const core::circus::Cheer& cheer = world.cheer();
-        const PlaceContext place{props, static_cast<float>(focus_x), world.time(), stage,
-                                 HallCheer{cheer.spectators, static_cast<float>(cheer.x),
-                                           static_cast<float>(cheer.age)}};
         location->draw(level, place);
     }
     const float cup_taken = record_beaten ? record_cup_taken(shown) : 0.0f;
@@ -180,6 +180,10 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
     }
     draw_lanes(true);
     EndMode3D();
+    if (level.street())
+    {
+        draw_street_shouts(place, camera);
+    }
     return GetWorldToScreen(Vector3{static_cast<float>(shown.x),
                                     static_cast<float>(shown.y) + points_anchor_height, line.z},
                             camera);

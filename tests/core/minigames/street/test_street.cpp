@@ -772,6 +772,8 @@ TEST(Street, AThingJumpedOverBringsPointsAndAThingWalkedPastDoesNot)
         EXPECT_GT(over.points, tunables.salto_score(1));
         EXPECT_LE(over.points, tunables.salto_score(1) + 3);
         EXPECT_EQ(over.points == tunables.salto_score(1) + 3, late == exact);
+        // As many shout on the street as there are points for exactness, as in the circus.
+        EXPECT_EQ(over.world.cheer().spectators, over.points - tunables.salto_score(1));
     }
 
     // Over it and then aside, still in the air: jumped over all the same. Aside before it: not.
@@ -794,6 +796,7 @@ TEST(Street, AThingJumpedOverBringsPointsAndAThingWalkedPastDoesNot)
     past.walk_to(x + 2.0);
     EXPECT_EQ(past.count(EventKind::HoopPassed), 1);
     EXPECT_EQ(past.points, 0);
+    EXPECT_EQ(past.world.cheer().spectators, 0);
 
     // Down beside it before it is behind: jumped over too. Down onto it: a heart and no points.
     for (const bool aside : {true, false})
@@ -847,6 +850,8 @@ TEST(Street, MiceJumpedOverBringPointsAndMiceOfAnotherLaneDoNot)
         }
         walk.hold({GameButton::A}, 2.0);
         EXPECT_EQ(walk.count(EventKind::MicePassed), 1);
+        // The street shouts for mice jumped over and only for them.
+        EXPECT_EQ(walk.world.cheer().spectators, walk.points > 0 ? 3 : 0);
         return walk.points;
     };
     EXPECT_EQ(points_over(std::nullopt), Tunables{}.salto_score(1));

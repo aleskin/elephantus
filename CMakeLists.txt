@@ -134,6 +134,7 @@ set(CE_GAME_SOURCES
     src/render/screens/settings.cpp
     # Mini-game "circus".
     src/render/minigames/common/hud_parts.cpp
+    src/render/minigames/common/shout_bubble.cpp
     src/render/minigames/common/feather.cpp
     src/render/minigames/common/felt.cpp
     src/render/minigames/common/hoop_parts.cpp

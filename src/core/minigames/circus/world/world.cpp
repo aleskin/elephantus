@@ -334,6 +334,11 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         {
             events.push_back(
                 Event{EventKind::SaltoDone, salto_hoops_, salto_speed_ups_, salto_exactness_});
+            const int spectators = salto_mice_ ? tunables_.exactness(0.0) : salto_exactness_;
+            if (spectators > 0)
+            {
+                cheer_ = Cheer{spectators, elephant_.x};
+            }
         }
         const bool at_the_end = !fight_ && elephant_.x >= level_.length;
         if (on_podium_ || (at_the_end && elephant_.state == ElephantState::Walking))
@@ -439,6 +444,7 @@ void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<E
         }
         salto_hoops_ = 0;
         salto_exactness_ = 0;
+        salto_mice_ = false;
         salto_speed_ups_ = speed_ups();
         events.push_back(Event{EventKind::Jumped});
         return;
@@ -635,7 +641,9 @@ void World::run_mice(double dt, std::vector<Event>& events)
         }
         if (middle_was < previous_elephant_.x && pack.front - Mice::length / 2.0 >= elephant_.x)
         {
-            salto_hoops_ += here && elephant_.state == ElephantState::Jumping ? 1 : 0;
+            const bool over = here && elephant_.state == ElephantState::Jumping;
+            salto_hoops_ += over ? 1 : 0;
+            salto_mice_ = salto_mice_ || (over && level_.street());
         }
         if (pack.back() >= elephant_.x + Elephant::body_radius)
         {
@@ -745,6 +753,7 @@ void World::hurt(EventKind why, std::vector<Event>& events)
     --fight_->hearts;
     salto_hoops_ = 0; // not jumped over after all
     salto_exactness_ = 0;
+    salto_mice_ = false;
     crying_ = tunables_.cry_time;
     events.push_back(Event{why});
     events.push_back(Event{EventKind::HeartLost});

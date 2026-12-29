@@ -197,6 +197,10 @@ at = 26.0833
 button = b
 
 [shot]
+at = 24.7000
+name = shouts
+
+[shot]
 at = 28.0500
 name = finish_line
 

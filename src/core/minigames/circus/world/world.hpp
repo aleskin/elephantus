@@ -91,7 +91,7 @@ struct Knocked
 };
 
 // Spectators who jump up for an exact jump (owner, 2026-12-29, CEL-00168): as many as the points
-// it brought.
+// it brought. On the street all three also for mice jumped over (owner, 2026-12-29, CEL-00178).
 struct Cheer
 {
     int spectators = 0;
@@ -226,6 +226,7 @@ private:
     Elephant previous_elephant_;
     int salto_hoops_ = 0;     // hoops passed in the jump going on
     int salto_exactness_ = 0; // the best over the hoops of the jump going on
+    bool salto_mice_ = false; // ... and whether mice of the street were among them
     int salto_speed_ups_ = 0; // speed-ups before the take-off of the jump going on
     std::optional<Leap> leap_; // the jump going on is onto the clown
     bool landed_ = false;     // the jump ended in this step

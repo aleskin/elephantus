@@ -1,0 +1,101 @@
+[level]
+number = 5
+
+[press]
+at = 0.5
+button = a
+
+[press]
+at = 3.3000
+button = x
+
+[release]
+at = 3.3167
+button = x
+
+[press]
+at = 3.3167
+button = b
+
+[release]
+at = 3.3333
+button = b
+
+[press]
+at = 5.2167
+button = x
+
+[release]
+at = 5.2333
+button = x
+
+[press]
+at = 5.2333
+button = b
+
+[release]
+at = 5.2500
+button = b
+
+[shot]
+at = 6.6167
+name = s01
+
+[press]
+at = 7.0417
+button = x
+
+[release]
+at = 7.0583
+button = x
+
+[press]
+at = 7.0583
+button = b
+
+[release]
+at = 7.0750
+button = b
+
+[shot]
+at = 8.4417
+name = s02
+
+[press]
+at = 8.9667
+button = b
+
+[release]
+at = 8.9833
+button = b
+
+[press]
+at = 8.9833
+button = x
+
+[release]
+at = 9.0000
+button = x
+
+[press]
+at = 12.1667
+button = x
+
+[release]
+at = 12.1833
+button = x
+
+[press]
+at = 12.1833
+button = b
+
+[release]
+at = 12.2000
+button = b
+
+[shot]
+at = 13.5667
+name = s03
+
+[end]
+at = 13.6667

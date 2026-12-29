@@ -5,6 +5,8 @@
 #include "render/minigames/common/props.hpp"
 #include "render/minigames/common/stage.hpp"
 
+#include <raylib.h>
+
 #include <string_view>
 
 namespace ce::render::circus
@@ -35,5 +37,7 @@ const LocationView* find_location(std::string_view name);
 
 void draw_arena(const core::circus::LevelData& level, const PlaceContext& context);
 void draw_street(const core::circus::LevelData& level, const PlaceContext& context);
+// Who cheers shouts as in a comic book (CEL-00178), over the finished 3D picture seen by `camera`.
+void draw_street_shouts(const PlaceContext& context, const Camera3D& camera);
 
 } // namespace ce::render::circus

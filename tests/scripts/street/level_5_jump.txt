@@ -9,28 +9,32 @@ at = 0.5000
 button = a
 
 [press]
+at = 3.3000
+button = x
+
+[release]
 at = 3.3167
 button = x
 
-[release]
-at = 3.3333
-button = x
-
 [press]
-at = 3.3333
+at = 3.3167
 button = b
 
 [release]
-at = 3.3500
+at = 3.3333
 button = b
 
 [shot]
-at = 3.6917
+at = 3.6750
 name = over_throw
 
 [shot]
-at = 4.3000
+at = 4.2833
 name = points
 
+[shot]
+at = 4.7833
+name = shouts
+
 [end]
-at = 4.3833
+at = 4.8667
