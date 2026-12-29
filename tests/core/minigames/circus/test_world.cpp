@@ -1858,6 +1858,44 @@ TEST(World, TheElephantWaitsAtTheLyingClownForTheJump)
     EXPECT_NEAR(world.elephant().x, clown, 0.1);
 }
 
+// CEL-00161: "Alle-op!" comes once the elephant walks and is at his shoes, at any speed, and again
+// after a fall there - but not while it is still getting up.
+TEST(World, TheCallAtTheLyingClownComesAtHisShoes)
+{
+    for (const double speed : {3.0, 4.5, 6.0, 9.0})
+    {
+        SCOPED_TRACE(speed);
+        World world{level_with_clown(1)};
+        Player player{world};
+        fell_the_clown(player);
+        Tunables tunables = world.tunables();
+        tunables.walk_speed = speed;
+        world.set_tunables(tunables);
+        const double shoes =
+            world.podium()->x - Clown::lying_feet - ce::core::circus::Elephant::body_radius;
+        player.events.clear();
+        while (!player.saw(EventKind::TrickCall) && world.elephant().x < shoes)
+        {
+            player.run(dt, "a");
+        }
+        ASSERT_TRUE(player.saw(EventKind::TrickCall));
+        EXPECT_NEAR(world.elephant().x, shoes - speed * tunables.call_lead, speed * dt * 1.5);
+        player.run(3.0, "a");
+        EXPECT_EQ(count_of(player, EventKind::TrickCall), 1);
+
+        player.run(tunables.fall_grace + 2.0 * dt, "");
+        ASSERT_EQ(world.elephant().state, ElephantState::Fallen);
+        player.run(dt, "a");
+        while (world.elephant().state == ElephantState::Rising)
+        {
+            EXPECT_EQ(count_of(player, EventKind::TrickCall), 1);
+            player.run(dt, "a");
+        }
+        player.run(0.5, "a");
+        EXPECT_EQ(count_of(player, EventKind::TrickCall), 2);
+    }
+}
+
 TEST(World, AfterAFallAtTheLyingClownHeStaysWhereHeIs)
 {
     World world{level_with_clown(1)};

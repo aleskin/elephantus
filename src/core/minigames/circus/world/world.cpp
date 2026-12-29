@@ -678,6 +678,11 @@ void World::finish(std::vector<Event>& events)
 
 void World::call_tricks(std::vector<Event>& events)
 {
+    // The jump onto the lying clown has no best moment: no hurry until the elephant walks.
+    if (clown_waits() && elephant_.state != ElephantState::Walking)
+    {
+        return;
+    }
     const std::size_t places = hoops_.size() + (podium_ ? 1 : 0);
     const int calls = calls_due(next_call_, places, elephant_.x, speed(), tunables_.call_lead,
                                 [this](std::size_t i)
@@ -698,10 +703,14 @@ bool World::room_for_praise() const
 double World::take_off(std::size_t i) const
 {
     // Over a hoop: the top of the jump right above it. Onto the podium: coming down onto
-    // its middle.
+    // its middle. Onto the lying clown: from his shoes, where the elephant waits.
     if (i < hoops_.size())
     {
         return hoops_[i].x - speed() * tunables_.air_time() / 2.0;
+    }
+    if (clown_waits())
+    {
+        return std::max(elephant_.x, stop_at_clown());
     }
     return podium_->x - speed() * tunables_.time_down_to(podium_->height);
 }
