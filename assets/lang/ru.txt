@@ -147,7 +147,6 @@ walk = — идти на двух ногах
 jump = — прыжок
 lanes = — другая дорожка
 over_mice = — над мышами
-fright = Ой, мыши! Нажми {button} ещё раз
 then = потом
 salto = — сальтуха,
 backward = — назад

@@ -1,4 +1,4 @@
-# Level 4 of the street (CEL-00174), played by a small bot over the core; the second pack catches the elephant.
+# Level 4 of the street (CEL-00174), played by a small bot over the core.
 # When the level or tunables.hpp change, the presses have to be made again.
 
 [level]
@@ -84,137 +84,125 @@ button = x
 at = 11.0250
 button = b
 
-[shot]
-at = 13.2000
-name = caught
-
-[release]
-at = 12.7083
-button = a
-
 [press]
-at = 13.4500
-button = a
-
-[press]
-at = 13.9583
+at = 11.7333
 button = up
 
 [release]
-at = 13.9750
+at = 11.7500
 button = up
 
 [press]
-at = 14.7167
+at = 13.4667
 button = up
 
 [release]
-at = 14.7333
+at = 13.4833
 button = up
 
 [shot]
-at = 15.7083
+at = 14.4583
 name = mice_everywhere
 
 [press]
-at = 15.9333
+at = 14.6833
 button = b
 
 [release]
-at = 15.9500
+at = 14.7000
 button = b
 
 [press]
-at = 15.9500
+at = 14.7000
 button = x
 
 [release]
-at = 15.9667
+at = 14.7167
 button = x
 
 [shot]
-at = 16.2750
+at = 15.0250
 name = over_mice
 
 [press]
-at = 18.9917
+at = 17.7417
 button = x
 
 [press]
-at = 19.0083
+at = 17.7583
 button = b
 
 [release]
-at = 19.0083
+at = 17.7583
 button = x
 
 [release]
-at = 19.0250
+at = 17.7750
 button = b
 
 [press]
-at = 19.7333
+at = 18.4833
 button = down
 
 [release]
-at = 19.7500
+at = 18.5000
 button = down
 
 [press]
-at = 20.9000
+at = 19.6500
 button = down
 
 [release]
-at = 20.9167
+at = 19.6667
 button = down
 
 [press]
-at = 23.2167
+at = 21.9667
 button = up
 
 [release]
-at = 23.2333
+at = 21.9833
 button = up
 
 [press]
-at = 24.3583
+at = 23.1083
 button = b
 
 [release]
-at = 24.3750
+at = 23.1250
 button = b
 
 [press]
-at = 24.3750
+at = 23.1250
 button = x
 
 [release]
-at = 24.3917
+at = 23.1417
 button = x
 
 [press]
-at = 27.3000
+at = 26.0500
 button = x
 
 [press]
-at = 27.3167
+at = 26.0667
 button = b
 
 [release]
-at = 27.3167
+at = 26.0667
 button = x
 
 [release]
-at = 27.3333
+at = 26.0833
 button = b
 
 [shot]
-at = 29.3000
+at = 28.0500
 name = finish_line
 
 [shot]
-at = 32.3833
+at = 31.1333
 name = greeting
 
 [end]
-at = 32.4667
+at = 31.2167

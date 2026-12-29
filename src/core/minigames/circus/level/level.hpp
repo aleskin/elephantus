@@ -17,7 +17,7 @@ namespace ce::core::circus
 
 // Places a level can happen in. The look of each one lives in render/minigames/circus/locations/.
 bool is_known_location(std::string_view name);
-// Owner (2026-12-29, CEL-00027): three lanes to step between, points for food, nothing to lose.
+// Owner (2026-12-29, CEL-00027): three lanes to step between and food for points.
 inline constexpr std::string_view street_location = "street";
 
 // One level: where it happens and what stands on the path. The path runs from x = 0

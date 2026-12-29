@@ -176,11 +176,6 @@ bool World::failed() const
     return fallen() && (!fight_ || fight_->hearts == 0);
 }
 
-bool World::frightened() const
-{
-    return frightened_;
-}
-
 bool World::crying() const
 {
     return crying_ > 0.0;
@@ -292,7 +287,6 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         {
             elephant_.state = ElephantState::Rising;
             elephant_.rise = 0.0;
-            frightened_ = false;
         }
         break;
     case ElephantState::Rising:
@@ -333,6 +327,13 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         if (fight_ && !fallen())
         {
             run_clown(events);
+        }
+        // Owner (2026-12-29): points for what is jumped over, as in the circus; a jump over
+        // nothing brings none here.
+        if (landed_ && !fallen() && salto_hoops_ > 0)
+        {
+            events.push_back(
+                Event{EventKind::SaltoDone, salto_hoops_, salto_speed_ups_, salto_exactness_});
         }
         const bool at_the_end = !fight_ && elephant_.x >= level_.length;
         if (on_podium_ || (at_the_end && elephant_.state == ElephantState::Walking))
@@ -452,7 +453,7 @@ void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<E
     {
         if (level_.street())
         {
-            // Nothing to lose here: it only gets down onto four legs and waits for A.
+            // Only the mice cost an attempt here: it just gets down onto four legs and waits for A.
             elephant_.state = ElephantState::Rising;
             elephant_.rise = 1.0;
             return;
@@ -609,6 +610,7 @@ void World::run_mice(double dt, std::vector<Event>& events)
         {
             continue;
         }
+        const double middle_was = pack.front - Mice::length / 2.0;
         pack.front += pack.speed * dt;
         const bool under = pack.front > elephant_.x - Elephant::body_radius &&
                            pack.back() < elephant_.x + Elephant::body_radius;
@@ -628,37 +630,19 @@ void World::run_mice(double dt, std::vector<Event>& events)
                 }
                 return;
             }
-            if (level_.street())
-            {
-                pack.state = PackState::Gone;
-                get_a_fright(events);
-                continue;
-            }
             fall(EventKind::MiceHit, events);
             return;
+        }
+        if (middle_was < previous_elephant_.x && pack.front - Mice::length / 2.0 >= elephant_.x)
+        {
+            salto_hoops_ += here && elephant_.state == ElephantState::Jumping ? 1 : 0;
         }
         if (pack.back() >= elephant_.x + Elephant::body_radius)
         {
             pack.state = PackState::Gone;
-            if (elephant_.state == ElephantState::Jumping || landed_)
-            {
-                ++salto_hoops_;
-            }
             events.push_back(Event{EventKind::MicePassed});
         }
     }
-}
-
-void World::get_a_fright(std::vector<Event>& events)
-{
-    frightened_ = true;
-    elephant_.state = ElephantState::Standing;
-    elephant_.y = 0.0;
-    elephant_.vy = 0.0;
-    elephant_.salto = 0.0;
-    elephant_.rise = 0.0;
-    elephant_.without_a = 0.0;
-    events.push_back(Event{EventKind::MiceHit});
 }
 
 void World::run_away(double dt)
@@ -723,8 +707,17 @@ void World::dodge(std::vector<Event>& events)
     while (next_hoop_ < hoops_.size())
     {
         const Hoop& hoop = hoops_[next_hoop_];
-        if (hoop.lane && on_lane(elephant_.across, *hoop.lane) &&
-            touches_hoop(hoop, elephant_.x, elephant_.centre_y(), Elephant::body_radius))
+        const bool here = hoop.lane && on_lane(elephant_.across, *hoop.lane);
+        if (previous_elephant_.x < hoop.x && elephant_.x >= hoop.x)
+        {
+            // Right over it: what the elephant does later in the air changes nothing.
+            if (here && elephant_.state == ElephantState::Jumping)
+            {
+                ++salto_hoops_;
+                salto_exactness_ = std::max(salto_exactness_, exactness_over(hoop));
+            }
+        }
+        if (here && touches_hoop(hoop, elephant_.x, elephant_.centre_y(), Elephant::body_radius))
         {
             knocked_ = Knocked{hoop};
             hoops_.erase(hoops_.begin() + static_cast<std::ptrdiff_t>(next_hoop_));
@@ -750,6 +743,8 @@ void World::hurt(EventKind why, std::vector<Event>& events)
         return;
     }
     --fight_->hearts;
+    salto_hoops_ = 0; // not jumped over after all
+    salto_exactness_ = 0;
     crying_ = tunables_.cry_time;
     events.push_back(Event{why});
     events.push_back(Event{EventKind::HeartLost});

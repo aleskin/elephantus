@@ -1,0 +1,97 @@
+# Level 4 of the street (CEL-00174), played by a small bot over the core; a pack of
+# mice catches the elephant and an attempt is lost.
+# When the level or tunables.hpp change, the presses have to be made again.
+
+[level]
+number = 4
+
+[shot]
+at = 0.2000
+name = start
+
+[press]
+at = 0.5000
+button = a
+
+[shot]
+at = 2.6667
+name = before_food
+
+[press]
+at = 3.3500
+button = up
+
+[release]
+at = 3.3667
+button = up
+
+[shot]
+at = 3.4833
+name = stepping
+
+[press]
+at = 5.1917
+button = down
+
+[release]
+at = 5.2083
+button = down
+
+[shot]
+at = 6.7750
+name = mice_on_a_lane
+
+[press]
+at = 7.4000
+button = x
+
+[press]
+at = 7.4167
+button = b
+
+[release]
+at = 7.4167
+button = x
+
+[release]
+at = 7.4333
+button = b
+
+[shot]
+at = 7.5167
+name = jump
+
+[press]
+at = 8.1417
+button = down
+
+[release]
+at = 8.1583
+button = down
+
+[press]
+at = 10.9917
+button = x
+
+[press]
+at = 11.0083
+button = b
+
+[release]
+at = 11.0083
+button = x
+
+[release]
+at = 11.0250
+button = b
+
+[shot]
+at = 12.8667
+name = caught
+
+[shot]
+at = 16.0333
+name = again
+
+[end]
+at = 16.1167

@@ -47,7 +47,6 @@ inline constexpr double points_gain_time = 1.2;
 //   static LevelData load_level(const std::filesystem::path&);
 //   static int points(const Event&, const Tunables&);  - points the event brings
 //   static bool finished(const Event&);                - the level is done
-//   static constexpr bool endless;                     - a failed level costs no attempt
 // World: World(LevelData, Tunables), hold(), step(InputFrame, dt) -> std::vector<Event>,
 //   failed(), level(), set_tunables(Tunables).
 // Tunables: attempt_count(), restart_delay.
@@ -118,11 +117,6 @@ public:
     {
         return attempt_count_ - attempt_;
     }
-    // No attempts to count: a failed level just starts over.
-    static constexpr bool endless()
-    {
-        return Rules::endless;
-    }
     // The result of this run: the points of the finished levels.
     int best() const
     {
@@ -155,9 +149,9 @@ public:
             failed_for_ += dt;
             if (failed_for_ >= tunables_.restart_delay)
             {
-                if (Rules::endless || attempts_left() > 0)
+                if (attempts_left() > 0)
                 {
-                    attempt_ += Rules::endless ? 0 : 1;
+                    ++attempt_;
                     restart_level();
                 }
                 else

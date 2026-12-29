@@ -17,7 +17,6 @@ struct Rules
     using LevelData = circus::LevelData;
     using Tunables = circus::Tunables;
     using Event = circus::Event;
-    static constexpr bool endless = false;
 
     static const MinigameInfo& info();
     static Tunables read_tunables(const KvDocument& config);

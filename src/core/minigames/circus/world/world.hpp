@@ -34,8 +34,7 @@ enum class EventKind
     PodiumHit,   // ran into the side of the podium: the level starts over
     MiceRun,     // a pack of mice sets off after the elephant: "pee-pee-pee" (CEL-00057)
     MicePassed,  // the pack ran under the salto backward
-    MiceHit,     // the mice hit the legs: the level starts over; on the street a fright, in its
-                 // fight a heart
+    MiceHit,     // the mice hit the legs: the level starts over; in the fight a heart
     // The fight with the clown (CEL-00138):
     ClownThrow, // he throws the next thing to jump over
     ClownHit,   // the mice ran into his leg: the next stage
@@ -141,8 +140,6 @@ public:
     // out: before that A gets it up and the fight goes on from the same place.
     bool failed() const;
 
-    // Caught by the mice of the street, still on four legs: A has to be pressed anew.
-    bool frightened() const;
     // Owner (2026-12-29, CEL-00171): hit in the fight on the street, the elephant cries for a while
     // and walks on.
     bool crying() const;
@@ -180,9 +177,6 @@ private:
     void check_podium(std::vector<Event>& events);
     void run_mice(double dt, std::vector<Event>& events);
     void run_away(double dt);
-    // The mice of the street caught the elephant: nothing is lost, it only gets a fright and is
-    // on four legs until A is pressed again. TODO(CEL-00173): ask Polina.
-    void get_a_fright(std::vector<Event>& events);
     // Up - a lane farther, Down - a lane nearer; in a jump too.
     void change_lane(const InputFrame& input);
     void step_over(double dt);
@@ -239,7 +233,6 @@ private:
     Cheer cheer_;
     double time_ = 0.0;
     bool finished_ = false;
-    bool frightened_ = false;
     double crying_ = 0.0; // seconds left
     std::optional<Knocked> knocked_;
 };

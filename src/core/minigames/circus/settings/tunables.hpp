@@ -50,7 +50,7 @@ struct Tunables
     // seconds are left before the next "Alle-op!" - the voices must not pile up.
     double praise_room = 0.8;
 
-    // Owner (2026-12-29, CEL-00027): the points of the street are for food.
+    // Owner (2026-12-29, CEL-00027): the points of the street for food.
     // TODO(CEL-00173): how many, and is a burger worth more than a banana.
     double food_points = 5.0;
     // TODO(CEL-00173): how long the step to the next lane takes, seconds.

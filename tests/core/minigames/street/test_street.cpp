@@ -404,21 +404,39 @@ TEST(Street, TheSaltoBackwardLetsMiceOnEveryLaneRunUnder)
     EXPECT_EQ(stepped.count(EventKind::MiceHit), 1);
 }
 
-TEST(Street, CaughtByMiceTheElephantOnlyStopsUntilAIsPressedAgain)
+// Owner (2026-12-29): caught by the mice is a lost attempt, as in the circus.
+TEST(Street, CaughtByMiceTheLevelStartsOverMinusAnAttempt)
 {
-    LevelData level = street_with_mice(std::nullopt);
-    level.objects.insert(level.objects.begin(), Food{6.0, middle_lane});
-    Walk walk{level};
-    walk.hold({GameButton::A}, 6.0);
-    EXPECT_EQ(walk.count(EventKind::MiceHit), 1);
-    EXPECT_FALSE(walk.world.failed());
-    EXPECT_EQ(walk.world.elephant().state, ElephantState::Standing);
-    EXPECT_EQ(walk.points, 5);
-    EXPECT_TRUE(walk.world.frightened());
-    walk.hold({}, 0.1);
-    walk.walk_to(level.length + 1.0);
-    EXPECT_FALSE(walk.world.frightened());
-    EXPECT_TRUE(walk.world.finished());
+    using StreetGame = ce::core::LevelGame<ce::core::street::Rules>;
+    Campaign campaign;
+    campaign.levels = {"mice"};
+    StreetGame game{campaign, [](const std::filesystem::path&)
+                    {
+                        LevelData level = street_with_mice(std::nullopt);
+                        level.objects.insert(level.objects.begin(), Food{6.0, middle_lane});
+                        return level;
+                    }};
+    InputTracker tracker;
+    for (int lost = 1; lost <= game.attempt_count(); ++lost)
+    {
+        SCOPED_TRACE(lost);
+        EXPECT_EQ(game.attempt(), lost);
+        for (int i = 0; i < 5000 && game.phase() == GamePhase::Playing; ++i)
+        {
+            ButtonsDown down{};
+            down[static_cast<std::size_t>(GameButton::A)] = i > 5;
+            game.step(tracker.next(down), dt);
+        }
+        ASSERT_EQ(game.phase(), GamePhase::LevelFailed);
+        EXPECT_EQ(game.world().elephant().state, ElephantState::Fallen);
+        EXPECT_EQ(game.level_score(), 5);
+        for (int i = 0; i < 1000 && game.phase() == GamePhase::LevelFailed; ++i)
+        {
+            game.step(tracker.next(ButtonsDown{}), dt);
+        }
+    }
+    EXPECT_EQ(game.phase(), GamePhase::GameOver);
+    EXPECT_EQ(game.score(), 0);
 }
 
 // Owner (2026-12-29): only who is not on their rails has nothing to fear, four legs do not help.
@@ -431,10 +449,11 @@ TEST(Street, MiceCatchAnElephantOnFourLegsOnTheirLaneOnly)
         Walk walk{street_with_mice(lane)};
         walk.walk_to(8.1);
         walk.hold({}, 3.0);
-        ASSERT_EQ(walk.world.elephant().state, ElephantState::Standing);
+        EXPECT_EQ(walk.world.elephant().state,
+                  caught ? ElephantState::Fallen : ElephantState::Standing);
         EXPECT_EQ(walk.count(EventKind::MiceRun), 1);
         EXPECT_EQ(walk.count(EventKind::MiceHit), caught ? 1 : 0);
-        EXPECT_EQ(walk.world.frightened(), caught);
+        EXPECT_EQ(walk.world.failed(), caught);
     }
 }
 
@@ -463,9 +482,8 @@ TEST(Street, MiceCatchTheElephantLandingInAJumpForward)
     walk.hold({GameButton::A}, 2.0);
     EXPECT_EQ(walk.count(EventKind::MiceHit), 1);
     EXPECT_EQ(walk.count(EventKind::Landed), 0); // caught in the air
-    EXPECT_EQ(walk.world.elephant().state, ElephantState::Standing);
     EXPECT_DOUBLE_EQ(walk.world.elephant().y, 0.0);
-    EXPECT_FALSE(walk.world.failed());
+    EXPECT_TRUE(walk.world.failed());
 }
 
 TEST(Street, LanesOfMiceAreOnlyOnTheStreet)
@@ -659,7 +677,6 @@ TEST(Street, MiceThatCatchTheElephantMissTheClown)
     EXPECT_EQ(walk.world.fight()->legs, 0);
     EXPECT_EQ(walk.world.fight()->stage, 0U);
     EXPECT_EQ(walk.world.elephant().state, ElephantState::Walking);
-    EXPECT_FALSE(walk.world.frightened());
     // The next pack comes, and this time it is let past.
     while (walk.count(EventKind::MiceRun) < 2)
     {
@@ -733,6 +750,121 @@ TEST(Street, WaitingForMiceOnEveryLaneInTheFightCostsTheLastHeartToo)
     EXPECT_EQ(walk.world.fight()->legs, 0);
 }
 
+// Owner (2026-12-29): points for jumping over things on the street too, as in the circus.
+TEST(Street, AThingJumpedOverBringsPointsAndAThingWalkedPastDoesNot)
+{
+    LevelData level = the_fight();
+    level.clown->stages.front().throws = {8.0};
+    level.clown->stages.front().mice.x = 100.0;
+    const double x = level.start_x + 8.0;
+    const Tunables tunables;
+    // The two buttons take two steps: this much earlier is right on time.
+    constexpr double exact = -2.0 * dt;
+    for (const double late : {-0.1, exact, 0.1})
+    {
+        SCOPED_TRACE(late);
+        Walk over{level};
+        over.walk_to(level.start_x + 0.1);
+        over.jump_for(x, late);
+        over.hold({GameButton::A}, 1.5);
+        EXPECT_EQ(over.world.fight()->hearts, 3);
+        EXPECT_EQ(over.count(EventKind::SaltoDone), 1);
+        EXPECT_GT(over.points, tunables.salto_score(1));
+        EXPECT_LE(over.points, tunables.salto_score(1) + 3);
+        EXPECT_EQ(over.points == tunables.salto_score(1) + 3, late == exact);
+    }
+
+    // Over it and then aside, still in the air: jumped over all the same. Aside before it: not.
+    for (const double aside : {0.05, 0.3})
+    {
+        SCOPED_TRACE(aside);
+        Walk turned{level};
+        turned.walk_to(level.start_x + 0.1);
+        turned.jump_for(x, 0.0);
+        turned.hold({GameButton::A}, aside * tunables.air_time());
+        turned.tap(GameButton::Up);
+        turned.hold({GameButton::A}, 1.5);
+        EXPECT_EQ(turned.count(EventKind::HoopPassed), 1);
+        EXPECT_EQ(turned.points > 0, aside > 0.1);
+    }
+
+    Walk past{level};
+    past.walk_to(level.start_x + 4.0);
+    past.tap(GameButton::Up);
+    past.walk_to(x + 2.0);
+    EXPECT_EQ(past.count(EventKind::HoopPassed), 1);
+    EXPECT_EQ(past.points, 0);
+
+    // Down beside it before it is behind: jumped over too. Down onto it: a heart and no points.
+    for (const bool aside : {true, false})
+    {
+        SCOPED_TRACE(aside);
+        Walk early{level};
+        early.walk_to(level.start_x + 0.1);
+        early.jump_for(x - 0.72, 0.0);
+        early.hold({GameButton::A}, 0.6 * tunables.air_time());
+        if (aside)
+        {
+            early.tap(GameButton::Up);
+        }
+        early.hold({GameButton::A}, 1.5);
+        EXPECT_EQ(early.world.fight()->hearts, aside ? 3 : 2);
+        EXPECT_EQ(early.points > 0, aside);
+    }
+
+    // A jump on another lane is not a jump over it.
+    Walk beside{level};
+    beside.walk_to(level.start_x + 4.0);
+    beside.tap(GameButton::Up);
+    beside.jump_for(x, 0.0);
+    beside.hold({GameButton::A}, 1.5);
+    EXPECT_EQ(beside.count(EventKind::HoopPassed), 1);
+    EXPECT_EQ(beside.count(EventKind::Landed), 1);
+    EXPECT_EQ(beside.points, 0);
+}
+
+TEST(Street, MiceJumpedOverBringPointsAndMiceOfAnotherLaneDoNot)
+{
+    const auto points_over = [](std::optional<int> lane, double aside = -1.0)
+    {
+        Walk walk{street_with_mice(lane)};
+        walk.walk_to(8.1);
+        // The salto at the moment the pack of any lane is right under it.
+        while (walk.count(EventKind::Jumped) == 0)
+        {
+            const MicePack& pack = walk.world.mice().front();
+            const double way = pack.speed * walk.world.tunables().air_time() / 2.0;
+            if (pack.front - Mice::length / 2.0 >= walk.world.elephant().x - way)
+            {
+                walk.salto_backward();
+            }
+            walk.step({GameButton::A});
+        }
+        if (aside >= 0.0)
+        {
+            walk.hold({GameButton::A}, aside * walk.world.tunables().air_time());
+            walk.tap(GameButton::Up);
+        }
+        walk.hold({GameButton::A}, 2.0);
+        EXPECT_EQ(walk.count(EventKind::MicePassed), 1);
+        return walk.points;
+    };
+    EXPECT_EQ(points_over(std::nullopt), Tunables{}.salto_score(1));
+    EXPECT_EQ(points_over(middle_lane), Tunables{}.salto_score(1));
+    EXPECT_EQ(points_over(far_lane), 0);
+    // Aside in the air once they are under it.
+    EXPECT_EQ(points_over(middle_lane, 0.45), Tunables{}.salto_score(1));
+    // From their side onto their lane when they are almost past.
+    EXPECT_EQ(points_over(far_lane, 0.45), 0);
+
+    Walk nothing{street({}, 60.0)};
+    nothing.walk_to(5.0);
+    nothing.salto();
+    nothing.hold({GameButton::A}, 2.0);
+    EXPECT_EQ(nothing.count(EventKind::Landed), 1);
+    EXPECT_EQ(nothing.points, 0);
+}
+
 TEST(Street, TheClownKeepsToTheLaneOfTheElephant)
 {
     Walk walk{the_fight()};
@@ -745,7 +877,7 @@ TEST(Street, TheClownKeepsToTheLaneOfTheElephant)
     EXPECT_DOUBLE_EQ(walk.world.fight()->across, -0.5); // the middle is his too
 }
 
-TEST(Street, WithoutHeartsTheFightStartsOverAndNoAttemptIsSpent)
+TEST(Street, WithoutHeartsTheFightStartsOverMinusAnAttempt)
 {
     using StreetGame = ce::core::LevelGame<ce::core::street::Rules>;
     Campaign campaign;
@@ -755,7 +887,7 @@ TEST(Street, WithoutHeartsTheFightStartsOverAndNoAttemptIsSpent)
                         return the_fight();
                     }};
     InputTracker tracker;
-    for (int lost = 0; lost < 5; ++lost)
+    for (int lost = 1; lost < game.attempt_count(); ++lost)
     {
         SCOPED_TRACE(lost);
         for (int i = 0; i < 5000 && game.phase() == GamePhase::Playing; ++i)
@@ -770,7 +902,7 @@ TEST(Street, WithoutHeartsTheFightStartsOverAndNoAttemptIsSpent)
             game.step(tracker.next(ButtonsDown{}), dt);
         }
         ASSERT_EQ(game.phase(), GamePhase::Playing);
-        EXPECT_EQ(game.attempt(), 1);
+        EXPECT_EQ(game.attempt(), lost + 1);
         EXPECT_EQ(game.world().fight()->hearts, 3);
     }
 }

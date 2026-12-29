@@ -16,9 +16,6 @@ extern const MinigameInfo info;
 
 struct Rules : circus::Rules
 {
-    // Owner (2026-12-29): nobody loses on the street; without hearts the fight starts over.
-    static constexpr bool endless = true;
-
     static const MinigameInfo& info();
     // The elephant from the [circus.*] sections, the street itself from [street.game].
     static Tunables read_tunables(const KvDocument& config);

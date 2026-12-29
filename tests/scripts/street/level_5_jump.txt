@@ -1,0 +1,36 @@
+# The fight with the clown of the street (CEL-00177): the elephant jumps over the first throw and gets
+# points. When the level or tunables.hpp change, the presses have to be made again.
+
+[level]
+number = 5
+
+[press]
+at = 0.5000
+button = a
+
+[press]
+at = 3.3167
+button = x
+
+[release]
+at = 3.3333
+button = x
+
+[press]
+at = 3.3333
+button = b
+
+[release]
+at = 3.3500
+button = b
+
+[shot]
+at = 3.6917
+name = over_throw
+
+[shot]
+at = 4.3000
+name = points
+
+[end]
+at = 4.3833

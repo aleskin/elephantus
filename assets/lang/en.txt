@@ -147,7 +147,6 @@ walk = — walk on two legs
 jump = — jump
 lanes = — another lane
 over_mice = — over the mice
-fright = Eek, mice! Press {button} again
 then = then
 salto = — salto,
 backward = — backward
