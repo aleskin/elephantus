@@ -265,6 +265,65 @@ TEST(World, ExactnessIsAShareOfTheTimeWhenTheJumpGetsOver)
     }
 }
 
+// Owner (2026-12-29, CEL-00168): as many spectators jump up as the exact jump brought points.
+TEST(World, SpectatorsCheerForAnExactJump)
+{
+    World world{level_with_hoop(14.0)};
+    Player player{world};
+    player.stand_up();
+    player.jump("a");
+    player.run(1.0, "a");
+    ASSERT_TRUE(player.saw(EventKind::SaltoDone));
+    EXPECT_EQ(world.cheer().spectators, 0);
+
+    const Tunables& t = world.tunables();
+    while (world.elephant().x + 3.0 * t.walk_speed * dt < 14.0 - t.walk_speed * t.air_time() / 2.0)
+    {
+        player.run(dt, "a");
+    }
+    player.events.clear();
+    player.jump("a");
+    while (!player.saw(EventKind::SaltoDone))
+    {
+        EXPECT_EQ(world.cheer().spectators, 0);
+        player.run(dt, "a");
+    }
+    EXPECT_EQ(world.cheer().spectators, 3);
+    EXPECT_DOUBLE_EQ(world.cheer().x, world.elephant().x);
+    EXPECT_DOUBLE_EQ(world.cheer().age, 0.0);
+    player.run(0.5, "a");
+    EXPECT_NEAR(world.cheer().age, 0.5, 1e-9);
+}
+
+TEST(World, FewerSpectatorsForALessExactJumpAndNoneForAFall)
+{
+    LevelData data = level(60.0, 2.0);
+    data.objects = {Hoop{14.0}, Hoop{24.0}, Hoop{34.0}};
+    World world{data};
+    Player player{world};
+    player.stand_up();
+    const Tunables& t = world.tunables();
+    const auto jump_late = [&](double hoop_x, double late)
+    {
+        const double start = hoop_x + t.walk_speed * (late - t.air_time() / 2.0);
+        while (!world.failed() && world.elephant().x + 3.0 * t.walk_speed * dt < start)
+        {
+            player.run(dt, "a");
+        }
+        player.jump("a");
+        player.run(t.air_time() + 2.0 * dt, "a");
+    };
+    jump_late(14.0, 0.05);
+    EXPECT_EQ(world.cheer().spectators, 2);
+    jump_late(24.0, 0.13);
+    EXPECT_EQ(world.cheer().spectators, 1);
+    const double age = world.cheer().age;
+    jump_late(34.0, 0.2);
+    EXPECT_TRUE(world.failed());
+    EXPECT_EQ(world.cheer().spectators, 1);
+    EXPECT_GT(world.cheer().age, age + 1.0);
+}
+
 TEST(World, ASpeedUpOverTheHoopDoesNotChangeTheExactness)
 {
     LevelData data = level_with_hoop(14.0);

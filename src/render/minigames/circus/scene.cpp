@@ -58,7 +58,10 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
     BeginMode3D(camera);
     if (const LocationView* location = find_location(level.location))
     {
-        const PlaceContext place{props.audience, static_cast<float>(focus_x), world.time(), stage};
+        const core::circus::Cheer& cheer = world.cheer();
+        const PlaceContext place{props.audience, static_cast<float>(focus_x), world.time(), stage,
+                                 HallCheer{cheer.spectators, static_cast<float>(cheer.x),
+                                           static_cast<float>(cheer.age)}};
         location->draw(level, place);
     }
     {

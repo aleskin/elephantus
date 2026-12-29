@@ -182,6 +182,11 @@ const std::optional<ClownFight>& World::fight() const
     return fight_;
 }
 
+const Cheer& World::cheer() const
+{
+    return cheer_;
+}
+
 void World::hold()
 {
     previous_elephant_ = elephant_;
@@ -191,6 +196,7 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
 {
     std::vector<Event> events;
     previous_elephant_ = elephant_;
+    cheer_.age += dt;
     if (finished_)
     {
         elephant_.greeting += dt;
@@ -283,6 +289,10 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         }
         events.push_back(
             Event{EventKind::SaltoDone, salto_hoops_, salto_speed_ups_, salto_exactness_});
+        if (salto_exactness_ > 0)
+        {
+            cheer_ = Cheer{salto_exactness_, elephant_.x};
+        }
         if (salto_hoops_ == 0 && !on_podium_ && room_for_praise())
         {
             events.push_back(Event{EventKind::FreeTrick});

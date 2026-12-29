@@ -50,6 +50,19 @@ constexpr float seat_step = 0.95f;
 constexpr float spectator_height = 1.05f;
 constexpr float spectator_back = 0.45f;
 constexpr float hop_height = 0.05f;
+// The spectators who jump up for an exact jump (CEL-00168): so many jumps in so many seconds,
+// metres up. The first place is for one spectator, the others join in; each in a row of its own.
+constexpr float cheer_time = 1.2f;
+constexpr float cheer_jumps = 2.0f;
+constexpr float cheer_height = 0.9f;
+struct CheerPlace
+{
+    int row;
+    float seats_ahead;
+};
+constexpr std::array<CheerPlace, 3> cheer_places = {{{1, 2.0f}, {0, 5.0f}, {2, 7.0f}}};
+// Nobody there, or two people in one picture: the next seats are tried.
+constexpr int cheer_search = 12;
 constexpr float wall_gap = 0.6f;
 constexpr float wall_height = 18.0f;
 constexpr float stripe_width = 1.6f;
@@ -153,7 +166,90 @@ void draw_wall(const HallView& view, Range seen, float wall_z)
     }
 }
 
-void draw_row(Audience& audience, const HallView& view, Range seen, int row)
+bool is_wide(const Texture2D& picture)
+{
+    return static_cast<float>(picture.width) > wide_picture * static_cast<float>(picture.height);
+}
+
+// A wide picture (two people) sits only on an even seat and takes the next one too.
+const Texture2D* picked_for(Audience& audience, int row, int seat)
+{
+    const std::vector<Texture2D>& pictures = audience.people();
+    const std::vector<Texture2D>& guests = audience.guests();
+    const std::uint32_t hash = seat_hash(row, seat);
+    if (pictures.empty() || hash % 100U < empty_seat_percent)
+    {
+        return nullptr;
+    }
+    const bool pair_here = seat % 2 == 0 && (hash / 7U) % 100U < pair_percent;
+    if (!pair_here && !guests.empty() && (hash / 13U) % 1000U < guest_permille)
+    {
+        return &guests[(hash / 13000U) % guests.size()];
+    }
+    const std::size_t first_pick = (hash / 100U) % pictures.size();
+    for (std::size_t k = 0; k < pictures.size(); ++k)
+    {
+        const Texture2D& picture = pictures[(first_pick + k) % pictures.size()];
+        if (is_wide(picture) == pair_here)
+        {
+            return &picture;
+        }
+    }
+    return &pictures[first_pick];
+}
+
+// Who sits here: nobody on an empty seat and on the second seat of a pair.
+const Texture2D* spectator_at(Audience& audience, int row, int seat)
+{
+    if (seat % 2 != 0)
+    {
+        const Texture2D* left = picked_for(audience, row, seat - 1);
+        if (left != nullptr && is_wide(*left))
+        {
+            return nullptr;
+        }
+    }
+    return picked_for(audience, row, seat);
+}
+
+struct Seat
+{
+    int row = 0;
+    int seat = 0;
+
+    bool operator==(const Seat&) const = default;
+};
+
+// Who jumps up for the cheer: next to the elephant, each at a place of its own.
+std::vector<Seat> cheering_seats(Audience& audience, const HallView& view)
+{
+    std::vector<Seat> seats;
+    if (view.cheer.age >= cheer_time)
+    {
+        return seats;
+    }
+    const std::size_t count =
+        std::min(cheer_places.size(), static_cast<std::size_t>(std::max(0, view.cheer.spectators)));
+    for (std::size_t i = 0; i < count; ++i)
+    {
+        const int from = static_cast<int>(
+            std::floor(view.cheer.x / (seat_step * view.scale) + cheer_places[i].seats_ahead));
+        for (int k = 0; k < cheer_search; ++k)
+        {
+            const Seat seat{cheer_places[i].row, from + k};
+            const Texture2D* one = spectator_at(audience, seat.row, seat.seat);
+            if (one != nullptr && !is_wide(*one))
+            {
+                seats.push_back(seat);
+                break;
+            }
+        }
+    }
+    return seats;
+}
+
+void draw_row(Audience& audience, const HallView& view, Range seen, int row,
+              const std::vector<Seat>& cheering)
 {
     const float s = view.scale;
     const float front_z = (first_row_z - row_depth * static_cast<float>(row)) * s;
@@ -161,61 +257,18 @@ void draw_row(Audience& audience, const HallView& view, Range seen, int row)
     const float depth = row_depth * s;
     const float length = seen.to - seen.from;
     const Color wood = (row % 2 == 0) ? wood_light : wood_dark;
-    DrawCube(Vector3{(seen.from + seen.to) / 2.0f, top / 2.0f, front_z - depth / 2.0f}, length,
-             top, depth, shade(wood, row * 8));
+    DrawCube(Vector3{(seen.from + seen.to) / 2.0f, top / 2.0f, front_z - depth / 2.0f}, length, top,
+             depth, shade(wood, row * 8));
 
-    const std::vector<Texture2D>& pictures = audience.people();
-    const std::vector<Texture2D>& guests = audience.guests();
-    if (pictures.empty())
-    {
-        return;
-    }
     const float step = seat_step * s;
     const float z = front_z - spectator_back * s;
     const unsigned char light = static_cast<unsigned char>(255 - row * 16);
     const Color tint{light, light, light, 255};
     const int first = static_cast<int>(std::floor(seen.from / step));
     const int last = static_cast<int>(std::ceil(seen.to / step));
-    const auto is_wide = [](const Texture2D& picture)
-    {
-        return static_cast<float>(picture.width) >
-               wide_picture * static_cast<float>(picture.height);
-    };
-    // A wide picture (two people) sits only on an even seat and takes the next one too.
-    const auto choice = [&](int seat) -> const Texture2D*
-    {
-        const std::uint32_t hash = seat_hash(row, seat);
-        if (hash % 100U < empty_seat_percent)
-        {
-            return nullptr;
-        }
-        const bool pair_here = seat % 2 == 0 && (hash / 7U) % 100U < pair_percent;
-        if (!pair_here && !guests.empty() && (hash / 13U) % 1000U < guest_permille)
-        {
-            return &guests[(hash / 13000U) % guests.size()];
-        }
-        const std::size_t first_pick = (hash / 100U) % pictures.size();
-        for (std::size_t k = 0; k < pictures.size(); ++k)
-        {
-            const Texture2D& picture = pictures[(first_pick + k) % pictures.size()];
-            if (is_wide(picture) == pair_here)
-            {
-                return &picture;
-            }
-        }
-        return &pictures[first_pick];
-    };
     for (int seat = first; seat <= last; ++seat)
     {
-        if (seat % 2 != 0)
-        {
-            const Texture2D* left = choice(seat - 1);
-            if (left != nullptr && is_wide(*left))
-            {
-                continue;
-            }
-        }
-        const Texture2D* picture = choice(seat);
+        const Texture2D* picture = spectator_at(audience, row, seat);
         if (picture == nullptr)
         {
             continue;
@@ -225,8 +278,14 @@ void draw_row(Audience& audience, const HallView& view, Range seen, int row)
         const float jitter = (static_cast<float>(hash % 1000U) / 1000.0f - 0.5f) * 0.25f * s;
         const float x = (static_cast<float>(seat) + (wide ? 1.0f : 0.5f)) * step + jitter;
         const float phase = static_cast<float>(hash % 628U) / 100.0f;
+        const bool cheers =
+            std::find(cheering.begin(), cheering.end(), Seat{row, seat}) != cheering.end();
         const float hop =
-            hop_height * s * std::max(0.0f, std::sin(static_cast<float>(view.time) * 5.0f + phase));
+            s *
+            (cheers
+                 ? cheer_height * std::abs(std::sin(view.cheer.age / cheer_time * cheer_jumps * PI))
+                 : hop_height *
+                       std::max(0.0f, std::sin(static_cast<float>(view.time) * 5.0f + phase)));
         draw_picture(*picture, Vector3{x, top - 0.05f * s + hop, z}, spectator_height * s, tint);
     }
 }
@@ -298,9 +357,10 @@ void draw_circus_hall(Audience& audience, const HallView& view)
         (first_row_z - row_depth * static_cast<float>(rows) - wall_gap) * s;
 
     draw_wall(view, seen, wall_z);
+    const std::vector<Seat> cheering = cheering_seats(audience, view);
     for (int row = rows - 1; row >= 0; --row)
     {
-        draw_row(audience, view, seen, row);
+        draw_row(audience, view, seen, row, cheering);
     }
     draw_front(view, seen, total_from, total_to);
 }

@@ -30,6 +30,14 @@ private:
     bool guests_loaded_ = false;
 };
 
+// `spectators` of the front rows jump up near `x` (CEL-00168).
+struct HallCheer
+{
+    int spectators = 0;
+    float x = 0.0f;
+    float age = 0.0f; // seconds since they jumped up
+};
+
 // Where and how big the hall is drawn: the elephant's arena is 1, the small snake and parrot
 // get a smaller hall closer to the camera.
 struct HallView
@@ -41,6 +49,7 @@ struct HallView
     // Only what is near the camera is drawn.
     float focus_x = 0.0f;
     double time = 0.0;
+    HallCheer cheer{};
 };
 
 // The circus around a mini-game (CEL-00113, SPEC «Мир и графика», palette art/style.md): sand

@@ -11,13 +11,14 @@ namespace ce::render::circus
 {
 
 // What a place may need besides the level: the spectators' pictures, where the camera is, time,
-// where the elephant's line is.
+// where the elephant's line is, who cheers.
 struct PlaceContext
 {
     Audience& audience;
     float focus_x;
     double time;
     StageLine stage;
+    HallCheer cheer{};
 };
 
 // The look of a place: floor, walls, background; what lies on the path - on `stage`. Drawn

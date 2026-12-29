@@ -77,6 +77,15 @@ struct ClownFight
     double down_for = 0.0;       // how long it has been down after a lost heart
 };
 
+// Spectators who jump up for an exact jump (owner, 2026-12-29, CEL-00168): as many as the points
+// it brought.
+struct Cheer
+{
+    int spectators = 0;
+    double x = 0.0;   // where the elephant landed
+    double age = 0.0; // seconds since then
+};
+
 // One level being played: the elephant, the objects and the rules from SPEC.md.
 class World
 {
@@ -97,6 +106,8 @@ public:
     const std::optional<Podium>& podium() const;
     // The fight, on a level with [clown].
     const std::optional<ClownFight>& fight() const;
+    // For the last exact jump; no spectators before the first one.
+    const Cheer& cheer() const;
     // Walking speed now: the walk speed plus the level's speed_up for every speed-up.
     double speed() const;
     // How many times the level has sped up so far (CEL-00072): one for every hoop passed,
@@ -177,6 +188,7 @@ private:
     std::optional<Leap> leap_; // the jump going on is onto the clown
     bool landed_ = false;     // the jump ended in this step
     bool on_podium_ = false;  // ... on top of the podium
+    Cheer cheer_;
     double time_ = 0.0;
     bool finished_ = false;
 };

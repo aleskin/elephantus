@@ -12,7 +12,8 @@ namespace ce::render::circus
 void draw_arena(const core::circus::LevelData& level, const PlaceContext& context)
 {
     const float length = static_cast<float>(level.length);
-    draw_circus_hall(context.audience, HallView{1.0f, 0.0f, length, context.focus_x, context.time});
+    draw_circus_hall(context.audience,
+                     HallView{1.0f, 0.0f, length, context.focus_x, context.time, context.cheer});
     // The white finish line, unless the level ends on a podium or the fallen clown.
     const bool podium = level.clown.has_value() || std::any_of(level.objects.begin(), level.objects.end(),
                                     [](const core::circus::LevelObject& object)
