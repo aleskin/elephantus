@@ -30,6 +30,7 @@ hint = Up / down — choose     Left / right — language     A — next     B �
 [minigame]
 circus = Circus Elephant
 snake = Snake and Parrot
+chase = Snake and Parrot: the Chase
 
 [title]
 press = Press A
@@ -152,6 +153,17 @@ crawl = — crawl
 over_low = — over low ones
 under_bar = — under the bar
 under_top = — under high ones
+
+[chase]
+ready = Get ready!
+snake_keys = Snake: W A S D
+parrot_keys = Parrot: arrows
+pads = or two gamepads
+snake_won = The snake hugged the parrot!
+time_up = The parrot got away!
+no_lives = The snake is tired of bumping. The parrot wins!
+next = Space — one more round
+score = Snake {snake} : {parrot} Parrot
 
 [dev]
 levels = level   R: restart

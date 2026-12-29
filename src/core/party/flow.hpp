@@ -125,6 +125,8 @@ public:
 
 private:
     std::size_t item_count() const;
+    // To the next mini-game with points, `step` of them to the right.
+    void turn_records(std::size_t step);
 
     std::vector<MinigameInfo> minigames_;
     Screen screen_ = Screen::Title;

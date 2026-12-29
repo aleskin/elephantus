@@ -61,7 +61,7 @@
    обновить `GAMES.md` (для игрока) и `README.md` (сборка, запуск; README — на английском).
 3. Следующая задача — так же. Останавливаться, когда упёрлись в решение Полины или владельца.
 4. Владелец спрашивает «что делать дальше» — напомнить про отложенные идеи мини-игр в
-   `TODO-next-sprint.md` (CEL-00059 — «Змея и попугай: догонялки» на двоих).
+   `TODO-next-sprint.md`.
 
 **В. Готов играбельный шаг**
 Сказать владельцу, что именно Полине попробовать в игре и о чём её спросить после (1–3 простых
@@ -435,6 +435,9 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
     level/                 LevelData (место, длина, предметы), загрузка уровня, список уровней
     world/                 World::step(input, dt) — слоник + предметы + правила → события
     game/                  ход игры: уровень идёт → упал — уровень сначала / пройден → следующий
+  minigames/chase/         «Змея и попугай: догонялки» на двоих, ce::core::chase (CEL-00059): maze —
+                           случайный лабиринт, world — раунд, chase — раунды подряд; баланс — боты в tests/core/minigames/chase
+                           (CE_CHASE_ROUNDS=800 ./build/elephant_tests --gtest_filter='ChaseBalance*')
 src/render/                raylib: рисование
   camera                   камера сбоку, следует по x
   text                     шрифт игры с кириллицей (GameFont), draw_text / measure_text — все надписи через них
@@ -455,6 +458,7 @@ src/render/                raylib: рисование
     mice_view              стая мышей: кадры бега из assets/sprites/mouse_poses, иначе серые шары
     locations/             одно место — один файл: arena, позже street, …; реестр по имени
     obstacles/             вид обруча — один файл: stand, drum, позже клоун, лев, …; реестр по имени
+  minigames/chase/         ce::render::chase: вид сверху, 2D — scene (лабиринт, змея, попугай), hud
 src/input/                 клавиатура и джойстики (raylib) → ButtonsDown по привязкам core::Controls;
                            menu — кнопки меню (стрелки, A/B, Esc/Start — выйти из мини-игры)
 src/sound/                 звуки, сделанные кодом при старте, и голоса диктора и клоуна из assets/sounds/voice/, крики попугая и змеи из assets/sounds/animals/: Cue — какой звук, Tune — какая музыка (assets/sounds/music/), Sounds — играть

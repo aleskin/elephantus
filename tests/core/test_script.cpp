@@ -119,3 +119,21 @@ TEST(Script, BundledScriptsLoad)
     }
     EXPECT_GT(count, 0);
 }
+
+TEST(ScriptPlayer, EveryPlayerHasHisOwnButtons)
+{
+    ScriptPlayer player{script_from("[press]\nat = 0\nbutton = a\n"
+                                    "[press]\nat = 0\nbutton = b\nplayer = 2\n"
+                                    "[end]\nat = 1\n")};
+    EXPECT_TRUE(player.buttons()[index(GameButton::A)]);
+    EXPECT_FALSE(player.buttons()[index(GameButton::B)]);
+    EXPECT_FALSE(player.buttons(1)[index(GameButton::A)]);
+    EXPECT_TRUE(player.buttons(1)[index(GameButton::B)]);
+    for (const char* wrong : {"0", "5", "1.5"})
+    {
+        EXPECT_THROW(script_from(std::string{"[press]\nat = 0\nbutton = a\nplayer = "} + wrong +
+                                 "\n[end]\nat = 1\n"),
+                     KvError)
+            << wrong;
+    }
+}

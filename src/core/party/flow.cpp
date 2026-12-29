@@ -57,6 +57,18 @@ const MinigameInfo& PartyFlow::chosen() const
     return minigames_[list_cursor_];
 }
 
+void PartyFlow::turn_records(std::size_t step)
+{
+    for (std::size_t tries = 0; tries < minigames_.size(); ++tries)
+    {
+        records_cursor_ = (records_cursor_ + step) % minigames_.size();
+        if (minigames_[records_cursor_].has_points)
+        {
+            return;
+        }
+    }
+}
+
 const MinigameInfo& PartyFlow::records_minigame() const
 {
     return minigames_[records_cursor_];
@@ -175,11 +187,11 @@ void PartyFlow::input(const MenuInput& input)
     case Screen::HighScores:
         if (input.left)
         {
-            records_cursor_ = (records_cursor_ + minigames_.size() - 1) % minigames_.size();
+            turn_records(minigames_.size() - 1);
         }
         if (input.right)
         {
-            records_cursor_ = (records_cursor_ + 1) % minigames_.size();
+            turn_records(1);
         }
         if (input.confirm || input.back)
         {

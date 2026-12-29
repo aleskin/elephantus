@@ -1,5 +1,6 @@
 #include "core/input/combo.hpp"
 #include "core/input/input_frame.hpp"
+#include "core/minigames/chase/chase.hpp"
 #include "core/minigames/circus/circus.hpp"
 #include "core/minigames/circus/game/game.hpp"
 #include "core/minigames/circus/settings/config.hpp"
@@ -43,7 +44,7 @@ namespace
 
 std::vector<MinigameInfo> minigames()
 {
-    return {ce::core::circus::info, ce::core::snake::info};
+    return {ce::core::circus::info, ce::core::snake::info, ce::core::chase::info};
 }
 
 GameConfig parse_game(std::string_view text)

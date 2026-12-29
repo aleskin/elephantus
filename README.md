@@ -135,7 +135,8 @@ on demand; they stay under that run's artifacts for 14 days.
 - **`--level N`** — the mini-game starts at level N (1 is the first); both in the game and in a
   script.
 - **`--script FILE`** — play a script of button presses in a hidden window and save shots to
-  `--shots DIR`; **`--minigame ID`** — which mini-game: `circus` (default) or `snake`.
+  `--shots DIR`; **`--minigame ID`** — which mini-game: `circus` (default), `snake` or
+  `chase` (for two; `player = 2` in a script presses for the second one).
 - **`--screens DIR`** — save a shot of every menu screen to `DIR` and exit.
 - **`--lang CODE`** — the language of the game texts for this run, for example `en` or `ru`
   (a file `assets/lang/CODE.txt`).

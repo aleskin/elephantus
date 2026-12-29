@@ -6,6 +6,11 @@
 namespace ce::core
 {
 
+int players_of(PlayStyle style)
+{
+    return style == PlayStyle::Together ? 2 : 1;
+}
+
 bool fits(PlayStyle style, MinigameSetup setup)
 {
     if (style == PlayStyle::Turns)

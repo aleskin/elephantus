@@ -13,7 +13,9 @@
 #include <raylib.h>
 
 #include <algorithm>
+#include <cstddef>
 #include <iostream>
+#include <random>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -287,6 +289,43 @@ GameApp::Pressed GameApp::read_input()
     return pressed;
 }
 
+std::vector<core::ButtonsDown> GameApp::players_down(const core::ButtonsDown& down)
+{
+    const int count = core::players_of(flow_.chosen().style);
+    if (count == 1)
+    {
+        return {down};
+    }
+    deal_gamepads(static_cast<std::size_t>(count));
+    std::vector<core::ButtonsDown> players;
+    for (int player = 0; player < count; ++player)
+    {
+        players.push_back(input::read_keyboard_of(player));
+        if (const std::optional<int> pad = player_pads_[static_cast<std::size_t>(player)])
+        {
+            input::read_one_gamepad(*pad, players.back());
+        }
+    }
+    return players;
+}
+
+void GameApp::deal_gamepads(std::size_t players)
+{
+    for (const int pad : input::gamepad_numbers())
+    {
+        const auto end = player_pads_.begin() + static_cast<std::ptrdiff_t>(players);
+        if (std::find(player_pads_.begin(), end, pad) != end)
+        {
+            continue;
+        }
+        const auto free = std::find(player_pads_.begin(), end, std::nullopt);
+        if (free != end)
+        {
+            *free = pad;
+        }
+    }
+}
+
 void GameApp::play_minigame(const core::ButtonsDown& down, double seconds)
 {
     if (!running_)
@@ -301,17 +340,25 @@ void GameApp::play_minigame(const core::ButtonsDown& down, double seconds)
         flow_.minigame_over(pending_record_.has_value());
         return;
     }
-    if (wait_for_release_ && !any_down(down))
+    std::vector<core::ButtonsDown> players = players_down(down);
+    for (std::size_t player = 0; player < players.size(); ++player)
     {
-        wait_for_release_ = false;
+        wait_for_release_[player] = wait_for_release_[player] && any_down(players[player]);
+        if (wait_for_release_[player])
+        {
+            players[player] = core::ButtonsDown{};
+        }
     }
-    const core::ButtonsDown game_down = wait_for_release_ ? core::ButtonsDown{} : down;
     dev_level_keys(running_->game());
     const int steps = clock_.advance(seconds);
     for (int i = 0; i < steps; ++i)
     {
-        const core::InputFrame input = tracker_.next(game_down);
-        running_->game().step({&input, 1}, clock_.dt());
+        std::vector<core::InputFrame> frames;
+        for (std::size_t player = 0; player < players.size(); ++player)
+        {
+            frames.push_back(trackers_[player].next(players[player]));
+        }
+        running_->game().step(frames, clock_.dt());
     }
     for (const sound::Cue cue : running_->take_cues())
     {
@@ -335,8 +382,9 @@ void GameApp::play_minigame(const core::ButtonsDown& down, double seconds)
 void GameApp::start_minigame()
 {
     const MinigameModule* module = find_minigame(flow_.chosen().id);
-    // TODO(CEL-00046): one player until players can join with their own controllers.
     core::MinigameSetup setup;
+    setup.players = core::players_of(module->info->style);
+    setup.seed = std::random_device{}();
     setup.record = records_.best(module->info->id);
     if (const core::RecordEntry* top = records_.top(module->info->id))
     {
@@ -346,8 +394,9 @@ void GameApp::start_minigame()
     setup.guests = core::hall_guests(cast_, module->info->id, progress_);
     running_ = module->start(assets_, config_.config().document, setup);
     clock_ = core::FixedStep{};
-    tracker_ = core::InputTracker{};
-    wait_for_release_ = true;
+    trackers_ = {};
+    wait_for_release_.fill(true);
+    player_pads_ = {};
 }
 
 void GameApp::end_run()

@@ -38,7 +38,7 @@ std::vector<Hero> heroes_of(std::string_view id, ScreenArt& art)
     {
         return {{&art.elephant, 1}};
     }
-    if (id == "snake")
+    if (id == "snake" || id == "chase")
     {
         return {{&art.snake, 3}, {&art.parrot, 2}};
     }

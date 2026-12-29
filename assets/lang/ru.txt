@@ -30,6 +30,7 @@ hint = Вверх / вниз — выбрать     Влево / вправо �
 [minigame]
 circus = Цирковой слоник
 snake = Змея и попугай
+chase = Змея и попугай: догонялки
 
 [title]
 press = Нажми A
@@ -152,6 +153,17 @@ crawl = — ползти
 over_low = — над низом
 under_bar = — под палкой
 under_top = — под верхом
+
+[chase]
+ready = Приготовились!
+snake_keys = Змея: W A S D
+parrot_keys = Попугай: стрелки
+pads = или два джойстика
+snake_won = Змея обняла попугая!
+time_up = Попугай убежал!
+no_lives = Змея устала врезаться. Попугай победил!
+next = Пробел — ещё раунд
+score = Змея {snake} : {parrot} Попугай
 
 [dev]
 levels = уровень   R: заново

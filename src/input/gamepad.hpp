@@ -17,6 +17,12 @@ namespace ce::input
 // either.
 void read_gamepads(const core::Controls& controls, core::ButtonsDown& down);
 
+// Adds the ways held on one gamepad (its d-pad or left stick) and A (the lower or right face
+// button) to `down`, for two players at the same time. `pad` is one of gamepad_numbers().
+void read_one_gamepad(int pad, core::ButtonsDown& down);
+// The numbers of the connected gamepads; one keeps its number while it is connected.
+std::vector<int> gamepad_numbers();
+
 // The gamepad button pressed in this frame on any gamepad, for "Settings" -> "Controls".
 std::optional<core::PadButton> pressed_pad_button();
 

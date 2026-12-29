@@ -1,0 +1,681 @@
+# A whole round played by two bots of tests/core/minigames/chase, up to the hug (CEL-00059):
+# player 1 is the snake, player 2 the parrot.
+[shot]
+at = 1
+name = ready
+
+[press]
+at = 2.0083
+button = up
+player = 2
+
+[press]
+at = 2.1167
+button = b
+player = 1
+
+[release]
+at = 2.3500
+button = up
+player = 2
+
+[release]
+at = 3.1583
+button = b
+player = 1
+
+[press]
+at = 3.1583
+button = down
+player = 1
+
+[release]
+at = 3.7750
+button = down
+player = 1
+
+[press]
+at = 3.7750
+button = b
+player = 1
+
+[press]
+at = 4.4083
+button = down
+player = 2
+
+[release]
+at = 4.4750
+button = down
+player = 2
+
+[press]
+at = 4.4750
+button = up
+player = 2
+
+[release]
+at = 4.5250
+button = up
+player = 2
+
+[press]
+at = 4.5250
+button = down
+player = 2
+
+[release]
+at = 4.7833
+button = down
+player = 2
+
+[release]
+at = 5.1417
+button = b
+player = 1
+
+[press]
+at = 5.1417
+button = down
+player = 1
+
+[release]
+at = 5.7750
+button = down
+player = 1
+
+[press]
+at = 5.7750
+button = b
+player = 1
+
+[release]
+at = 6.4500
+button = b
+player = 1
+
+[press]
+at = 6.4500
+button = down
+player = 1
+
+[release]
+at = 7.7750
+button = down
+player = 1
+
+[press]
+at = 7.7750
+button = b
+player = 1
+
+[press]
+at = 7.7917
+button = up
+player = 2
+
+[release]
+at = 8.6167
+button = up
+player = 2
+
+[press]
+at = 8.6167
+button = x
+player = 2
+
+[release]
+at = 9.0083
+button = b
+player = 1
+
+[press]
+at = 9.0083
+button = up
+player = 1
+
+[release]
+at = 9.3167
+button = x
+player = 2
+
+[press]
+at = 9.3167
+button = up
+player = 2
+
+[release]
+at = 9.6500
+button = up
+player = 2
+
+[press]
+at = 9.6500
+button = b
+player = 2
+
+[release]
+at = 10.1333
+button = b
+player = 2
+
+[press]
+at = 10.1333
+button = up
+player = 2
+
+[release]
+at = 10.1833
+button = up
+player = 1
+
+[press]
+at = 10.1833
+button = x
+player = 1
+
+[release]
+at = 10.7083
+button = up
+player = 2
+
+[press]
+at = 10.7083
+button = x
+player = 2
+
+[release]
+at = 10.7917
+button = x
+player = 1
+
+[press]
+at = 10.7917
+button = up
+player = 1
+
+[release]
+at = 11.2000
+button = x
+player = 2
+
+[press]
+at = 11.3583
+button = x
+player = 2
+
+[release]
+at = 11.5167
+button = up
+player = 1
+
+[press]
+at = 11.5167
+button = b
+player = 1
+
+[release]
+at = 12.1500
+button = b
+player = 1
+
+[press]
+at = 12.1500
+button = up
+player = 1
+
+[release]
+at = 12.7417
+button = up
+player = 1
+
+[press]
+at = 12.7417
+button = x
+player = 1
+
+[release]
+at = 12.8917
+button = x
+player = 2
+
+[press]
+at = 12.8917
+button = down
+player = 2
+
+[release]
+at = 13.2583
+button = down
+player = 2
+
+[release]
+at = 14.1583
+button = x
+player = 1
+
+[press]
+at = 14.1583
+button = down
+player = 1
+
+[press]
+at = 14.6833
+button = up
+player = 2
+
+[release]
+at = 14.7917
+button = down
+player = 1
+
+[press]
+at = 14.7917
+button = x
+player = 1
+
+[release]
+at = 15.0333
+button = up
+player = 2
+
+[press]
+at = 15.0333
+button = x
+player = 2
+
+[release]
+at = 16.0417
+button = x
+player = 2
+
+[press]
+at = 16.0417
+button = down
+player = 2
+
+[release]
+at = 16.5167
+button = down
+player = 2
+
+[press]
+at = 16.5167
+button = x
+player = 2
+
+[release]
+at = 16.7417
+button = x
+player = 1
+
+[press]
+at = 16.7417
+button = up
+player = 1
+
+[release]
+at = 17.2083
+button = up
+player = 1
+
+[press]
+at = 17.2083
+button = x
+player = 1
+
+[release]
+at = 17.5750
+button = x
+player = 2
+
+[press]
+at = 17.5750
+button = down
+player = 2
+
+[release]
+at = 18.4750
+button = x
+player = 1
+
+[press]
+at = 18.4750
+button = down
+player = 1
+
+[release]
+at = 19.1250
+button = down
+player = 2
+
+[release]
+at = 19.2000
+button = down
+player = 1
+
+[press]
+at = 19.2000
+button = x
+player = 1
+
+[release]
+at = 19.8500
+button = x
+player = 1
+
+[press]
+at = 19.8500
+button = down
+player = 1
+
+[press]
+at = 21.0250
+button = up
+player = 2
+
+[release]
+at = 21.8250
+button = down
+player = 1
+
+[press]
+at = 21.8250
+button = x
+player = 1
+
+[release]
+at = 22.4917
+button = x
+player = 1
+
+[press]
+at = 22.4917
+button = up
+player = 1
+
+[release]
+at = 22.8750
+button = up
+player = 2
+
+[press]
+at = 22.8750
+button = b
+player = 2
+
+[release]
+at = 24.9583
+button = b
+player = 2
+
+[press]
+at = 24.9583
+button = down
+player = 2
+
+[release]
+at = 25.1167
+button = down
+player = 2
+
+[press]
+at = 25.1167
+button = b
+player = 2
+
+[release]
+at = 25.2583
+button = up
+player = 1
+
+[press]
+at = 25.2583
+button = b
+player = 1
+
+[release]
+at = 25.9417
+button = b
+player = 2
+
+[press]
+at = 25.9417
+button = down
+player = 2
+
+[release]
+at = 26.1000
+button = down
+player = 2
+
+[press]
+at = 26.1000
+button = b
+player = 2
+
+[release]
+at = 26.9583
+button = b
+player = 2
+
+[press]
+at = 26.9583
+button = down
+player = 2
+
+[release]
+at = 27.4917
+button = down
+player = 2
+
+[press]
+at = 27.4917
+button = x
+player = 2
+
+[release]
+at = 28.0167
+button = x
+player = 2
+
+[press]
+at = 29.7583
+button = down
+player = 2
+
+[release]
+at = 30.2583
+button = down
+player = 2
+
+[press]
+at = 30.2583
+button = x
+player = 2
+
+[release]
+at = 30.5583
+button = b
+player = 1
+
+[press]
+at = 30.5583
+button = down
+player = 1
+
+[release]
+at = 30.5750
+button = x
+player = 2
+
+[press]
+at = 30.5750
+button = up
+player = 2
+
+[release]
+at = 30.7333
+button = up
+player = 2
+
+[press]
+at = 30.7333
+button = down
+player = 2
+
+[release]
+at = 31.1750
+button = down
+player = 1
+
+[press]
+at = 31.1750
+button = x
+player = 1
+
+[release]
+at = 31.7667
+button = down
+player = 2
+
+[press]
+at = 31.7667
+button = x
+player = 2
+
+[release]
+at = 31.8417
+button = x
+player = 1
+
+[press]
+at = 31.8417
+button = down
+player = 1
+
+[release]
+at = 32.1250
+button = x
+player = 2
+
+[press]
+at = 32.1250
+button = up
+player = 2
+
+[release]
+at = 33.1667
+button = up
+player = 2
+
+[press]
+at = 33.1667
+button = x
+player = 2
+
+[release]
+at = 33.6833
+button = x
+player = 2
+
+[release]
+at = 33.8750
+button = down
+player = 1
+
+[press]
+at = 33.8750
+button = x
+player = 1
+
+[press]
+at = 35.9000
+button = b
+player = 2
+
+[release]
+at = 35.9333
+button = x
+player = 1
+
+[press]
+at = 35.9333
+button = up
+player = 1
+
+[release]
+at = 36.2333
+button = b
+player = 2
+
+[press]
+at = 36.2333
+button = down
+player = 2
+
+[release]
+at = 36.7417
+button = down
+player = 2
+
+[release]
+at = 37.2500
+button = up
+player = 1
+
+[press]
+at = 37.2500
+button = b
+player = 1
+
+[release]
+at = 38.4083
+button = b
+player = 1
+
+[press]
+at = 38.4083
+button = down
+player = 1
+
+[press]
+at = 38.8000
+button = down
+player = 2
+
+[release]
+at = 38.8917
+button = down
+player = 2
+
+[shot]
+at = 4.00
+name = start
+
+[shot]
+at = 7.00
+name = chase
+
+[shot]
+at = 27.45
+name = later
+
+[shot]
+at = 38.81
+name = close
+
+[shot]
+at = 40.71
+name = hug
+
+[press]
+at = 40.91
+button = a
+
+[shot]
+at = 41.71
+name = next_round
+
+[end]
+at = 41.81

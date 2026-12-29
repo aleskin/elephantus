@@ -85,6 +85,11 @@ add_library(elephant_core STATIC
     src/core/minigames/snake/settings/config.cpp
     src/core/minigames/snake/world/world.cpp
     src/core/minigames/snake/game/game.cpp
+    # Mini-game "chase": the snake and the parrot in a maze, for two.
+    src/core/minigames/chase/chase.cpp
+    src/core/minigames/chase/settings/config.cpp
+    src/core/minigames/chase/maze/maze.cpp
+    src/core/minigames/chase/world/world.cpp
 )
 target_include_directories(elephant_core PUBLIC src)
 target_compile_definitions(elephant_core PRIVATE CE_VERSION="${CE_VERSION}")
@@ -148,6 +153,10 @@ set(CE_GAME_SOURCES
     src/render/minigames/snake/pair_view.cpp
     src/render/minigames/snake/scene.cpp
     src/render/minigames/snake/hud.cpp
+    # Mini-game "chase".
+    src/render/minigames/chase/chase_play.cpp
+    src/render/minigames/chase/scene.cpp
+    src/render/minigames/chase/hud.cpp
     # Sounds made in code.
     src/sound/sounds.cpp
 )
@@ -190,6 +199,9 @@ if(CE_BUILD_TESTS)
         tests/core/minigames/circus/test_level.cpp
         tests/core/minigames/circus/test_world.cpp
         tests/core/minigames/snake/test_snake.cpp
+        tests/core/minigames/chase/bots.cpp
+        tests/core/minigames/chase/test_balance.cpp
+        tests/core/minigames/chase/test_chase.cpp
     )
     target_link_libraries(elephant_tests PRIVATE elephant_core GTest::gtest_main)
     target_compile_definitions(elephant_tests PRIVATE CE_ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets"

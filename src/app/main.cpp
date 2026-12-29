@@ -87,6 +87,7 @@ int main(int argc, char** argv)
         if (options.script || options.perf)
         {
             core::MinigameSetup setup;
+            setup.players = core::players_of(module->info->style);
             setup.start_level = options.level - 1;
             // A record to beat in the shots, so the top line shows whose it is.
             setup.record = 100;

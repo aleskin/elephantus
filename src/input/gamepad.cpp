@@ -54,6 +54,45 @@ void read_gamepads(const core::Controls& controls, core::ButtonsDown& down)
     }
 }
 
+void read_one_gamepad(int pad, core::ButtonsDown& down)
+{
+    if (!IsGamepadAvailable(pad))
+    {
+        return;
+    }
+    constexpr float stick_pushed = 0.5F;
+    const float x = GetGamepadAxisMovement(pad, GAMEPAD_AXIS_LEFT_X);
+    const float y = GetGamepadAxisMovement(pad, GAMEPAD_AXIS_LEFT_Y);
+    const auto add = [&](core::GameButton button, bool held)
+    {
+        bool& state = down[static_cast<std::size_t>(button)];
+        state = state || held;
+    };
+    add(core::GameButton::Up,
+        IsGamepadButtonDown(pad, GAMEPAD_BUTTON_LEFT_FACE_UP) || y < -stick_pushed);
+    add(core::GameButton::Down,
+        IsGamepadButtonDown(pad, GAMEPAD_BUTTON_LEFT_FACE_DOWN) || y > stick_pushed);
+    add(core::GameButton::X,
+        IsGamepadButtonDown(pad, GAMEPAD_BUTTON_LEFT_FACE_LEFT) || x < -stick_pushed);
+    add(core::GameButton::B,
+        IsGamepadButtonDown(pad, GAMEPAD_BUTTON_LEFT_FACE_RIGHT) || x > stick_pushed);
+    add(core::GameButton::A, IsGamepadButtonDown(pad, GAMEPAD_BUTTON_RIGHT_FACE_DOWN) ||
+                                 IsGamepadButtonDown(pad, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT));
+}
+
+std::vector<int> gamepad_numbers()
+{
+    std::vector<int> numbers;
+    for (int pad = 0; pad < max_gamepads; ++pad)
+    {
+        if (IsGamepadAvailable(pad))
+        {
+            numbers.push_back(pad);
+        }
+    }
+    return numbers;
+}
+
 std::optional<core::PadButton> pressed_pad_button()
 {
     for (int pad = 0; pad < max_gamepads; ++pad)

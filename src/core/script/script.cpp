@@ -33,6 +33,21 @@ GameButton button_of(const KvSection& section)
     return *button;
 }
 
+std::size_t player_of(const KvSection& section)
+{
+    if (section.find("player") == nullptr)
+    {
+        return 0;
+    }
+    const double number = section.require_number("player");
+    if (number < 1.0 || number > max_players || number != std::floor(number))
+    {
+        throw KvError(section.find("player")->line,
+                      "player is a whole number from 1 to " + std::to_string(max_players));
+    }
+    return static_cast<std::size_t>(number) - 1;
+}
+
 bool valid_shot_name(const std::string& name)
 {
     return std::all_of(name.begin(), name.end(),
@@ -81,6 +96,7 @@ Script parse_script(const KvDocument& document, double step_rate)
             action.kind =
                 section.name() == "press" ? ScriptAction::Kind::Press : ScriptAction::Kind::Release;
             action.button = button_of(section);
+            action.player = player_of(section);
         }
         else if (section.name() == "shot")
         {
@@ -156,7 +172,7 @@ long ScriptPlayer::step() const
     return step_;
 }
 
-const ButtonsDown& ScriptPlayer::buttons()
+const ButtonsDown& ScriptPlayer::buttons(std::size_t player)
 {
     while (next_action_ < script_.actions.size() && script_.actions[next_action_].step <= step_)
     {
@@ -164,15 +180,15 @@ const ButtonsDown& ScriptPlayer::buttons()
         const auto index = static_cast<std::size_t>(action.button);
         if (action.kind == ScriptAction::Kind::Press)
         {
-            down_[index] = true;
+            down_[action.player][index] = true;
         }
         else if (action.kind == ScriptAction::Kind::Release)
         {
-            down_[index] = false;
+            down_[action.player][index] = false;
         }
         ++next_action_;
     }
-    return down_;
+    return down_.at(player);
 }
 
 std::vector<std::string> ScriptPlayer::shots() const

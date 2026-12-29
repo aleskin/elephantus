@@ -1,7 +1,9 @@
 #include "app/minigames.hpp"
 
+#include "core/minigames/chase/chase.hpp"
 #include "core/minigames/circus/circus.hpp"
 #include "core/minigames/snake/snake.hpp"
+#include "render/minigames/chase/chase_play.hpp"
 #include "render/minigames/circus/circus_play.hpp"
 #include "render/minigames/snake/snake_play.hpp"
 
@@ -15,9 +17,10 @@ namespace ce::app
 namespace
 {
 
-const std::array<MinigameModule, 2> modules = {{
+const std::array<MinigameModule, 3> modules = {{
     {&core::circus::info, &render::circus::start},
     {&core::snake::info, &render::snake::start},
+    {&core::chase::info, &render::chase::start},
 }};
 
 } // namespace

@@ -4,6 +4,7 @@
 #include "core/party/cast.hpp"
 #include "core/text/kv_file.hpp"
 
+#include <cstdint>
 #include <span>
 #include <string>
 #include <string_view>
@@ -34,8 +35,12 @@ struct MinigameSetup
     int start_level = 0;
     // Heroes of the other mini-games who sit now and then among the spectators (CEL-00109).
     std::vector<Character> guests{};
+    // For the chances of a mini-game: another number - another maze; the scripts keep this one.
+    std::uint64_t seed = 1;
 };
 
+// How many play one run now. TODO(CEL-00046): players join with their own controllers.
+int players_of(PlayStyle style);
 // Turns: exactly one player. Together: from two to max_players.
 bool fits(PlayStyle style, MinigameSetup setup);
 
@@ -57,6 +62,8 @@ struct MinigameInfo
     // Reads this mini-game's sections of the game config and throws KvError when they are
     // wrong, so a typo is shown before anything changes.
     void (*check_config)(const KvDocument& config) = nullptr;
+    // It gives points, so it has a page on the records screen.
+    bool has_points = true;
 };
 
 // One run of a mini-game: the same steps for every mini-game, its own rules inside.

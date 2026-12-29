@@ -1,8 +1,11 @@
 #pragma once
 
 #include "core/input/input_frame.hpp"
+#include "core/party/minigame.hpp"
 #include "core/text/kv_file.hpp"
 
+#include <array>
+#include <cstddef>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -19,6 +22,7 @@ namespace ce::core
 //   button = a         button = a         name = landed
 //
 // An optional [level] section with number = 4 starts the run at that level, 1 is the first.
+// [press] and [release] may name the player, 2 is the second: player = 2.
 // Times are seconds from the start; they are turned into logic steps.
 struct ScriptAction
 {
@@ -32,6 +36,7 @@ struct ScriptAction
     Kind kind = Kind::Shot;
     long step = 0;
     GameButton button = GameButton::A;
+    std::size_t player = 0;
     std::string name;
 };
 
@@ -54,8 +59,8 @@ public:
     std::optional<int> level() const;
     bool done() const;
     long step() const;
-    // Applies the presses and releases of the current step.
-    const ButtonsDown& buttons();
+    // Applies the presses and releases of the current step; the buttons of one player.
+    const ButtonsDown& buttons(std::size_t player = 0);
     // Shot names for the current step (after the logic step ran).
     std::vector<std::string> shots() const;
     void next();
@@ -64,7 +69,7 @@ private:
     Script script_;
     long step_ = 0;
     std::size_t next_action_ = 0;
-    ButtonsDown down_{};
+    std::array<ButtonsDown, max_players> down_{};
 };
 
 } // namespace ce::core

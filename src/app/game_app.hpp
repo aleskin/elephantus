@@ -16,6 +16,7 @@
 #include "render/screens/screens.hpp"
 #include "sound/sounds.hpp"
 
+#include <array>
 #include <cstddef>
 #include <filesystem>
 #include <memory>
@@ -64,6 +65,11 @@ private:
     void watch_gamepads(double seconds);
     Pressed read_input();
 
+    // The buttons of everybody who plays: one player has all the controls, two share them.
+    std::vector<core::ButtonsDown> players_down(const core::ButtonsDown& down);
+    // Whoever has no gamepad yet gets the next free one and keeps it until the run is over.
+    void deal_gamepads(std::size_t players);
+
     // One frame of a screen.
     void play_minigame(const core::ButtonsDown& down, double seconds);
     void enter_name(const Pressed& pressed);
@@ -98,10 +104,11 @@ private:
 
     std::unique_ptr<render::MinigamePlay> running_;
     core::FixedStep clock_;
-    core::InputTracker tracker_;
+    std::array<core::InputTracker, core::max_players> trackers_;
     // The A that chose the mini-game is still held when it starts: the game gets its
-    // buttons only after everything is let go.
-    bool wait_for_release_ = false;
+    // buttons of a player only after he has let everything go.
+    std::array<bool, core::max_players> wait_for_release_{};
+    std::array<std::optional<int>, core::max_players> player_pads_{};
 
     core::Records records_;
     std::string progress_note_;

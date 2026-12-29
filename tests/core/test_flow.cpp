@@ -294,3 +294,22 @@ TEST(MenuTracker, PressedOnlyInTheFirstFrame)
     EXPECT_TRUE(input.up);
     EXPECT_FALSE(input.down);
 }
+
+TEST(PartyFlow, AGameWithoutPointsHasNoRecordsPage)
+{
+    MinigameInfo chase{"chase"};
+    chase.has_points = false;
+    PartyFlow flow{{MinigameInfo{"circus"}, chase, MinigameInfo{"other"}}};
+    flow.input(confirm());
+    flow.input(down());
+    flow.input(confirm());
+    ASSERT_EQ(flow.screen(), Screen::HighScores);
+    MenuInput right;
+    right.right = true;
+    flow.input(right);
+    EXPECT_EQ(flow.records_minigame().id, "other");
+    MenuInput left;
+    left.left = true;
+    flow.input(left);
+    EXPECT_EQ(flow.records_minigame().id, "circus");
+}
