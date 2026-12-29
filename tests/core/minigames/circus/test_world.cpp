@@ -189,6 +189,107 @@ TEST(Tunables, JumpReachesItsHeight)
     EXPECT_NEAR(tunables.air_time(), 2.0 * v / tunables.gravity, 1e-9);
 }
 
+// Owner (2026-12-29, CEL-00055): right in the middle of the time when the jump gets over - 3
+// points, up to half of the way to the edge - 2, farther - 1.
+TEST(Tunables, TheCloserToTheMiddleTheMoreForTheJump)
+{
+    Tunables tunables;
+    EXPECT_EQ(tunables.exactness(0.0), 3);
+    EXPECT_EQ(tunables.exactness(0.09), 3);
+    EXPECT_EQ(tunables.exactness(0.11), 2);
+    EXPECT_EQ(tunables.exactness(0.49), 2);
+    EXPECT_EQ(tunables.exactness(0.51), 1);
+    EXPECT_EQ(tunables.exactness(1.0), 1);
+    tunables.perfect_share = 0.3;
+    EXPECT_EQ(tunables.exactness(0.25), 3);
+}
+
+namespace
+{
+
+// The exactness of a jump that starts `late` seconds after the best moment; 0 - it did not get
+// over the hoop.
+int exactness_of_jump(const Hoop& hoop, double speed, double late)
+{
+    LevelData data = level(60.0, 2.0);
+    data.objects.push_back(hoop);
+    Tunables tunables;
+    tunables.walk_speed = speed;
+    World world{data, tunables};
+    Player player{world};
+    player.stand_up();
+    const double start = hoop.x + speed * (late - tunables.air_time() / 2.0);
+    while (world.elephant().x + 3.0 * speed * dt < start)
+    {
+        player.run(dt, "a");
+    }
+    player.jump("a");
+    InputTracker tracker;
+    for (int i = 0; i < 200; ++i)
+    {
+        for (const auto& event : world.step(tracker.next(down("a")), dt))
+        {
+            if (event.kind == EventKind::SaltoDone)
+            {
+                return event.exactness;
+            }
+        }
+    }
+    return 0;
+}
+
+} // namespace
+
+TEST(World, ExactnessIsAShareOfTheTimeWhenTheJumpGetsOver)
+{
+    Hoop drum{30.0};
+    drum.look = Hoop::drum_look;
+    Hoop feather{30.0, 1.85};
+    feather.look = Hoop::feather_look;
+    for (const Hoop& hoop : {Hoop{30.0, Hoop::default_height, 1.0, "stand"}, drum, feather})
+    {
+        for (const double speed : {3.0, 4.0, 5.25})
+        {
+            SCOPED_TRACE(testing::Message() << hoop.look << ", " << speed << " m/s");
+            Tunables tunables;
+            const double edge = ce::core::circus::jump_reach(hoop, tunables, speed) / speed;
+            EXPECT_GT(edge, 0.1);
+            for (const double side : {-1.0, 1.0})
+            {
+                EXPECT_EQ(exactness_of_jump(hoop, speed, side * (edge + 0.025)), 0);
+                EXPECT_EQ(exactness_of_jump(hoop, speed, side * (edge - 0.025)), 1);
+                EXPECT_EQ(exactness_of_jump(hoop, speed, side * edge * 0.3), 2);
+            }
+            EXPECT_EQ(exactness_of_jump(hoop, speed, 0.0), 3);
+        }
+    }
+}
+
+TEST(World, ASpeedUpOverTheHoopDoesNotChangeTheExactness)
+{
+    LevelData data = level_with_hoop(14.0);
+    data.speed_up = 2.0;
+    World world{data};
+    Player player{world};
+    player.stand_up();
+    const Tunables& t = world.tunables();
+    while (world.elephant().x + 3.0 * t.walk_speed * dt < 14.0 - t.walk_speed * t.air_time() / 2.0)
+    {
+        player.run(dt, "a");
+    }
+    player.jump("a");
+    InputTracker tracker;
+    int exactness = 0;
+    for (int i = 0; i < 100; ++i)
+    {
+        for (const auto& event : world.step(tracker.next(down("a")), dt))
+        {
+            exactness = event.kind == EventKind::SaltoDone ? event.exactness : exactness;
+        }
+    }
+    EXPECT_EQ(exactness, 3);
+}
+
 TEST(Tunables, EverySpeedUpAddsToTheSaltoAndTheHoopDoublesIt)
 {
     const Tunables tunables;
@@ -877,7 +978,7 @@ struct GamePlayer
         const Tunables& t = game.world().tunables();
         const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
         stand_up();
-        run((take_off - 2.0) / t.walk_speed, "a");
+        run((take_off - 2.0) / t.walk_speed - 2.0 * dt, "a");
         run(dt, "ax");
         run(dt, "ab");
         run(2.0, "a");
@@ -886,13 +987,14 @@ struct GamePlayer
 
 } // namespace
 
-TEST(Game, TenPointsForASaltoThroughAHoop)
+// 5 twice, and 3 for the exact jump (CEL-00055).
+TEST(Game, ThirteenPointsForAnExactSaltoThroughAHoop)
 {
     Game game{Campaign{{"a"}}, loader({{"a", level_with_hoop(14.0)}})};
     GamePlayer player{game};
     player.pass_hoop();
     ASSERT_EQ(game.phase(), GamePhase::Playing);
-    EXPECT_EQ(game.level_score(), 10);
+    EXPECT_EQ(game.level_score(), 13);
     EXPECT_EQ(game.score(), 0);
     EXPECT_EQ(game.best(), 0);
 }
@@ -905,14 +1007,14 @@ TEST(Game, ThePodiumAddsTheLevelPointsToTheTotal)
     player.pass_hoop();
     player.run(10.0, "a");
     ASSERT_EQ(game.phase(), GamePhase::LevelComplete);
-    EXPECT_EQ(game.level_score(), 10);
-    EXPECT_EQ(game.score(), 10);
-    EXPECT_EQ(game.best(), 10);
+    EXPECT_EQ(game.level_score(), 13);
+    EXPECT_EQ(game.score(), 13);
+    EXPECT_EQ(game.best(), 13);
     player.run(dt, "");
     player.run(dt, "a");
     ASSERT_EQ(game.level_index(), 1u);
     EXPECT_EQ(game.level_score(), 0);
-    EXPECT_EQ(game.score(), 10);
+    EXPECT_EQ(game.score(), 13);
 }
 
 TEST(Game, PointsWonFlyUpForAWhile)
@@ -922,7 +1024,7 @@ TEST(Game, PointsWonFlyUpForAWhile)
     const Tunables& t = game.world().tunables();
     const double take_off = 14.0 - t.walk_speed * t.air_time() / 2.0;
     player.stand_up();
-    player.run((take_off - 2.0) / t.walk_speed, "a");
+    player.run((take_off - 2.0) / t.walk_speed - 2.0 * dt, "a");
     player.run(dt, "ax");
     player.run(dt, "ab");
     EXPECT_TRUE(game.gains().empty());
@@ -931,7 +1033,7 @@ TEST(Game, PointsWonFlyUpForAWhile)
         player.run(dt, "a");
     }
     ASSERT_EQ(game.gains().size(), 1u);
-    EXPECT_EQ(game.gains().front().points, 10);
+    EXPECT_EQ(game.gains().front().points, 13);
     player.run(ce::core::points_gain_time + dt, "a");
     EXPECT_TRUE(game.gains().empty());
 }
@@ -944,12 +1046,12 @@ TEST(Game, AfterASpeedUpTheSaltoGivesMore)
     GamePlayer player{game};
     player.pass_hoop();
     ASSERT_EQ(game.world().speed_ups(), 1);
-    ASSERT_EQ(game.level_score(), 10);
+    ASSERT_EQ(game.level_score(), 13);
     player.run(dt, "ax");
     player.run(dt, "ab");
     player.run(1.0, "a");
     ASSERT_EQ(game.phase(), GamePhase::Playing);
-    EXPECT_EQ(game.level_score(), 16);
+    EXPECT_EQ(game.level_score(), 19);
 }
 
 TEST(Game, NoSpeedUpNoBonus)
@@ -961,7 +1063,7 @@ TEST(Game, NoSpeedUpNoBonus)
     player.run(dt, "ax");
     player.run(dt, "ab");
     player.run(1.0, "a");
-    EXPECT_EQ(game.level_score(), 15);
+    EXPECT_EQ(game.level_score(), 18);
 }
 
 TEST(Game, FivePointsForASaltoWithoutAHoop)
@@ -1008,10 +1110,10 @@ TEST(Game, AFallTakesAnAttemptAndBurnsTheLevelPoints)
     EXPECT_EQ(game.attempt(), 1);
     EXPECT_EQ(game.attempt_count(), 3);
     player.pass_hoop();
-    EXPECT_EQ(game.level_score(), 10);
+    EXPECT_EQ(game.level_score(), 13);
     player.run(0.4, "");
     ASSERT_EQ(game.phase(), GamePhase::LevelFailed);
-    EXPECT_EQ(game.level_score(), 10);
+    EXPECT_EQ(game.level_score(), 13);
     EXPECT_EQ(game.score(), 0);
     EXPECT_EQ(game.attempt(), 1);
 
@@ -1022,8 +1124,8 @@ TEST(Game, AFallTakesAnAttemptAndBurnsTheLevelPoints)
     player.pass_hoop();
     player.run(10.0, "a");
     ASSERT_EQ(game.phase(), GamePhase::CampaignComplete);
-    EXPECT_EQ(game.score(), 10);
-    EXPECT_EQ(game.best(), 10);
+    EXPECT_EQ(game.score(), 13);
+    EXPECT_EQ(game.best(), 13);
 }
 
 TEST(Game, ThreeFallsAndTheGameIsOver)
@@ -1048,19 +1150,19 @@ TEST(Game, AFallStartsThisLevelOverNotTheFirst)
     player.pass_hoop();
     player.run(10.0, "a");
     ASSERT_EQ(game.phase(), GamePhase::LevelComplete);
-    EXPECT_EQ(game.score(), 10);
-    EXPECT_EQ(game.best(), 10);
+    EXPECT_EQ(game.score(), 13);
+    EXPECT_EQ(game.best(), 13);
     player.run(dt, "");
     player.run(dt, "a");
     ASSERT_EQ(game.level_index(), 1u);
     player.run(dt, "");
 
     player.pass_hoop();
-    EXPECT_EQ(game.level_score(), 10);
-    EXPECT_EQ(game.score(), 10);
+    EXPECT_EQ(game.level_score(), 13);
+    EXPECT_EQ(game.score(), 13);
     player.run(0.4, "");
     ASSERT_EQ(game.phase(), GamePhase::LevelFailed);
-    EXPECT_EQ(game.score(), 10);
+    EXPECT_EQ(game.score(), 13);
     player.run(1.1, "");
     EXPECT_EQ(game.phase(), GamePhase::Playing);
     EXPECT_EQ(game.level_index(), 1u);
@@ -1125,10 +1227,10 @@ TEST(Game, AttemptsAndPointsFromTheNumbers)
     Game game{Campaign{{"a"}}, loader({{"a", level_with_hoop(14.0)}}), tunables};
     GamePlayer player{game};
     player.pass_hoop();
-    EXPECT_EQ(game.level_score(), 6);
+    EXPECT_EQ(game.level_score(), 9);
     player.run(10.0, "a");
     EXPECT_EQ(game.phase(), GamePhase::CampaignComplete);
-    EXPECT_EQ(game.best(), 6);
+    EXPECT_EQ(game.best(), 9);
 
     Game falls{Campaign{{"a"}}, loader({{"a", level(30.0, 2.0)}}), tunables};
     GamePlayer{falls}.fall();
@@ -1144,7 +1246,7 @@ TEST(Game, RecordIsTheFileOrThisRun)
     player.pass_hoop();
     EXPECT_EQ(game.record(), 3);
     player.run(10.0, "a");
-    EXPECT_EQ(game.record(), 10);
+    EXPECT_EQ(game.record(), 13);
 }
 
 TEST(Game, AAfterTheLevelMovesOn)

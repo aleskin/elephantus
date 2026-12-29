@@ -10,8 +10,9 @@ LevelData Rules::load_level(const std::filesystem::path& path)
 
 int Rules::points(const Event& event, const Tunables& tunables)
 {
-    return event.kind == EventKind::SaltoDone ? tunables.salto_score(event.hoops, event.speed_ups)
-                                              : 0;
+    return event.kind == EventKind::SaltoDone
+               ? tunables.salto_score(event.hoops, event.speed_ups) + event.exactness
+               : 0;
 }
 
 bool Rules::finished(const Event& event)

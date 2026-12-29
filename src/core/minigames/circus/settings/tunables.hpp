@@ -24,8 +24,7 @@ struct Tunables
     // TODO(CEL-00031): pause after a fall or a touched hoop before the level starts over.
     double restart_delay = 1.0;
     // Owner (2026-11-28): points for every salto, forward or backward, with or without a
-    // hoop. TODO(CEL-00064): 5 from the earlier "5 for a jump"; TODO(CEL-00055): fewer for
-    // a jump that is not perfect.
+    // hoop. TODO(CEL-00064): 5 from the earlier "5 for a jump".
     double salto_points = 5.0;
     // Owner (2026-11-29): the faster the elephant, the more points for a salto: this many
     // more for every speed-up on the level before the take-off. TODO(CEL-00072): 1 from
@@ -36,6 +35,11 @@ struct Tunables
     double backward_slowdown = 1.0;
     // Owner (2026-11-28): a salto through a hoop gives this many times the points.
     double hoop_multiplier = 2.0;
+    // Owner (2026-12-29, CEL-00055): a jump gets over an obstacle when it starts neither too early
+    // nor too late. How far from the exact middle of that time it may start, as a share of the way
+    // to the edge: up to `perfect_share` - 3 points more, up to `good_share` - 2, farther - 1.
+    double perfect_share = 0.1;
+    double good_share = 0.5;
     // Owner (2026-11-27): attempts in one run; a fall or a touched hoop takes one.
     double attempts = 3.0;
     // Owner (2026-12-19, CEL-00128; 2026-12-21, CEL-00132): "Alle-op!" starts this many seconds
@@ -54,6 +58,8 @@ struct Tunables
     // Points for a salto that flew through `hoops` hoops, taken off after `speed_ups`
     // speed-ups; whole points.
     int salto_score(int hoops, int speed_ups = 0) const;
+    // 3, 2 or 1 for a jump `miss` away from the middle: 0 - exact, 1 - it just got over.
+    int exactness(double miss) const;
     // At least one attempt.
     int attempt_count() const;
     // Whole speed-ups the salto backward takes off, not below zero.

@@ -22,7 +22,7 @@ struct Rules
     static Tunables read_tunables(const KvDocument& config);
     static LevelData load_level(const std::filesystem::path& path);
     // A salto brings points when the elephant lands (owner, 2026-11-28, 2026-11-29).
-    // TODO(CEL-00040): points for a good salto and for the cup, once Polina decides.
+    // From 1 to 3 more for how exact the jump over a hoop was (owner, 2026-12-29, CEL-00055).
     static int points(const Event& event, const Tunables& tunables);
     static bool finished(const Event& event);
 };

@@ -28,6 +28,15 @@ int Tunables::salto_score(int hoops, int speed_ups) const
     return static_cast<int>(std::lround(points * (hoops > 0 ? hoop_multiplier : 1.0)));
 }
 
+int Tunables::exactness(double miss) const
+{
+    if (miss <= perfect_share)
+    {
+        return 3;
+    }
+    return miss <= good_share ? 2 : 1;
+}
+
 int Tunables::attempt_count() const
 {
     return std::max(1, static_cast<int>(std::lround(attempts)));

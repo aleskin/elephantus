@@ -10,7 +10,7 @@ namespace ce::core::circus
 namespace
 {
 
-constexpr std::array<Knob<Tunables>, 14> knobs = {{
+constexpr std::array<Knob<Tunables>, 16> knobs = {{
     {"circus.elephant", "walk_speed", &Tunables::walk_speed},
     {"circus.elephant", "jump_height", &Tunables::jump_height},
     {"circus.elephant", "gravity", &Tunables::gravity},
@@ -22,6 +22,8 @@ constexpr std::array<Knob<Tunables>, 14> knobs = {{
     {"circus.game", "speed_bonus", &Tunables::speed_bonus},
     {"circus.game", "backward_slowdown", &Tunables::backward_slowdown},
     {"circus.game", "hoop_multiplier", &Tunables::hoop_multiplier},
+    {"circus.game", "perfect_share", &Tunables::perfect_share},
+    {"circus.game", "good_share", &Tunables::good_share},
     {"circus.game", "attempts", &Tunables::attempts},
     {"circus.game", "call_lead", &Tunables::call_lead},
     {"circus.game", "praise_room", &Tunables::praise_room},

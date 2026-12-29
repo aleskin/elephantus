@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <string>
 #include <utility>
 #include <variant>
@@ -71,6 +72,24 @@ bool touches_hoop(const Hoop& hoop, double x, double centre_y, double radius)
     }
     const double half = std::sqrt(radius * radius - dx * dx);
     return centre_y - half <= hoop.bottom() || (hoop.has_ring() && centre_y + half >= hoop.top());
+}
+
+double jump_reach(const Hoop& hoop, const Tunables& tunables, double speed)
+{
+    // The ball touches the bottom of the ring with a different point at every x near the hoop:
+    // the nearest edge is the one that counts.
+    constexpr int points = 32;
+    constexpr double radius = Elephant::body_radius;
+    double reach = std::numeric_limits<double>::infinity();
+    for (int i = 0; i <= points; ++i)
+    {
+        const double dx = radius * (2.0 * i / points - 1.0);
+        const double room =
+            tunables.jump_height + radius - std::sqrt(radius * radius - dx * dx) - hoop.bottom();
+        const double from_top = std::sqrt(2.0 * std::max(0.0, room) / tunables.gravity);
+        reach = std::min(reach, dx + speed * from_top);
+    }
+    return std::max(0.0, reach);
 }
 
 World::World(LevelData level, Tunables tunables)
@@ -262,7 +281,8 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         {
             speed_ups_ = std::max(0, speed_ups_ - tunables_.backward_slowdown_steps());
         }
-        events.push_back(Event{EventKind::SaltoDone, salto_hoops_, salto_speed_ups_});
+        events.push_back(
+            Event{EventKind::SaltoDone, salto_hoops_, salto_speed_ups_, salto_exactness_});
         if (salto_hoops_ == 0 && !on_podium_ && room_for_praise())
         {
             events.push_back(Event{EventKind::FreeTrick});
@@ -337,6 +357,7 @@ void World::walk(bool jump, bool backward, bool a_held, double dt, std::vector<E
             leap_onto_clown();
         }
         salto_hoops_ = 0;
+        salto_exactness_ = 0;
         salto_speed_ups_ = speed_ups();
         events.push_back(Event{EventKind::Jumped});
         return;
@@ -442,16 +463,26 @@ void World::check_hoops(std::vector<Event>& events)
             return;
         }
         ++next_hoop_;
+        // Before this hoop speeds the elephant up: the top of the jump is counted from the speed.
+        if (elephant_.state == ElephantState::Jumping || landed_)
+        {
+            ++salto_hoops_;
+            salto_exactness_ = std::max(salto_exactness_, exactness_over(hoop));
+        }
         if (level_.speed_up > 0.0)
         {
             ++speed_ups_;
         }
-        if (elephant_.state == ElephantState::Jumping || landed_)
-        {
-            ++salto_hoops_;
-        }
         events.push_back(Event{EventKind::HoopPassed});
     }
+}
+
+int World::exactness_over(const Hoop& hoop) const
+{
+    const double vy = landed_ ? -tunables_.jump_speed() : elephant_.vy;
+    const double top = elephant_.x + speed() * vy / tunables_.gravity;
+    const double reach = jump_reach(hoop, tunables_, speed());
+    return tunables_.exactness(reach > 0.0 ? std::abs(top - hoop.x) / reach : 1.0);
 }
 
 void World::check_podium(std::vector<Event>& events)

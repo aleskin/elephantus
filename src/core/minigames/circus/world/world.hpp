@@ -26,7 +26,7 @@ enum class EventKind
     HoopPassed,
     SaltoDone,   // landed on the feet after a salto; `hoops` - how many hoops and packs of
                  // mice it got over, `speed_ups` - how many times the level sped up before
-                 // the take-off
+                 // the take-off, `exactness` - how exact the jump over them was
     FreeTrick,   // a salto of its own, over nothing and not onto the podium: the ringmaster
                  // cheers (CEL-00129)
     HoopTouched, // the level starts over
@@ -48,6 +48,8 @@ struct Event
     EventKind kind;
     int hoops = 0;
     int speed_ups = 0;
+    // 3 - right in the middle of the good time, 2, 1; 0 - over no hoop (CEL-00055).
+    int exactness = 0;
 };
 
 // Does a ball touch a hoop standing across the path? In the side view only the opening
@@ -55,6 +57,10 @@ struct Event
 // solid, so the elephant cannot walk under it, and so does the top of the ring.
 // TODO(CEL-00030): through the ring for now; over it, if Polina says so.
 bool touches_hoop(const Hoop& hoop, double x, double centre_y, double radius);
+
+// A jump whose top is this far before or after the hoop, metres along the path, still just gets
+// over it; `speed` - along the path.
+double jump_reach(const Hoop& hoop, const Tunables& tunables, double speed);
 
 // The fight with the clown going on (CEL-00138).
 struct ClownFight
@@ -127,6 +133,8 @@ private:
     bool clown_waits() const;
     double stop_at_clown() const;
     void check_hoops(std::vector<Event>& events);
+    // 3, 2 or 1 for the jump going on, just past `hoop`.
+    int exactness_over(const Hoop& hoop) const;
     void check_podium(std::vector<Event>& events);
     void run_mice(double dt, std::vector<Event>& events);
     void run_away(double dt);
@@ -164,6 +172,7 @@ private:
     Elephant elephant_;
     Elephant previous_elephant_;
     int salto_hoops_ = 0;     // hoops passed in the jump going on
+    int salto_exactness_ = 0; // the best over the hoops of the jump going on
     int salto_speed_ups_ = 0; // speed-ups before the take-off of the jump going on
     std::optional<Leap> leap_; // the jump going on is onto the clown
     bool landed_ = false;     // the jump ended in this step
