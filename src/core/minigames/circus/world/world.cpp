@@ -299,6 +299,10 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     }
     if (level_.street())
     {
+        if (landed_ && elephant_.backward)
+        {
+            slow_down();
+        }
         change_lane(input);
         step_over(dt);
         eat(events);
@@ -323,7 +327,7 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     {
         if (elephant_.backward)
         {
-            speed_ups_ = std::max(0, speed_ups_ - tunables_.backward_slowdown_steps());
+            slow_down();
         }
         events.push_back(
             Event{EventKind::SaltoDone, salto_hoops_, salto_speed_ups_, salto_exactness_});
@@ -629,6 +633,11 @@ void World::run_away(double dt)
     }
 }
 
+void World::slow_down()
+{
+    speed_ups_ = std::max(0, speed_ups_ - tunables_.backward_slowdown_steps());
+}
+
 void World::change_lane(const InputFrame& input)
 {
     if (elephant_.state == ElephantState::Walking || elephant_.state == ElephantState::Jumping)
@@ -659,6 +668,9 @@ void World::eat(std::vector<Event>& events)
             std::hypot(food.x - elephant_.x, up) <= Food::reach)
         {
             snack.eaten = true;
+            // The third level is speed (owner, 2026-12-29); after every bite, as after a hoop in
+            // the circus - TODO(CEL-00173).
+            speed_ups_ += level_.speed_up > 0.0 ? 1 : 0;
             events.push_back(Event{EventKind::FoodEaten});
         }
     }

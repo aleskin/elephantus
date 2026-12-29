@@ -1,0 +1,86 @@
+# Level 4 of the street: ten things to eat, faster and faster, and mice (owner, 2026-12-29, CEL-00174). They
+# come from behind: along one lane - step to another one, along all three - the salto backward (B, X) lets
+# them run under and slows the elephant down.
+# TODO(CEL-00173): faster after every bite, by how much (speed_up) and where the food is - tune by
+# playing. Metres along the path; the white line ends the level.
+
+[level]
+title = Mice!
+location = street
+length = 107
+start = 2
+speed_up = 0.25
+
+[food]
+x = 10
+lane = middle
+look = banana
+
+[food]
+x = 16
+lane = far
+look = burger
+
+[mice]
+x = 16.5
+lane = far
+
+[food]
+x = 24
+lane = middle
+look = apple
+hangs = yes
+
+[food]
+x = 31
+lane = near
+look = banana
+
+[food]
+x = 38
+lane = near
+look = apple
+hangs = yes
+
+[mice]
+x = 38.5
+lane = near
+
+[food]
+x = 48
+lane = middle
+look = burger
+
+[mice]
+x = 48.5
+lane = all
+
+[food]
+x = 64
+lane = far
+look = banana
+hangs = yes
+
+[food]
+x = 72
+lane = middle
+look = apple
+
+[mice]
+x = 72.5
+lane = middle
+
+[food]
+x = 83
+lane = near
+look = banana
+
+[mice]
+x = 83.5
+lane = all
+
+[food]
+x = 100
+lane = middle
+look = apple
+hangs = yes

@@ -2,6 +2,7 @@
 #include "core/minigames/circus/game/game.hpp"
 #include "core/minigames/circus/level/level.hpp"
 #include "core/minigames/circus/world/world.hpp"
+#include "core/minigames/street/street.hpp"
 #include "core/text/kv_file.hpp"
 
 #include <gtest/gtest.h>
@@ -98,12 +99,28 @@ public:
     {
         for (int i = 0; i < 100000 && world.elephant().x < x && !world.finished(); ++i)
         {
-            if (mice_are_close(0.0))
+            if (mice_are_close(mice_late))
             {
                 salto_backward();
             }
             step({GameButton::A});
         }
+    }
+    // Walks on and takes off so that the top of the jump is right at x, or `late` seconds after it.
+    void jump_for(double x, double late)
+    {
+        for (int i = 0;
+             i < 100000 && !world.finished() &&
+             world.elephant().x + world.speed() * (world.tunables().air_time() / 2.0 - late) < x;
+             ++i)
+        {
+            if (mice_are_close(mice_late))
+            {
+                salto_backward();
+            }
+            step({GameButton::A});
+        }
+        salto();
     }
     // The best moment to take off, `late` seconds after it.
     bool mice_are_close(double late) const
@@ -145,6 +162,7 @@ public:
     World world;
     std::vector<EventKind> events;
     int points = 0;
+    double mice_late = 0.0; // how late the salto over the mice is, seconds
 
 private:
     InputTracker tracker_;
@@ -444,35 +462,80 @@ TEST(Street, LanesOfMiceAreOnlyOnTheStreet)
     EXPECT_THROW(parse_level(parse_kv(fight + "lane = near\n")), KvError);
 }
 
-// Every food of the level can be eaten in one walk, with time to step over and to jump, and no mice
-// catch the elephant.
-TEST(Street, AllTheFoodOfTheLevelCanBeEaten)
+TEST(Street, EveryBiteSpeedsUpAndASaltoBackwardSlowsDown)
 {
-    const LevelData level = ce::core::circus::load_level(std::filesystem::path{CE_ASSETS_DIR} /
-                                                         "minigames/circus/levels/level_06.txt");
-    ASSERT_TRUE(level.street());
+    LevelData level = street({Food{8.0, middle_lane}, Food{12.0, middle_lane}}, 60.0);
+    level.speed_up = 0.5;
     Walk walk{level};
-    const double half_jump =
-        walk.world.tunables().walk_speed * walk.world.tunables().air_time() / 2.0;
-    walk.walk_to(level.start_x + 0.1);
-    for (std::size_t i = 0; i < walk.world.snacks().size(); ++i)
+    const double slow = walk.world.speed();
+    walk.walk_to(14.0);
+    EXPECT_DOUBLE_EQ(walk.world.speed(), slow + 1.0);
+    walk.salto_backward();
+    walk.hold({GameButton::A}, 1.5);
+    EXPECT_DOUBLE_EQ(walk.world.speed(), slow + 0.5);
+}
+
+// Every food of every level can be eaten in one walk, with time to step over and to jump, and no
+// mice catch the elephant - also by a child who jumps a little too early or too late
+// and thinks for a while before stepping over.
+TEST(Street, AllTheFoodOfEveryLevelCanBeEaten)
+{
+    const std::vector<std::size_t> foods = {6, 10, 10, 10};
+    const auto campaign = ce::core::load_campaign(ce::core::street::campaign_path(CE_ASSETS_DIR));
+    ASSERT_EQ(campaign.levels.size(), foods.size());
+    for (const double late : {-0.15, 0.0, 0.15})
     {
-        const Food food = walk.world.snacks()[i].food;
-        for (int k = 0; k < 2 && walk.world.elephant().lane != food.lane; ++k)
+        for (std::size_t n = 0; n < foods.size(); ++n)
         {
-            walk.tap(walk.world.elephant().lane < food.lane ? GameButton::Up : GameButton::Down);
+            SCOPED_TRACE(campaign.levels[n].string() + ", late " + std::to_string(late));
+            const LevelData level = ce::core::street::Rules::load_level(campaign.levels[n]);
+            Walk walk{level};
+            walk.mice_late = late * 0.4;
+            ASSERT_EQ(walk.world.snacks().size(), foods[n]);
+            walk.walk_to(level.start_x + 0.1);
+            for (std::size_t i = 0; i < foods[n]; ++i)
+            {
+                const Food food = walk.world.snacks()[i].food;
+                walk.walk_over_mice_to(walk.world.elephant().x + 0.3 * walk.world.speed());
+                for (int k = 0; k < 2 && walk.world.elephant().lane != food.lane; ++k)
+                {
+                    walk.tap(walk.world.elephant().lane < food.lane ? GameButton::Up
+                                                                    : GameButton::Down);
+                }
+                if (food.hangs)
+                {
+                    walk.jump_for(food.x, late);
+                }
+                walk.walk_over_mice_to(food.x + 0.1);
+                EXPECT_TRUE(walk.world.snacks()[i].eaten) << food.x;
+            }
+            walk.walk_over_mice_to(level.length + 1.0);
+            EXPECT_EQ(walk.count(EventKind::MiceHit), 0);
+            EXPECT_EQ(walk.count(EventKind::MicePassed), std::ssize(walk.world.mice()));
+            // Owner (2026-12-29): the third level - speed, the fourth - mice too.
+            EXPECT_EQ(walk.world.speed() > walk.world.tunables().walk_speed, n >= 2);
+            EXPECT_EQ(walk.world.mice().empty(), n != 3);
+            EXPECT_TRUE(walk.world.finished());
         }
-        if (food.hangs)
-        {
-            walk.walk_over_mice_to(food.x - half_jump);
-            walk.salto();
-            walk.hold({GameButton::A}, walk.world.tunables().air_time());
-        }
-        walk.walk_over_mice_to(food.x + 0.1);
-        EXPECT_TRUE(walk.world.snacks()[i].eaten) << food.x;
     }
-    walk.walk_over_mice_to(level.length + 1.0);
-    EXPECT_EQ(walk.count(EventKind::MiceHit), 0);
-    EXPECT_EQ(walk.count(EventKind::MicePassed), std::ssize(walk.world.mice()));
-    EXPECT_TRUE(walk.world.finished());
+}
+
+TEST(Street, NumbersOfTheElephantAndOfTheStreet)
+{
+    const auto config = parse_kv("[circus.elephant]\nwalk_speed = 5\n[street.game]\n"
+                                 "food_points = 7\n");
+    const Tunables tunables = ce::core::street::Rules::read_tunables(config);
+    EXPECT_DOUBLE_EQ(tunables.walk_speed, 5.0);
+    EXPECT_DOUBLE_EQ(tunables.food_points, 7.0);
+    const auto check = ce::core::street::info.check_config;
+    EXPECT_NO_THROW(check(config));
+    EXPECT_THROW(check(parse_kv("[street.game]\nfood = 1\n")), KvError);
+    EXPECT_THROW(check(parse_kv("[street.gamme]\nfood_points = 1\n")), KvError);
+}
+
+TEST(Street, OnlyLevelsOnTheStreet)
+{
+    const std::filesystem::path arena =
+        std::filesystem::path{CE_ASSETS_DIR} / "minigames/circus/levels/level_01.txt";
+    EXPECT_THROW(ce::core::street::Rules::load_level(arena), KvError);
 }

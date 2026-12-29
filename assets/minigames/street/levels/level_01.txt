@@ -1,0 +1,39 @@
+# Level 1 of the street: a trial (owner, 2026-12-29, CEL-00174) - step to another lane and eat; nothing
+# hangs, no jumps yet.
+# TODO(CEL-00173): where the food is - tune by playing. Metres along the path; the white line ends the level.
+
+[level]
+title = The Street
+location = street
+length = 50
+start = 2
+
+[food]
+x = 10
+lane = middle
+look = banana
+
+[food]
+x = 16
+lane = far
+look = apple
+
+[food]
+x = 22
+lane = middle
+look = banana
+
+[food]
+x = 28
+lane = near
+look = burger
+
+[food]
+x = 35
+lane = middle
+look = apple
+
+[food]
+x = 43
+lane = middle
+look = banana

@@ -1,0 +1,220 @@
+# Level 4 of the street (CEL-00174), played by a small bot over the core; the second pack catches the elephant.
+# When the level or tunables.hpp change, the presses have to be made again.
+
+[level]
+number = 4
+
+[shot]
+at = 0.2000
+name = start
+
+[press]
+at = 0.5000
+button = a
+
+[shot]
+at = 2.6667
+name = before_food
+
+[press]
+at = 3.3500
+button = up
+
+[release]
+at = 3.3667
+button = up
+
+[shot]
+at = 3.4833
+name = stepping
+
+[press]
+at = 5.1917
+button = down
+
+[release]
+at = 5.2083
+button = down
+
+[shot]
+at = 6.7750
+name = mice_on_a_lane
+
+[press]
+at = 7.4000
+button = x
+
+[press]
+at = 7.4167
+button = b
+
+[release]
+at = 7.4167
+button = x
+
+[release]
+at = 7.4333
+button = b
+
+[shot]
+at = 7.5167
+name = jump
+
+[press]
+at = 8.1417
+button = down
+
+[release]
+at = 8.1583
+button = down
+
+[press]
+at = 10.9917
+button = x
+
+[press]
+at = 11.0083
+button = b
+
+[release]
+at = 11.0083
+button = x
+
+[release]
+at = 11.0250
+button = b
+
+[shot]
+at = 13.2000
+name = caught
+
+[release]
+at = 12.7083
+button = a
+
+[press]
+at = 13.4500
+button = a
+
+[press]
+at = 13.9583
+button = up
+
+[release]
+at = 13.9750
+button = up
+
+[press]
+at = 14.7167
+button = up
+
+[release]
+at = 14.7333
+button = up
+
+[shot]
+at = 15.7083
+name = mice_everywhere
+
+[press]
+at = 15.9333
+button = b
+
+[release]
+at = 15.9500
+button = b
+
+[press]
+at = 15.9500
+button = x
+
+[release]
+at = 15.9667
+button = x
+
+[shot]
+at = 16.2750
+name = over_mice
+
+[press]
+at = 18.9917
+button = x
+
+[press]
+at = 19.0083
+button = b
+
+[release]
+at = 19.0083
+button = x
+
+[release]
+at = 19.0250
+button = b
+
+[press]
+at = 19.7333
+button = down
+
+[release]
+at = 19.7500
+button = down
+
+[press]
+at = 20.9000
+button = down
+
+[release]
+at = 20.9167
+button = down
+
+[press]
+at = 23.2167
+button = up
+
+[release]
+at = 23.2333
+button = up
+
+[press]
+at = 24.3583
+button = b
+
+[release]
+at = 24.3750
+button = b
+
+[press]
+at = 24.3750
+button = x
+
+[release]
+at = 24.3917
+button = x
+
+[press]
+at = 27.3000
+button = x
+
+[press]
+at = 27.3167
+button = b
+
+[release]
+at = 27.3167
+button = x
+
+[release]
+at = 27.3333
+button = b
+
+[shot]
+at = 29.3000
+name = finish_line
+
+[shot]
+at = 32.3833
+name = greeting
+
+[end]
+at = 32.4667

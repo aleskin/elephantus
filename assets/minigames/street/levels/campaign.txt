@@ -1,0 +1,13 @@
+# The order of the levels of the street, played top to bottom. The fifth, the clown, is CEL-00171.
+
+[level]
+file = level_01.txt
+
+[level]
+file = level_02.txt
+
+[level]
+file = level_03.txt
+
+[level]
+file = level_04.txt

@@ -1,15 +1,12 @@
 #include "render/minigames/circus/circus_play.hpp"
 
 #include "core/minigames/circus/circus.hpp"
-#include "core/minigames/circus/level/level.hpp"
-#include "render/minigames/circus/hud.hpp"
+#include "render/minigames/circus/elephant_play.hpp"
 #include "render/minigames/circus/locations/location.hpp"
 #include "render/minigames/circus/obstacles/obstacle.hpp"
-#include "render/minigames/circus/scene.hpp"
-#include "render/minigames/common/level_play.hpp"
 
 #include <stdexcept>
-#include <string_view>
+#include <string>
 #include <variant>
 #include <vector>
 
@@ -19,10 +16,21 @@ namespace ce::render::circus
 namespace
 {
 
-// Loads a level and makes sure the game knows how to draw its place and its hoops.
-core::circus::LevelData load_drawable_level(const std::filesystem::path& path)
+class CircusPlay : public ElephantPlay<core::circus::CircusMinigame>
 {
-    core::circus::LevelData level = core::circus::load_level(path);
+public:
+    using ElephantPlay::ElephantPlay;
+
+    sound::Tune tune() const override
+    {
+        return fight() ? sound::Tune::Clown : sound::Tune::March;
+    }
+};
+
+} // namespace
+
+void check_drawable(const core::circus::LevelData& level, const std::filesystem::path& path)
+{
     if (find_location(level.location) == nullptr)
     {
         throw std::runtime_error(path.filename().string() + ": no view for location '" +
@@ -37,7 +45,6 @@ core::circus::LevelData load_drawable_level(const std::filesystem::path& path)
                                      hoop->look + "'");
         }
     }
-    return level;
 }
 
 // Owner (2026-12-19, CEL-00128): the ringmaster calls the trick and says "bravo" on the podium.
@@ -80,59 +87,12 @@ std::vector<sound::Cue> cues_for(core::circus::EventKind kind, bool fight)
     return {};
 }
 
-class CircusPlay : public LevelPlay<core::circus::CircusMinigame>
-{
-public:
-    CircusPlay(const std::filesystem::path& assets, const core::KvDocument& config,
-               const core::MinigameSetup& setup)
-        : LevelPlay(assets, core::circus::load_campaign(core::circus::campaign_path(assets)),
-                    load_drawable_level, config, setup)
-        , models_(assets / "models")
-    {
-    }
-
-    sound::Tune tune() const override
-    {
-        if (game_.game().world().level().street())
-        {
-            return sound::Tune::Street;
-        }
-        return fight() ? sound::Tune::Clown : sound::Tune::March;
-    }
-
-protected:
-    Vector2 draw_world(double alpha) const override
-    {
-        return draw_scene(game_.game().world(), models_.find("elephant"), props_, alpha,
-                          game_.game().record_beaten());
-    }
-
-    void draw_run_hud(const core::ButtonLabels& labels, std::string_view holder) const override
-    {
-        draw_hud(game_.game(), labels, holder);
-    }
-
-    std::vector<sound::Cue> cues_of(const core::circus::Event& event) const override
-    {
-        return cues_for(event.kind, fight());
-    }
-
-private:
-    bool fight() const
-    {
-        return game_.game().world().level().clown.has_value();
-    }
-
-    // Loaded on the first frame, like props_.
-    mutable Models models_;
-};
-
-} // namespace
-
 std::unique_ptr<MinigamePlay> start(const std::filesystem::path& assets,
                                     const core::KvDocument& config, core::MinigameSetup setup)
 {
-    return std::make_unique<CircusPlay>(assets, config, setup);
+    return std::make_unique<CircusPlay>(
+        assets, core::circus::load_campaign(core::circus::campaign_path(assets)),
+        core::circus::load_level, config, setup);
 }
 
 } // namespace ce::render::circus

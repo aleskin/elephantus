@@ -3,9 +3,11 @@
 #include "core/minigames/chase/chase.hpp"
 #include "core/minigames/circus/circus.hpp"
 #include "core/minigames/snake/snake.hpp"
+#include "core/minigames/street/street.hpp"
 #include "render/minigames/chase/chase_play.hpp"
 #include "render/minigames/circus/circus_play.hpp"
 #include "render/minigames/snake/snake_play.hpp"
+#include "render/minigames/street/street_play.hpp"
 
 #include <array>
 #include <exception>
@@ -17,8 +19,9 @@ namespace ce::app
 namespace
 {
 
-const std::array<MinigameModule, 3> modules = {{
+const std::array<MinigameModule, 4> modules = {{
     {&core::circus::info, &render::circus::start},
+    {&core::street::info, &render::street::start},
     {&core::snake::info, &render::snake::start},
     {&core::chase::info, &render::chase::start},
 }};

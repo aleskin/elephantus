@@ -46,11 +46,10 @@ void draw_elephant_face(float x, float y, float alpha)
 
 // Under the status: the attempts as elephant faces (the spent ones pale) and, in the fight
 // with the clown, the hearts (CEL-00138, owner 2026-12-24).
-void draw_lives(const hud::RunView& run, const core::circus::Game& game)
+void draw_lives(const hud::RunView& run, const core::circus::World& world)
 {
-    const std::optional<core::circus::ClownFight>& fight = game.world().fight();
-    const int hearts = fight && game.world().level().clown ? game.world().level().clown->hearts
-                                                           : 0;
+    const std::optional<core::circus::ClownFight>& fight = world.fight();
+    const int hearts = fight && world.level().clown ? world.level().clown->hearts : 0;
     constexpr int gap = 16;
     Vector2 middle = hud::draw_attempts(run, draw_elephant_face, hud::lives_step,
                                         hearts > 0 ? hearts * hud::lives_step + gap : 0);
@@ -74,13 +73,16 @@ bool mice_everywhere(const core::circus::World& world)
 
 } // namespace
 
-void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels,
-              std::string_view holder)
+void draw_hud(const core::circus::World& world, const hud::RunView& run,
+              const core::ButtonLabels& labels, std::string_view holder)
 {
     using namespace hud;
-    const RunView run = run_view(game);
     draw_status(run, holder);
-    draw_lives(run, game);
+    // Nothing to lose on the street: no attempts to count.
+    if (!world.level().street())
+    {
+        draw_lives(run, world);
+    }
     draw_leave_hint();
 
     const int y = draw_hint_bar();
@@ -92,7 +94,7 @@ void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels,
     x = draw_button(label_of(labels, core::GameButton::X), x, y);
     x = draw_words(core::tr("circus.then"), x, y);
     x = draw_button(label_of(labels, core::GameButton::B), x, y);
-    if (!game.world().level().street())
+    if (!world.level().street())
     {
         x = draw_words(core::tr("circus.salto"), x, y);
         x = draw_button(label_of(labels, core::GameButton::B), x, y);
@@ -105,7 +107,7 @@ void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels,
         x = draw_words(core::tr("circus.jump"), x, y);
         x += 40;
         // Mice on every lane: there is nowhere to step to (CEL-00170).
-        if (mice_everywhere(game.world()))
+        if (mice_everywhere(world))
         {
             x = draw_button(label_of(labels, core::GameButton::B), x, y);
             x = draw_words(core::tr("circus.then"), x, y);
@@ -124,7 +126,7 @@ void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels,
     {
         return;
     }
-    if (game.world().elephant().state == core::circus::ElephantState::Fallen)
+    if (world.elephant().state == core::circus::ElephantState::Fallen)
     {
         // Only in the fight with a heart left: elsewhere the run message is up (CEL-00150).
         draw_big_centred(
@@ -132,11 +134,10 @@ void draw_hud(const core::circus::Game& game, const core::ButtonLabels& labels,
             button_colour);
         return;
     }
-    if (const auto state = game.world().elephant().state;
-        state == core::circus::ElephantState::Standing ||
-        state == core::circus::ElephantState::Rising)
+    if (const auto state = world.elephant().state; state == core::circus::ElephantState::Standing ||
+                                                   state == core::circus::ElephantState::Rising)
     {
-        if (game.world().frightened())
+        if (world.frightened())
         {
             // A is held already, as a rule: "hold A" would be no help.
             draw_big_centred(

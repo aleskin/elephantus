@@ -168,6 +168,8 @@ private:
     // Up - a lane farther, Down - a lane nearer; in a jump too.
     void change_lane(const InputFrame& input);
     void step_over(double dt);
+    // A salto backward takes speed-ups off (CEL-00082).
+    void slow_down();
     void eat(std::vector<Event>& events);
     void run_clown(std::vector<Event>& events);
     // The throws and the mice of the stage from where the elephant is, all of them to do; what

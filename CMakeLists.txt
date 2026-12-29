@@ -87,6 +87,8 @@ add_library(elephant_core STATIC
     src/core/minigames/snake/settings/config.cpp
     src/core/minigames/snake/world/world.cpp
     src/core/minigames/snake/game/game.cpp
+    # Mini-game "street": the elephant of the circus on three lanes.
+    src/core/minigames/street/street.cpp
     # Mini-game "chase": the snake and the parrot in a maze, for two.
     src/core/minigames/chase/chase.cpp
     src/core/minigames/chase/settings/config.cpp
@@ -156,6 +158,8 @@ set(CE_GAME_SOURCES
     src/render/minigames/snake/pair_view.cpp
     src/render/minigames/snake/scene.cpp
     src/render/minigames/snake/hud.cpp
+    # Mini-game "street": the elephant of the circus on three lanes.
+    src/render/minigames/street/street_play.cpp
     # Mini-game "chase".
     src/render/minigames/chase/chase_play.cpp
     src/render/minigames/chase/scene.cpp
@@ -201,7 +205,7 @@ if(CE_BUILD_TESTS)
         tests/core/minigames/circus/test_circus.cpp
         tests/core/minigames/circus/test_level.cpp
         tests/core/minigames/circus/test_world.cpp
-        tests/core/minigames/circus/test_street.cpp
+        tests/core/minigames/street/test_street.cpp
         tests/core/minigames/snake/test_snake.cpp
         tests/core/minigames/chase/bots.cpp
         tests/core/minigames/chase/test_balance.cpp

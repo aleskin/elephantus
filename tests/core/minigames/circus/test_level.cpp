@@ -251,9 +251,9 @@ TEST(Assets, EveryLevelHasOneFeather)
     {
         SCOPED_TRACE(path.string());
         const LevelData level = ce::core::circus::load_level(path);
-        if (level.clown || level.street())
+        if (level.clown)
         {
-            continue; // the clown throws whatever he has, the street has food
+            continue; // the clown throws whatever he has
         }
         int feathers = 0;
         for (const auto& object : level.objects)

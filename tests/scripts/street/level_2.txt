@@ -1,0 +1,156 @@
+# Level 2 of the street (CEL-00174), played by a small bot over the core.
+# When the level or tunables.hpp change, the presses have to be made again.
+
+[level]
+number = 2
+
+[shot]
+at = 0.2000
+name = start
+
+[press]
+at = 0.5000
+button = a
+
+[shot]
+at = 2.6667
+name = before_food
+
+[press]
+at = 3.3500
+button = up
+
+[release]
+at = 3.3667
+button = up
+
+[shot]
+at = 3.4833
+name = stepping
+
+[press]
+at = 7.3167
+button = x
+
+[press]
+at = 7.3333
+button = b
+
+[release]
+at = 7.3333
+button = x
+
+[release]
+at = 7.3500
+button = b
+
+[shot]
+at = 7.4333
+name = jump
+
+[press]
+at = 8.0583
+button = down
+
+[release]
+at = 8.0750
+button = down
+
+[press]
+at = 9.6833
+button = down
+
+[release]
+at = 9.7000
+button = down
+
+[press]
+at = 13.6500
+button = x
+
+[press]
+at = 13.6667
+button = b
+
+[release]
+at = 13.6667
+button = x
+
+[release]
+at = 13.6833
+button = b
+
+[press]
+at = 14.3917
+button = up
+
+[release]
+at = 14.4083
+button = up
+
+[press]
+at = 16.0167
+button = up
+
+[release]
+at = 16.0333
+button = up
+
+[press]
+at = 17.9833
+button = x
+
+[press]
+at = 18.0000
+button = b
+
+[release]
+at = 18.0000
+button = x
+
+[release]
+at = 18.0167
+button = b
+
+[press]
+at = 18.7250
+button = down
+
+[release]
+at = 18.7417
+button = down
+
+[press]
+at = 20.3167
+button = x
+
+[press]
+at = 20.3333
+button = b
+
+[release]
+at = 20.3333
+button = x
+
+[release]
+at = 20.3500
+button = b
+
+[press]
+at = 21.0583
+button = down
+
+[release]
+at = 21.0750
+button = down
+
+[shot]
+at = 25.2583
+name = finish_line
+
+[shot]
+at = 28.3417
+name = greeting
+
+[end]
+at = 28.4250

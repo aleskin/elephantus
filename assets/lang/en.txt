@@ -29,6 +29,7 @@ hint = Up / down — choose     Left / right — language     A — next     B �
 
 [minigame]
 circus = Circus Elephant
+street = Elephant on the Street
 snake = Snake and Parrot
 chase = Snake and Parrot: the Chase
 

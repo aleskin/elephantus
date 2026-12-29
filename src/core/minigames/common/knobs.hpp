@@ -17,12 +17,13 @@ template <typename Tunables> struct Knob
 };
 
 // Reads the mini-game's sections of the game config (those starting with `prefix`, e.g.
-// "snake."): a missing key keeps the value from the code; an unknown section or key is an
-// error, and every number must be above zero. Other sections are not looked at.
+// "snake."): a missing key keeps the value from `tunables`, by default from the code; an unknown
+// section or key is an error, and every number must be above zero. Other sections are not looked
+// at.
 template <typename Tunables, typename Knobs>
-Tunables read_knobs(const KvDocument& config, std::string_view prefix, const Knobs& knobs)
+Tunables read_knobs(const KvDocument& config, std::string_view prefix, const Knobs& knobs,
+                    Tunables tunables = {})
 {
-    Tunables tunables;
     for (const KvSection& section : config.sections)
     {
         if (!section.name().starts_with(prefix))

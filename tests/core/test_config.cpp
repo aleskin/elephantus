@@ -6,6 +6,7 @@
 #include "core/minigames/circus/settings/config.hpp"
 #include "core/minigames/circus/world/world.hpp"
 #include "core/minigames/snake/snake.hpp"
+#include "core/minigames/street/street.hpp"
 #include "core/settings/config.hpp"
 #include "core/text/kv_file.hpp"
 
@@ -44,7 +45,8 @@ namespace
 
 std::vector<MinigameInfo> minigames()
 {
-    return {ce::core::circus::info, ce::core::snake::info, ce::core::chase::info};
+    return {ce::core::circus::info, ce::core::street::info, ce::core::snake::info,
+            ce::core::chase::info};
 }
 
 GameConfig parse_game(std::string_view text)

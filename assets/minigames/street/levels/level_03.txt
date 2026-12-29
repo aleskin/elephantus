@@ -1,0 +1,65 @@
+# Level 3 of the street: ten things to eat, and the elephant walks faster after every one of them, as after
+# the hoops of the circus (owner, 2026-12-29, CEL-00174).
+# TODO(CEL-00173): faster after every bite, by how much (speed_up) and where the food is - tune by
+# playing. Metres along the path; the white line ends the level.
+
+[level]
+title = Faster and Faster
+location = street
+length = 80
+start = 2
+speed_up = 0.25
+
+[food]
+x = 10
+lane = middle
+look = banana
+
+[food]
+x = 16
+lane = near
+look = burger
+
+[food]
+x = 22
+lane = near
+look = apple
+hangs = yes
+
+[food]
+x = 29
+lane = middle
+look = banana
+
+[food]
+x = 36
+lane = far
+look = apple
+
+[food]
+x = 43
+lane = far
+look = banana
+hangs = yes
+
+[food]
+x = 51
+lane = middle
+look = burger
+
+[food]
+x = 58
+lane = near
+look = banana
+
+[food]
+x = 65
+lane = middle
+look = apple
+hangs = yes
+
+[food]
+x = 73
+lane = far
+look = burger
+hangs = yes

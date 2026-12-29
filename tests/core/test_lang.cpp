@@ -2,6 +2,7 @@
 #include "core/minigames/chase/chase.hpp"
 #include "core/minigames/circus/circus.hpp"
 #include "core/minigames/snake/snake.hpp"
+#include "core/minigames/street/street.hpp"
 #include "core/text/kv_file.hpp"
 #include "core/text/lang.hpp"
 
@@ -123,8 +124,8 @@ TEST(Language, EveryFileHasTheKeysOfEnglish)
 TEST(Language, GameNamesHaveTexts)
 {
     const Language english = ce::core::load_language(lang_dir, "en");
-    for (const std::string_view id :
-         {ce::core::circus::info.id, ce::core::snake::info.id, ce::core::chase::info.id})
+    for (const std::string_view id : {ce::core::circus::info.id, ce::core::street::info.id,
+                                      ce::core::snake::info.id, ce::core::chase::info.id})
     {
         EXPECT_NE(english.find("minigame." + std::string{id}), nullptr) << id;
     }

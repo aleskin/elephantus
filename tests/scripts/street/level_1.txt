@@ -1,0 +1,64 @@
+# Level 1 of the street (CEL-00174), played by a small bot over the core.
+# When the level or tunables.hpp change, the presses have to be made again.
+
+[level]
+number = 1
+
+[shot]
+at = 0.2000
+name = start
+
+[press]
+at = 0.5000
+button = a
+
+[shot]
+at = 2.6667
+name = before_food
+
+[press]
+at = 3.3500
+button = up
+
+[release]
+at = 3.3667
+button = up
+
+[shot]
+at = 3.4833
+name = stepping
+
+[press]
+at = 5.3500
+button = down
+
+[release]
+at = 5.3667
+button = down
+
+[press]
+at = 7.3500
+button = down
+
+[release]
+at = 7.3667
+button = down
+
+[press]
+at = 9.3500
+button = up
+
+[release]
+at = 9.3667
+button = up
+
+[shot]
+at = 17.2583
+name = finish_line
+
+[shot]
+at = 20.3417
+name = greeting
+
+[end]
+at = 20.4250

@@ -34,7 +34,7 @@ struct Hero
 // The front views of the heroes of a mini-game; nobody for a game without pictures yet.
 std::vector<Hero> heroes_of(std::string_view id, ScreenArt& art)
 {
-    if (id == "circus")
+    if (id == "circus" || id == "street")
     {
         return {{&art.elephant, 1}};
     }

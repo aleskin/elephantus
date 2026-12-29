@@ -1,0 +1,62 @@
+# Level 2 of the street: ten things to eat, some of them hang (owner, 2026-12-29, CEL-00174).
+# TODO(CEL-00173): where the food is - tune by playing. Metres along the path; the white line ends the level.
+
+[level]
+title = Ten Bites
+location = street
+length = 74
+start = 2
+
+[food]
+x = 10
+lane = middle
+look = banana
+
+[food]
+x = 16
+lane = far
+look = apple
+
+[food]
+x = 22
+lane = far
+look = banana
+hangs = yes
+
+[food]
+x = 29
+lane = middle
+look = burger
+
+[food]
+x = 35
+lane = near
+look = banana
+
+[food]
+x = 41
+lane = near
+look = apple
+hangs = yes
+
+[food]
+x = 48
+lane = middle
+look = banana
+
+[food]
+x = 54
+lane = far
+look = burger
+hangs = yes
+
+[food]
+x = 61
+lane = middle
+look = apple
+hangs = yes
+
+[food]
+x = 67
+lane = near
+look = banana
