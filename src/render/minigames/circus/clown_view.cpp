@@ -43,6 +43,12 @@ constexpr float hand_height = 3.2f;
 constexpr float arc_height = 0.8f;
 constexpr double flight_metres = 2.5;
 constexpr double fall_down_time = 0.5;
+// What the elephant ran into flies up and away, turning over.
+constexpr float knock_time = 0.7f;
+constexpr float knock_front = 5.0f;
+constexpr float knock_up = 5.0f;
+constexpr float knock_down = 8.0f;
+constexpr float knock_turn = -400.0f;
 constexpr Color stand_in_red{200, 40, 40, 255};
 constexpr Color stand_in_white{240, 236, 228, 255};
 
@@ -141,7 +147,7 @@ void draw_clown(const core::circus::World& world, double elephant_x, Props& prop
 }
 
 void draw_thrown_hoops(const core::circus::World& world, double elephant_x, Props& props,
-                       double focus_x)
+                       double focus_x, std::optional<int> lane)
 {
     const std::vector<core::circus::Hoop>& hoops = world.hoops();
     std::size_t seen = hoops.size();
@@ -157,7 +163,7 @@ void draw_thrown_hoops(const core::circus::World& world, double elephant_x, Prop
     for (std::size_t i = 0; i < seen; ++i)
     {
         const core::circus::Hoop& hoop = hoops[i];
-        if (std::abs(hoop.x - focus_x) > visible_half_width)
+        if (hoop.lane != lane || std::abs(hoop.x - focus_x) > visible_half_width)
         {
             continue;
         }
@@ -183,6 +189,22 @@ void draw_thrown_hoops(const core::circus::World& world, double elephant_x, Prop
         draw_hoop(hoop, props);
         rlPopMatrix();
     }
+}
+
+void draw_knocked(const core::circus::Knocked& knocked, Props& props)
+{
+    const float t = static_cast<float>(knocked.age);
+    if (t >= knock_time)
+    {
+        return;
+    }
+    const float x = static_cast<float>(knocked.hoop.x);
+    rlPushMatrix();
+    rlTranslatef(x + knock_front * t, knock_up * t - knock_down * t * t, 0.0f);
+    rlRotatef(knock_turn * t, 0.0f, 0.0f, 1.0f);
+    rlTranslatef(-x, 0.0f, 0.0f);
+    draw_hoop(knocked.hoop, props);
+    rlPopMatrix();
 }
 
 } // namespace ce::render::circus

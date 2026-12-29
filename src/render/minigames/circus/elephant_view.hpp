@@ -17,6 +17,10 @@ namespace ce::render::circus
 void draw_elephant(const core::circus::Elephant& elephant, const std::vector<Texture2D>& poses,
                    const GameModel* model, double seconds, bool with_cup);
 
+// Owner (2026-12-29, CEL-00171): hit by the clown of the street, he cries and walks on: tears fly
+// back from his eyes.
+void draw_flying_tears(const core::circus::Elephant& elephant, double seconds);
+
 // How far the elephant on the podium has taken the cup of a beaten record: 0 - not yet, 1 - it is
 // in the hands (CEL-00169). After the bow.
 float record_cup_taken(const core::circus::Elephant& elephant);

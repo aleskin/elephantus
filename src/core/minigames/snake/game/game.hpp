@@ -18,6 +18,7 @@ struct Rules
     using LevelData = snake::LevelData;
     using Tunables = snake::Tunables;
     using Event = snake::Event;
+    static constexpr bool endless = false;
 
     static const MinigameInfo& info();
     static Tunables read_tunables(const KvDocument& config);

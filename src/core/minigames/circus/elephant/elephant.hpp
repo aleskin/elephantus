@@ -42,6 +42,10 @@ struct Elephant
     int lane = 0;
     double across = 0.0;
 
+    bool on_two_legs() const
+    {
+        return state == ElephantState::Walking || state == ElephantState::Jumping;
+    }
     double centre_y() const
     {
         return y + body_radius;

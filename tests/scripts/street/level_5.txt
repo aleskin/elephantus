@@ -1,0 +1,281 @@
+# The fight with the clown of the street (CEL-00171), played by a small bot over the core: one throw
+# hits, the rest is let past.
+# When the level or tunables.hpp change, the presses have to be made again.
+
+[level]
+number = 5
+
+[press]
+at = 0.5000
+button = a
+
+[shot]
+at = 1.8833
+name = throw_1
+
+[press]
+at = 2.0083
+button = down
+
+[release]
+at = 2.0250
+button = down
+
+[shot]
+at = 3.8750
+name = throw_2
+
+[shot]
+at = 5.6083
+name = hit
+
+[shot]
+at = 6.1917
+name = crying
+
+[shot]
+at = 5.7917
+name = throw_3
+
+[press]
+at = 5.9167
+button = up
+
+[release]
+at = 5.9333
+button = up
+
+[shot]
+at = 9.0167
+name = mice_1
+
+[press]
+at = 8.4333
+button = up
+
+[release]
+at = 8.4500
+button = up
+
+[shot]
+at = 11.1917
+name = clown_hit_1
+
+[shot]
+at = 11.5083
+name = throw_4
+
+[press]
+at = 11.6333
+button = down
+
+[release]
+at = 11.6500
+button = down
+
+[shot]
+at = 13.3250
+name = throw_5
+
+[press]
+at = 13.4500
+button = down
+
+[release]
+at = 13.4667
+button = down
+
+[shot]
+at = 15.0750
+name = throw_6
+
+[press]
+at = 15.2000
+button = up
+
+[release]
+at = 15.2167
+button = up
+
+[shot]
+at = 16.7417
+name = throw_7
+
+[press]
+at = 16.8667
+button = up
+
+[release]
+at = 16.8833
+button = up
+
+[shot]
+at = 18.3500
+name = throw_8
+
+[press]
+at = 18.4750
+button = down
+
+[release]
+at = 18.4917
+button = down
+
+[shot]
+at = 21.1000
+name = mice_2
+
+[press]
+at = 20.5167
+button = down
+
+[release]
+at = 20.5333
+button = down
+
+[shot]
+at = 23.2750
+name = clown_hit_2
+
+[shot]
+at = 23.4833
+name = throw_9
+
+[press]
+at = 23.6083
+button = up
+
+[release]
+at = 23.6250
+button = up
+
+[shot]
+at = 24.9667
+name = throw_10
+
+[press]
+at = 25.0917
+button = up
+
+[release]
+at = 25.1083
+button = up
+
+[shot]
+at = 26.3917
+name = throw_11
+
+[press]
+at = 26.5167
+button = down
+
+[release]
+at = 26.5333
+button = down
+
+[shot]
+at = 27.7750
+name = throw_12
+
+[press]
+at = 27.9000
+button = down
+
+[release]
+at = 27.9167
+button = down
+
+[shot]
+at = 29.1167
+name = throw_13
+
+[press]
+at = 29.2417
+button = up
+
+[release]
+at = 29.2583
+button = up
+
+[shot]
+at = 30.4083
+name = throw_14
+
+[press]
+at = 30.5333
+button = up
+
+[release]
+at = 30.5500
+button = up
+
+[shot]
+at = 31.6667
+name = throw_15
+
+[press]
+at = 31.7917
+button = down
+
+[release]
+at = 31.8083
+button = down
+
+[shot]
+at = 33.9833
+name = mice_3
+
+[press]
+at = 33.9083
+button = b
+
+[release]
+at = 33.9250
+button = b
+
+[press]
+at = 33.9250
+button = x
+
+[release]
+at = 33.9417
+button = x
+
+[shot]
+at = 35.4833
+name = clown_hit_3
+
+[shot]
+at = 37.3250
+name = clown_down
+
+[press]
+at = 37.4917
+button = x
+
+[press]
+at = 37.5083
+button = b
+
+[release]
+at = 37.5083
+button = x
+
+[release]
+at = 37.5250
+button = b
+
+[shot]
+at = 37.7833
+name = jump_onto_him
+
+[shot]
+at = 38.4500
+name = on_the_clown
+
+[shot]
+at = 41.2833
+name = finished
+
+[end]
+at = 41.3667

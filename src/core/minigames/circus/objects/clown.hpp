@@ -15,13 +15,16 @@ struct ClownStage
 {
     std::vector<double> throws;
     Mice mice;
+    // The street: the mice run along the lane the elephant is on when they set off.
+    bool mice_on_his_lane = false;
 };
 
 // Owner (2026-12-24, CEL-00138): the boss, a big angry clown. He walks `ahead` metres in front
 // of the elephant and throws things to jump over; a thing is thrown when the elephant is `reach`
 // metres from where it lands. The mice let past by the salto backward run on into his leg: a
 // leg for every stage, after the last one he falls and the elephant jumps onto him as onto the
-// podium. A mistake costs one of the `hearts` and the stage starts over; no hearts left - the
+// podium. A mistake costs one of the `hearts` and the stage starts over (on the
+// street only the mice bring it back, a throw that hits does not); no hearts left - the
 // level starts over.
 struct Clown
 {
@@ -46,7 +49,8 @@ struct Clown
 
 // [clown] section: hearts, ahead, reach.
 Clown parse_clown(const KvSection& section);
-// [stage] section: throws (numbers split by spaces, growing), mice (required), behind, gain.
+// [stage] section: throws (numbers split by spaces, growing), mice (required), behind, gain; on the
+// street also lane = elephant (the lane he is on then) or all.
 ClownStage parse_clown_stage(const KvSection& section);
 
 } // namespace ce::core::circus

@@ -55,6 +55,19 @@ void draw_food_of_lane(const core::circus::World& world, int lane, double focus_
     }
 }
 
+// What the clown throws at one lane (CEL-00171).
+void draw_throws_of_lane(const core::circus::World& world, int lane, double elephant_x,
+                         double focus_x, Props& props)
+{
+    const OnStageLine on_lane(lane_line(stage, lane));
+    const FeltCloth felt(props.felt);
+    draw_thrown_hoops(world, elephant_x, props, focus_x, lane);
+    if (world.knocked() && world.knocked()->hoop.lane == lane)
+    {
+        draw_knocked(*world.knocked(), props);
+    }
+}
+
 void draw_street_mice(const core::circus::World& world, int lane, double focus_x, Props& props)
 {
     const OnStageLine on_lane(lane_line(stage, lane));
@@ -100,6 +113,7 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
             if (nearer == in_front)
             {
                 draw_food_of_lane(world, lane, focus_x, props);
+                draw_throws_of_lane(world, lane, shown.x, focus_x, props);
             }
             if ((static_cast<double>(lane) < shown.across + mice_before_line) == in_front)
             {
@@ -107,14 +121,22 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
             }
         }
     };
+    if (level.street() && world.fight())
+    {
+        const OnStageLine on_his_lanes(lane_line(stage, world.fight()->across));
+        draw_clown(world, shown.x, props, world.time());
+    }
     draw_lanes(false);
     const StageLine line = lane_line(stage, shown.across);
     {
         const OnStageLine on_stage(line);
         const FeltCloth felt(props.felt);
         // The obstacles first: the drum and the feather write no depth, the elephant is in front.
-        draw_clown(world, shown.x, props, world.time());
-        draw_thrown_hoops(world, shown.x, props, focus_x);
+        if (!level.street())
+        {
+            draw_clown(world, shown.x, props, world.time());
+            draw_thrown_hoops(world, shown.x, props, focus_x);
+        }
         const bool clown_down = world.fight() && world.fight()->down;
         if (world.podium() && !clown_down &&
             std::abs(world.podium()->x - focus_x) <= visible_half_width)
@@ -139,6 +161,10 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
             draw_cup();
         }
         draw_elephant(shown, poses, elephant, world.time(), cup_shown);
+        if (world.crying() && shown.on_two_legs())
+        {
+            draw_flying_tears(shown, world.time());
+        }
         if (cup_shown && !record_cup_behind(cup_taken))
         {
             draw_cup();

@@ -29,17 +29,19 @@ enum class EventKind
                  // the take-off, `exactness` - how exact the jump over them was
     FreeTrick,   // a salto of its own, over nothing and not onto the podium: the ringmaster
                  // cheers (CEL-00129)
-    HoopTouched, // the level starts over
+    HoopTouched, // the level starts over; in the fight a heart
     Fell,        // back on four legs: the level starts over
     PodiumHit,   // ran into the side of the podium: the level starts over
     MiceRun,     // a pack of mice sets off after the elephant: "pee-pee-pee" (CEL-00057)
     MicePassed,  // the pack ran under the salto backward
-    MiceHit,     // the mice hit the legs: the level starts over, on the street a fright
+    MiceHit,     // the mice hit the legs: the level starts over; on the street a fright, in its
+                 // fight a heart
     // The fight with the clown (CEL-00138):
     ClownThrow, // he throws the next thing to jump over
     ClownHit,   // the mice ran into his leg: the next stage
     ClownFell,  // the last leg: he lies down, the podium to land on
-    HeartLost,  // a mistake in the fight: minus a heart, A gets the elephant up
+    HeartLost,  // a mistake in the fight: minus a heart; in the circus A gets the elephant up,
+                // on the street it walks on
     LevelFinished,
     FoodEaten, // on the street (CEL-00027)
 };
@@ -76,6 +78,17 @@ struct ClownFight
     std::size_t thrown = 0;      // throws of the stage made so far
     std::size_t on_floor = 0;    // hoops() before this one landed while the elephant was down
     double down_for = 0.0;       // how long it has been down after a lost heart
+    // The street (CEL-00171): he is as wide as two lanes and keeps to the elephant's, but not while
+    // the mice run.
+    double side = 0.5;   // the middle of his two lanes: 0.5 - the far ones, -0.5 - the near ones
+    double across = 0.5; // where he is now, on the way there
+};
+
+// What the elephant ran into on the street: it flies off the path.
+struct Knocked
+{
+    Hoop hoop;
+    double age = 0.0; // seconds since then
 };
 
 // Spectators who jump up for an exact jump (owner, 2026-12-29, CEL-00168): as many as the points
@@ -130,6 +143,11 @@ public:
 
     // Caught by the mice of the street, still on four legs: A has to be pressed anew.
     bool frightened() const;
+    // Owner (2026-12-29, CEL-00171): hit in the fight on the street, the elephant cries for a while
+    // and walks on.
+    bool crying() const;
+    // The last thing it ran into there.
+    const std::optional<Knocked>& knocked() const;
 
     std::vector<Event> step(const InputFrame& input, double dt);
     // A step in which the world stands still (the level is over): the elephant is drawn
@@ -171,6 +189,13 @@ private:
     // A salto backward takes speed-ups off (CEL-00082).
     void slow_down();
     void eat(std::vector<Event>& events);
+    // The things the clown throws at the lanes of the street: step to another lane or jump over.
+    void dodge(std::vector<Event>& events);
+    // Minus a heart, and the elephant walks on; it is down only without hearts.
+    void hurt(EventKind why, std::vector<Event>& events);
+    // The clown of the street keeps to the elephant's lane, but not when the mice are after his
+    // leg.
+    void turn_clown(double dt);
     void run_clown(std::vector<Event>& events);
     // The throws and the mice of the stage from where the elephant is, all of them to do; what
     // lies on the floor stays. `reused` - lands as the first throw what lies ahead already.
@@ -215,6 +240,8 @@ private:
     double time_ = 0.0;
     bool finished_ = false;
     bool frightened_ = false;
+    double crying_ = 0.0; // seconds left
+    std::optional<Knocked> knocked_;
 };
 
 } // namespace ce::core::circus

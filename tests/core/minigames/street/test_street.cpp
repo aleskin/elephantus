@@ -460,6 +460,13 @@ TEST(Street, LanesOfMiceAreOnlyOnTheStreet)
                               "[stage]\nthrows = 8\nmice = 9\n";
     EXPECT_NO_THROW(parse_level(parse_kv(fight)));
     EXPECT_THROW(parse_level(parse_kv(fight + "lane = near\n")), KvError);
+    EXPECT_THROW(parse_level(parse_kv(fight + "lane = elephant\n")), KvError);
+    std::string on_the_street = fight;
+    on_the_street.replace(on_the_street.find("arena"), 5, "street");
+    EXPECT_NO_THROW(parse_level(parse_kv(on_the_street + "lane = all\n")));
+    EXPECT_THROW(parse_level(parse_kv(on_the_street + "lane = near\n")), KvError);
+    const LevelData aimed = parse_level(parse_kv(on_the_street + "lane = elephant\n"));
+    EXPECT_TRUE(aimed.clown->stages.front().mice_on_his_lane);
 }
 
 TEST(Street, EveryBiteSpeedsUpAndASaltoBackwardSlowsDown)
@@ -481,8 +488,9 @@ TEST(Street, EveryBiteSpeedsUpAndASaltoBackwardSlowsDown)
 TEST(Street, AllTheFoodOfEveryLevelCanBeEaten)
 {
     const std::vector<std::size_t> foods = {6, 10, 10, 10};
+    // And the fifth, the fight with the clown: its own test below.
     const auto campaign = ce::core::load_campaign(ce::core::street::campaign_path(CE_ASSETS_DIR));
-    ASSERT_EQ(campaign.levels.size(), foods.size());
+    ASSERT_EQ(campaign.levels.size(), foods.size() + 1);
     for (const double late : {-0.15, 0.0, 0.15})
     {
         for (std::size_t n = 0; n < foods.size(); ++n)
@@ -517,6 +525,206 @@ TEST(Street, AllTheFoodOfEveryLevelCanBeEaten)
             EXPECT_EQ(walk.world.mice().empty(), n != 3);
             EXPECT_TRUE(walk.world.finished());
         }
+    }
+}
+
+namespace
+{
+
+LevelData the_fight()
+{
+    return ce::core::street::Rules::load_level(std::filesystem::path{CE_ASSETS_DIR} /
+                                               "minigames/street/levels/level_05.txt");
+}
+
+// Steps aside `thinks` seconds after every throw and every pack of mice, the salto backward over
+// the mice on all lanes; until the clown is down.
+void fight_the_clown(Walk& walk, double thinks)
+{
+    long seen = 0;
+    double wait = -1.0;
+    for (int i = 0; i < 100000 && !walk.world.fight()->down && !walk.world.failed(); ++i)
+    {
+        if (walk.mice_are_close(walk.mice_late))
+        {
+            walk.salto_backward();
+        }
+        const long now = walk.count(EventKind::ClownThrow) + walk.count(EventKind::MiceRun);
+        wait = now > seen ? thinks : wait;
+        seen = now;
+        if (wait >= 0.0 && (wait -= dt) < 0.0)
+        {
+            walk.tap(walk.world.elephant().lane == near_lane ? GameButton::Up : GameButton::Down);
+        }
+        walk.step({GameButton::A});
+    }
+}
+
+} // namespace
+
+// Owner (2026-12-29, CEL-00171): the clown at the end of the street - also for a child who thinks
+// before stepping aside and is a little early or late over the mice.
+TEST(Street, TheClownIsBeatenWithoutLosingAHeart)
+{
+    for (const double thinks : {0.0, 0.3, 0.6})
+    {
+        for (const double late : {-0.06, 0.0, 0.06})
+        {
+            SCOPED_TRACE(std::to_string(thinks) + ", late " + std::to_string(late));
+            Walk walk{the_fight()};
+            walk.mice_late = late;
+            walk.hold({GameButton::A}, 1.0);
+            fight_the_clown(walk, thinks);
+            ASSERT_TRUE(walk.world.fight()->down);
+            EXPECT_EQ(walk.world.fight()->hearts, 3);
+            EXPECT_EQ(walk.count(EventKind::ClownThrow), 3 + 5 + 7);
+            EXPECT_EQ(walk.count(EventKind::ClownHit), 3);
+            // From any lane onto him.
+            walk.hold({GameButton::A}, 4.0);
+            walk.tap(GameButton::Up);
+            walk.salto();
+            walk.hold({GameButton::A}, 2.0);
+            EXPECT_TRUE(walk.world.finished());
+            EXPECT_DOUBLE_EQ(walk.world.elephant().across, walk.world.fight()->across);
+        }
+    }
+}
+
+// Owner: "he walks on while there is a heart, cries a little, but walks".
+TEST(Street, AThrowThatHitsCostsAHeartAndTheElephantWalksOn)
+{
+    Walk walk{the_fight()};
+    walk.hold({GameButton::A}, 1.0);
+    walk.walk_to(10.0);
+    EXPECT_EQ(walk.count(EventKind::HoopTouched), 1);
+    EXPECT_EQ(walk.world.fight()->hearts, 2);
+    EXPECT_TRUE(walk.world.crying());
+    EXPECT_TRUE(walk.world.knocked().has_value());
+    EXPECT_EQ(walk.world.elephant().state, ElephantState::Walking);
+    walk.hold({GameButton::A}, walk.world.tunables().cry_time - 0.1);
+    EXPECT_GT(walk.world.elephant().x, 12.0);
+    walk.walk_to(15.9);
+    EXPECT_EQ(walk.world.fight()->hearts, 1);
+    EXPECT_FALSE(walk.world.failed());
+    walk.hold({GameButton::A}, 5.0);
+    EXPECT_EQ(walk.world.fight()->hearts, 0);
+    EXPECT_TRUE(walk.world.failed());
+    // The last thing flies off too, while the elephant lies.
+    EXPECT_GT(walk.world.knocked()->age, 1.0);
+}
+
+TEST(Street, AThrowCanBeJumpedOver)
+{
+    Walk walk{the_fight()};
+    walk.hold({GameButton::A}, 1.0);
+    walk.jump_for(10.0, 0.0);
+    walk.walk_to(12.0);
+    EXPECT_EQ(walk.count(EventKind::HoopPassed), 1);
+    EXPECT_EQ(walk.world.fight()->hearts, 3);
+}
+
+TEST(Street, MiceThatCatchTheElephantMissTheClown)
+{
+    LevelData level = the_fight();
+    level.clown->stages.front().throws.clear();
+    level.clown->stages.front().mice.x = 5.0;
+    Walk walk{level};
+    walk.hold({GameButton::A}, 1.0);
+    for (int i = 0; i < 2000 && walk.count(EventKind::MiceHit) == 0; ++i)
+    {
+        walk.step({GameButton::A});
+    }
+    EXPECT_EQ(walk.world.fight()->hearts, 2);
+    EXPECT_EQ(walk.world.fight()->legs, 0);
+    EXPECT_EQ(walk.world.fight()->stage, 0U);
+    EXPECT_EQ(walk.world.elephant().state, ElephantState::Walking);
+    EXPECT_FALSE(walk.world.frightened());
+    // The next pack comes, and this time it is let past.
+    while (walk.count(EventKind::MiceRun) < 2)
+    {
+        walk.step({GameButton::A});
+    }
+    EXPECT_EQ(walk.world.mice().back().mice.lane, middle_lane);
+    walk.tap(GameButton::Down);
+    walk.hold({GameButton::A}, 3.0);
+    EXPECT_EQ(walk.world.fight()->legs, 1);
+    EXPECT_EQ(walk.world.fight()->hearts, 2);
+}
+
+TEST(Street, AStageOnceMoreIsNoFasterThanTheFirstTime)
+{
+    Walk walk{the_fight()};
+    walk.hold({GameButton::A}, 1.0);
+    const double slow = walk.world.speed();
+    // Steps aside of every throw, but not of the mice.
+    for (int i = 0; i < 5000 && walk.count(EventKind::MiceHit) == 0; ++i)
+    {
+        const long before = walk.count(EventKind::ClownThrow);
+        walk.step({GameButton::A});
+        if (walk.count(EventKind::ClownThrow) > before)
+        {
+            walk.tap(walk.world.elephant().lane == near_lane ? GameButton::Up : GameButton::Down);
+        }
+    }
+    EXPECT_EQ(walk.count(EventKind::HoopPassed), 3);
+    EXPECT_EQ(walk.world.fight()->hearts, 2);
+    EXPECT_DOUBLE_EQ(walk.world.speed(), slow);
+}
+
+// The mice do not touch an elephant on four legs, and run on to the clown. TODO(CEL-00173): ask.
+TEST(Street, MiceRunBetweenTheLegsToTheClown)
+{
+    LevelData level = the_fight();
+    level.clown->stages.front().throws.clear();
+    level.clown->stages.front().mice.x = 5.0;
+    Walk walk{level};
+    walk.hold({GameButton::A}, 1.0);
+    walk.walk_to(level.start_x + 5.1);
+    ASSERT_EQ(walk.count(EventKind::MiceRun), 1);
+    walk.hold({}, 5.0);
+    EXPECT_EQ(walk.world.fight()->hearts, 3);
+    EXPECT_EQ(walk.world.fight()->legs, 1);
+}
+
+TEST(Street, TheClownKeepsToTheLaneOfTheElephant)
+{
+    Walk walk{the_fight()};
+    walk.hold({GameButton::A}, 1.0);
+    walk.tap(GameButton::Down);
+    walk.hold({GameButton::A}, 1.0);
+    EXPECT_DOUBLE_EQ(walk.world.fight()->across, -0.5);
+    walk.tap(GameButton::Up);
+    walk.hold({GameButton::A}, 0.5);
+    EXPECT_DOUBLE_EQ(walk.world.fight()->across, -0.5); // the middle is his too
+}
+
+TEST(Street, WithoutHeartsTheFightStartsOverAndNoAttemptIsSpent)
+{
+    using StreetGame = ce::core::LevelGame<ce::core::street::Rules>;
+    Campaign campaign;
+    campaign.levels = {"fight"};
+    StreetGame game{campaign, [](const std::filesystem::path&)
+                    {
+                        return the_fight();
+                    }};
+    InputTracker tracker;
+    for (int lost = 0; lost < 5; ++lost)
+    {
+        SCOPED_TRACE(lost);
+        for (int i = 0; i < 5000 && game.phase() == GamePhase::Playing; ++i)
+        {
+            ButtonsDown down{};
+            down[static_cast<std::size_t>(GameButton::A)] = i > 5;
+            game.step(tracker.next(down), dt);
+        }
+        ASSERT_EQ(game.phase(), GamePhase::LevelFailed);
+        for (int i = 0; i < 1000 && game.phase() == GamePhase::LevelFailed; ++i)
+        {
+            game.step(tracker.next(ButtonsDown{}), dt);
+        }
+        ASSERT_EQ(game.phase(), GamePhase::Playing);
+        EXPECT_EQ(game.attempt(), 1);
+        EXPECT_EQ(game.world().fight()->hearts, 3);
     }
 }
 

@@ -96,13 +96,19 @@ void draw_status(const RunView& run, std::string_view holder)
     }
 }
 
-Vector2 draw_attempts(const RunView& run, DrawFace face, int step, int extra)
+Vector2 draw_lives_panel(int width)
 {
     constexpr float row_y = 66.0F;
     constexpr float row_height = 44.0F;
-    const float width = static_cast<float>(run.attempt_count * step + extra + 12);
-    DrawRectangleRounded({12.0F, row_y, width, row_height}, 0.4F, 8, panel);
-    Vector2 middle{18.0F + static_cast<float>(step) / 2.0F, row_y + row_height / 2.0F - 2.0F};
+    DrawRectangleRounded({12.0F, row_y, static_cast<float>(width + 12), row_height}, 0.4F, 8,
+                         panel);
+    return {18.0F, row_y + row_height / 2.0F - 2.0F};
+}
+
+Vector2 draw_attempts(const RunView& run, DrawFace face, int step, int extra)
+{
+    Vector2 middle = draw_lives_panel(run.attempt_count * step + extra);
+    middle.x += static_cast<float>(step) / 2.0F;
     // The attempt just lost pales at once, together with the words about it.
     const bool lost =
         run.phase == core::RunPhase::LevelFailed || run.phase == core::RunPhase::GameOver;
@@ -163,10 +169,14 @@ bool draw_run_message(const RunView& run, const core::ButtonLabels& labels, std:
     case core::RunPhase::Playing:
         return false;
     case core::RunPhase::LevelFailed:
-        draw_big_centred(core::tr(run.attempts_left > 0 ? "hud.oops_again" : "hud.oops"), 150,
-                         bad_colour);
-        draw_small_centred(
-            core::tr("hud.attempts_left", {{"n", std::to_string(run.attempts_left)}}), 250);
+        draw_big_centred(
+            core::tr(run.endless || run.attempts_left > 0 ? "hud.oops_again" : "hud.oops"), 150,
+            bad_colour);
+        if (!run.endless)
+        {
+            draw_small_centred(
+                core::tr("hud.attempts_left", {{"n", std::to_string(run.attempts_left)}}), 250);
+        }
         if (run.level_score > 0)
         {
             draw_small_centred(

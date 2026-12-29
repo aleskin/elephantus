@@ -181,6 +181,16 @@ bool World::frightened() const
     return frightened_;
 }
 
+bool World::crying() const
+{
+    return crying_ > 0.0;
+}
+
+const std::optional<Knocked>& World::knocked() const
+{
+    return knocked_;
+}
+
 bool World::fallen() const
 {
     return elephant_.state == ElephantState::Fallen;
@@ -221,6 +231,10 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
     std::vector<Event> events;
     previous_elephant_ = elephant_;
     cheer_.age += dt;
+    if (knocked_)
+    {
+        knocked_->age += dt;
+    }
     if (finished_)
     {
         elephant_.greeting += dt;
@@ -246,6 +260,7 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         return events;
     }
     time_ += dt;
+    crying_ = std::max(0.0, crying_ - dt);
     landed_ = false;
     on_podium_ = false;
     bool forward = salto_.step(input, dt);
@@ -306,8 +321,21 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         change_lane(input);
         step_over(dt);
         eat(events);
-        run_mice(dt, events);
-        if (elephant_.x >= level_.length && elephant_.state == ElephantState::Walking)
+        if (fight_)
+        {
+            dodge(events);
+            turn_clown(dt);
+        }
+        if (!fallen())
+        {
+            run_mice(dt, events);
+        }
+        if (fight_ && !fallen())
+        {
+            run_clown(events);
+        }
+        const bool at_the_end = !fight_ && elephant_.x >= level_.length;
+        if (on_podium_ || (at_the_end && elephant_.state == ElephantState::Walking))
         {
             finish(events);
         }
@@ -570,6 +598,10 @@ void World::run_mice(double dt, std::vector<Event>& events)
             pack.state = PackState::Running;
             pack.front = elephant_.x - pack.mice.behind;
             pack.speed = speed() + pack.mice.gain;
+            if (fight_ && level_.clown->stages[fight_->stage].mice_on_his_lane)
+            {
+                pack.mice.lane = elephant_.lane;
+            }
             events.push_back(Event{EventKind::MiceRun});
             continue;
         }
@@ -583,6 +615,19 @@ void World::run_mice(double dt, std::vector<Event>& events)
         const bool here = !pack.mice.lane || on_lane(elephant_.across, *pack.mice.lane);
         if (under && here && elephant_.y < Mice::height)
         {
+            if (level_.street() && fight_ && elephant_.on_two_legs())
+            {
+                // They have done their work and miss the clown: the stage from the start.
+                pack.state = PackState::Fled;
+                hurt(EventKind::MiceHit, events);
+                if (!fallen())
+                {
+                    // As fast as the first time: no harder for a child who made a mistake.
+                    speed_ups_ = fight_->stage_speed_ups;
+                    start_stage();
+                }
+                return;
+            }
             if (level_.street())
             {
                 pack.state = PackState::Gone;
@@ -607,7 +652,7 @@ void World::run_mice(double dt, std::vector<Event>& events)
 void World::get_a_fright(std::vector<Event>& events)
 {
     // Already on four legs or getting up: they run between the legs.
-    if (elephant_.state != ElephantState::Walking && elephant_.state != ElephantState::Jumping)
+    if (!elephant_.on_two_legs())
     {
         return;
     }
@@ -640,7 +685,7 @@ void World::slow_down()
 
 void World::change_lane(const InputFrame& input)
 {
-    if (elephant_.state == ElephantState::Walking || elephant_.state == ElephantState::Jumping)
+    if (elephant_.on_two_legs())
     {
         const int step =
             (input.pressed(GameButton::Up) ? 1 : 0) - (input.pressed(GameButton::Down) ? 1 : 0);
@@ -651,7 +696,9 @@ void World::change_lane(const InputFrame& input)
 void World::step_over(double dt)
 {
     const double way = tunables_.lane_time > 0.0 ? dt / tunables_.lane_time : 2.0;
-    const double left = static_cast<double>(elephant_.lane) - elephant_.across;
+    // Jumping onto the lying clown it lands on him, whatever its lane is.
+    const double to = leap_ ? fight_->across : static_cast<double>(elephant_.lane);
+    const double left = to - elephant_.across;
     elephant_.across += std::clamp(left, -way, way);
 }
 
@@ -676,6 +723,64 @@ void World::eat(std::vector<Event>& events)
     }
 }
 
+void World::dodge(std::vector<Event>& events)
+{
+    while (next_hoop_ < hoops_.size())
+    {
+        const Hoop& hoop = hoops_[next_hoop_];
+        if (hoop.lane && on_lane(elephant_.across, *hoop.lane) &&
+            touches_hoop(hoop, elephant_.x, elephant_.centre_y(), Elephant::body_radius))
+        {
+            knocked_ = Knocked{hoop};
+            hoops_.erase(hoops_.begin() + static_cast<std::ptrdiff_t>(next_hoop_));
+            --fight_->thrown;
+            hurt(EventKind::HoopTouched, events);
+            return;
+        }
+        if (elephant_.x - Elephant::body_radius < hoop.x)
+        {
+            return;
+        }
+        ++next_hoop_;
+        speed_ups_ += level_.speed_up > 0.0 ? 1 : 0;
+        events.push_back(Event{EventKind::HoopPassed});
+    }
+}
+
+void World::hurt(EventKind why, std::vector<Event>& events)
+{
+    if (fight_->hearts <= 1)
+    {
+        fall(why, events);
+        return;
+    }
+    --fight_->hearts;
+    crying_ = tunables_.cry_time;
+    events.push_back(Event{why});
+    events.push_back(Event{EventKind::HeartLost});
+}
+
+void World::turn_clown(double dt)
+{
+    ClownFight& fight = *fight_;
+    if (fight.down)
+    {
+        return;
+    }
+    const bool mice_on_their_way = std::ranges::any_of(
+        mice_,
+        [](const MicePack& pack)
+        {
+            return pack.state == PackState::Running || pack.state == PackState::Gone;
+        });
+    if (!mice_on_their_way && elephant_.lane != middle_lane)
+    {
+        fight.side = elephant_.lane == far_lane ? 0.5 : -0.5;
+    }
+    const double way = dt / tunables_.clown_lane_time;
+    fight.across += std::clamp(fight.side - fight.across, -way, way);
+}
+
 void World::run_clown(std::vector<Event>& events)
 {
     const Clown& clown = *level_.clown;
@@ -694,6 +799,10 @@ void World::run_clown(std::vector<Event>& events)
     while (!mice_coming && fight.first_throw + fight.thrown < hoops_.size() &&
            elephant_.x >= hoops_[fight.first_throw + fight.thrown].x - clown.reach)
     {
+        if (level_.street())
+        {
+            hoops_[fight.first_throw + fight.thrown].lane = elephant_.lane;
+        }
         ++fight.thrown;
         events.push_back(Event{EventKind::ClownThrow});
     }

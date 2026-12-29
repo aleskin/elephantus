@@ -6,7 +6,8 @@ designed by Polina (8 years old), the code is written by an AI agent, and her da
 Mini-games so far:
 
 - **Circus elephant** (`circus`) — walk on two legs up to the hoop and jump through it with a salto.
-- **Elephant on the street** (`street`) — three lanes to step between, food to eat and mice to dodge.
+- **Elephant on the street** (`street`) — three lanes to step between, food to eat, mice to dodge and the
+  clown to beat at the end.
 - **Snake and parrot** (`snake`) — the parrot rides on the snake; fly over low obstacles, slip
   under the bar, duck under the curtain with two-button combos (Up/Down).
 

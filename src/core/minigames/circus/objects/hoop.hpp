@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -29,6 +30,9 @@ struct Hoop
     // level - jump over it. Never picked by "random"; at most one per level (CEL-00110).
     static constexpr std::string_view feather_look = "feather";
     static constexpr std::string_view drum_look = "drum";
+    // Thrown by the clown of the street (CEL-00171): the lane it lands on; none - not thrown yet.
+    // In the circus always none.
+    std::optional<int> lane = std::nullopt;
 
     // Owner (2026-12-16): three different things to salto over, never mixed - the ring on its
     // stand, the drum and the feather. Only the stand has a ring; over the drum and the feather

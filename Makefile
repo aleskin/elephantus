@@ -50,7 +50,7 @@ shots: build
 # Frame times (CEL-00069): plays the scripts drawing every frame of the optimized build; 95 of 100
 # frames must take at most PERF_BUDGET milliseconds.
 RELEASE_DIR ?= build-release
-PERF_SCRIPTS ?= circus/level_3 circus/level_4 circus/level_5 street/level_4 snake/level_3 chase/round
+PERF_SCRIPTS ?= circus/level_3 circus/level_4 circus/level_5 street/level_4 street/level_5 snake/level_3 chase/round
 PERF_BUDGET ?= 10
 perf:
 	$(CMAKE) -S . -B $(RELEASE_DIR) -DCMAKE_BUILD_TYPE=Release

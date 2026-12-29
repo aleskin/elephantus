@@ -1,0 +1,33 @@
+# Level 5 of the street: the fight with the clown (owner, 2026-12-29, CEL-00171). He walks ahead, as
+# wide as two lanes, and throws things at the lane the elephant is on: step to another one (or jump).
+# Then the mice run along the elephant's lane, or along all three - let them past, and they hit his leg.
+# After the third leg he falls, and the elephant jumps onto him. Three hearts: a hit costs a heart, the
+# elephant cries and walks on; caught by the mice, it has the throws of the stage once more. No hearts
+# left - the level starts over.
+# TODO(CEL-00173): how many throws, how close and how fast - tune by playing.
+
+[level]
+title = The clown on the street
+location = street
+length = 400
+start = 2
+speed_up = 0.15
+seed = 5
+
+[clown]
+hearts = 3
+
+[stage]
+throws = 8 14 20
+mice = 22
+lane = elephant
+
+[stage]
+throws = 8 14 20 26 32
+mice = 34
+lane = elephant
+
+[stage]
+throws = 8 14 20 26 32 38 44
+mice = 46
+lane = all

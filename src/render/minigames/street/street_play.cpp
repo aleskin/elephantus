@@ -16,7 +16,7 @@ public:
 
     sound::Tune tune() const override
     {
-        return sound::Tune::Street;
+        return fight() ? sound::Tune::Clown : sound::Tune::Street;
     }
 };
 

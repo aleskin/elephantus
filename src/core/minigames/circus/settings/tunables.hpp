@@ -55,6 +55,10 @@ struct Tunables
     double food_points = 5.0;
     // TODO(CEL-00173): how long the step to the next lane takes, seconds.
     double lane_time = 0.35;
+    // The fight on the street (CEL-00171). TODO(CEL-00173): how long the elephant cries after a
+    // hit, and how long the clown takes to step to the next lane; seconds.
+    double cry_time = 1.5;
+    double clown_lane_time = 0.7;
 
     // Speed straight up at the start of a jump and the time in the air.
     double jump_speed() const;

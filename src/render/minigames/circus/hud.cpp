@@ -44,16 +44,26 @@ void draw_elephant_face(float x, float y, float alpha)
     DrawCircleV({x + 4.0F, y - 3.0F}, 1.8F, Fade(eye_colour, alpha));
 }
 
-// Under the status: the attempts as elephant faces (the spent ones pale) and, in the fight
-// with the clown, the hearts (CEL-00138, owner 2026-12-24).
+// Under the status: the attempts as elephant faces (the spent ones pale; none on the street) and,
+// in the fight with the clown, the hearts (CEL-00138, owner 2026-12-24).
 void draw_lives(const hud::RunView& run, const core::circus::World& world)
 {
     const std::optional<core::circus::ClownFight>& fight = world.fight();
     const int hearts = fight && world.level().clown ? world.level().clown->hearts : 0;
     constexpr int gap = 16;
-    Vector2 middle = hud::draw_attempts(run, draw_elephant_face, hud::lives_step,
-                                        hearts > 0 ? hearts * hud::lives_step + gap : 0);
-    middle.x += gap;
+    const int hearts_width = hearts * hud::lives_step;
+    Vector2 middle{};
+    if (!run.endless)
+    {
+        middle = hud::draw_attempts(run, draw_elephant_face, hud::lives_step,
+                                    hearts > 0 ? hearts_width + gap : 0);
+        middle.x += gap;
+    }
+    else if (hearts > 0)
+    {
+        middle = hud::draw_lives_panel(hearts_width);
+        middle.x += static_cast<float>(hud::lives_step) / 2.0F;
+    }
     for (int i = 0; i < hearts; ++i)
     {
         draw_heart(middle.x, middle.y, i < fight->hearts ? 1.0F : hud::spent_alpha);
@@ -78,11 +88,7 @@ void draw_hud(const core::circus::World& world, const hud::RunView& run,
 {
     using namespace hud;
     draw_status(run, holder);
-    // Nothing to lose on the street: no attempts to count.
-    if (!world.level().street())
-    {
-        draw_lives(run, world);
-    }
+    draw_lives(run, world);
     draw_leave_hint();
 
     const int y = draw_hint_bar();

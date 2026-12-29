@@ -12,9 +12,11 @@ namespace ce::core::street
 namespace
 {
 
-constexpr std::array<Knob<circus::Tunables>, 2> knobs = {{
+constexpr std::array<Knob<circus::Tunables>, 4> knobs = {{
     {"street.game", "food_points", &circus::Tunables::food_points},
     {"street.game", "lane_time", &circus::Tunables::lane_time},
+    {"street.game", "cry_time", &circus::Tunables::cry_time},
+    {"street.game", "clown_lane_time", &circus::Tunables::clown_lane_time},
 }};
 
 // Only the sections of the street: a mistake in [circus.*] is the circus's to tell.

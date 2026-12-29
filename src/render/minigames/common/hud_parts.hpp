@@ -42,13 +42,14 @@ struct RunView
     int attempts_left = 0;
     int best = 0;
     int record = 0;
+    bool endless = false; // no attempts to show
 };
 
 template <typename Game> RunView run_view(const Game& game)
 {
-    return {game.phase(),         game.level_index(), game.level_count(),
-            game.score(),         game.level_score(), game.attempt_count(),
-            game.attempts_left(), game.best(),        game.record()};
+    return {game.phase(),       game.level_index(),   game.level_count(),   game.score(),
+            game.level_score(), game.attempt_count(), game.attempts_left(), game.best(),
+            game.record(),      Game::endless()};
 }
 
 // "Рекорд: 120 PAPA"; `holder` is empty while this run holds the record.
@@ -62,6 +63,8 @@ inline constexpr int lives_step = 48; // from one icon to the next
 // Under the status: a face for every attempt, the spent ones pale. The panel is `extra` pixels
 // longer for the icons of the mini-game itself; returns the middle of the next place in the row.
 Vector2 draw_attempts(const RunView& run, DrawFace face, int step = lives_step, int extra = 0);
+// The dark panel of that row, for icons `width` pixels long; returns the left middle of it.
+Vector2 draw_lives_panel(int width);
 // Top right: how to leave.
 void draw_leave_hint();
 // The dark bar at the bottom for the button hints; returns the y to draw them at.

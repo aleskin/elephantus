@@ -449,6 +449,23 @@ void draw_with_pictures(const core::circus::Elephant& elephant, const std::vecto
 
 } // namespace
 
+void draw_flying_tears(const core::circus::Elephant& elephant, double seconds)
+{
+    constexpr int drops = 5;
+    constexpr double flight = 0.8;
+    // In a jump he is a ball, the eyes are nowhere: the tears fly from its middle.
+    const bool ball = elephant.state == core::circus::ElephantState::Jumping;
+    const float eye_x = static_cast<float>(elephant.x) + (ball ? 0.0f : 0.12f);
+    const float eye_y = ball ? static_cast<float>(elephant.centre_y()) : 1.25f;
+    for (int i = 0; i < drops; ++i)
+    {
+        const float t = static_cast<float>(std::fmod(seconds + flight * i / drops, flight));
+        const float y = eye_y + 1.6f * t - 5.0f * t * t;
+        soft_sphere(Vector3{eye_x - 1.6f * t, std::max(0.05f, y), 0.3f}, 0.06f, tear_color,
+                    tear_slices);
+    }
+}
+
 float record_cup_taken(const core::circus::Elephant& elephant)
 {
     if (elephant.state != core::circus::ElephantState::Greeting)

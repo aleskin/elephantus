@@ -59,6 +59,10 @@ ClownStage parse_clown_stage(const KvSection& section)
         {
             mice.add(KvEntry{"x", entry.value, entry.line});
         }
+        else if (entry.key == "lane" && entry.value == "elephant")
+        {
+            stage.mice_on_his_lane = true;
+        }
         else if (entry.key != "x")
         {
             mice.add(entry);

@@ -263,7 +263,7 @@ make test         # GoogleTest: тесты ядра (ctest)
 make run          # запустить игру (LEVEL=N — слоник с уровня N)
 make run-dev      # отладочная сборка circus_elephant_dev: 1..9 — уровень, R — заново
 make shots        # прогон сценариев → PNG в build/shots/ (CEL-00023)
-make perf         # время кадра (Release) на уровнях 3–5 слоника, 4 улицы, 3 змеи и в догонялках, порог PERF_BUDGET=10 мс (CEL-00069)
+make perf         # время кадра (Release) на уровнях 3–5 слоника, 4 и 5 улицы, 3 змеи и в догонялках, порог PERF_BUDGET=10 мс (CEL-00069)
 make format       # clang-format (Allman, 4 пробела)
 make bump-dry     # что сделает бамп, ничего не меняя
 make bump-version # версия +1 (TYPE=patch|minor|major) + CHANGELOG.md + чистка TODO.md + коммит + тег vX.Y.Z
@@ -436,7 +436,8 @@ src/core/                  elephant_core — чистый C++20, без raylib, 
     world/                 World::step(input, dt) — слоник + предметы + правила → события
     game/                  ход игры: уровень идёт → упал — уровень сначала / пройден → следующий
   minigames/street/        «Слоник на улице», ce::core::street (CEL-00174): свои info, конфиг [street.game], уровни; мир —
-                           circus::World, ветка level.street(): дорожки, еда, мыши по дорожкам, проиграть нельзя
+                           circus::World, ветка level.street(): дорожки, еда, мыши по дорожкам, бой с клоуном
+                           (сердца, броски по дорожкам; Rules::endless — попытки не тратятся)
   minigames/chase/         «Змея и попугай: догонялки» на двоих, ce::core::chase (CEL-00059): maze —
                            случайный лабиринт, world — раунд, chase — раунды подряд; баланс — боты в tests/core/minigames/chase
                            (CE_CHASE_ROUNDS=800 ./build/elephant_tests --gtest_filter='ChaseBalance*')

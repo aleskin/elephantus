@@ -62,10 +62,6 @@ LevelData parse_level(const KvDocument& document)
         }
         if (section.name() == "clown")
         {
-            if (level.street())
-            {
-                throw KvError(section.line(), "no [clown] on the street yet");
-            }
             if (level.clown)
             {
                 throw KvError(section.line(), "only one [clown] per level");
@@ -76,9 +72,11 @@ LevelData parse_level(const KvDocument& document)
         if (section.name() == "stage")
         {
             stages.push_back(parse_clown_stage(section));
-            if (stages.back().mice.lane)
+            const bool aimed = stages.back().mice_on_his_lane;
+            if (stages.back().mice.lane || (aimed && !level.street()))
             {
-                throw KvError(section.find("lane")->line, "lanes are only on the street");
+                throw KvError(section.find("lane")->line,
+                              "mice of a [stage]: lane = elephant or all, only on the street");
             }
             stage_lines.push_back(section.line());
             continue;
