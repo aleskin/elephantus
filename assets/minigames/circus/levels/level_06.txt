@@ -1,12 +1,14 @@
 # The street (owner, 2026-12-29, CEL-00027): three lanes, Up and Down step between them; the points are
 # for food - some lies on the lane, some hangs and needs a jump. Nothing to lose here.
+# Mice (CEL-00170) come from behind: along one lane - step to another one, along all three - the salto
+# backward (B, X) lets them run under.
 # TODO(CEL-00173): the length and where the food is - tune by playing.
 # Distances are in metres along the path.
 
 [level]
 title = The Street
 location = street
-length = 96
+length = 107
 start = 2
 
 [food]
@@ -28,6 +30,10 @@ look = banana
 x = 22
 lane = far
 look = burger
+
+[mice]
+x = 22.5
+lane = far
 
 [food]
 x = 28
@@ -51,6 +57,10 @@ lane = near
 look = burger
 hangs = yes
 
+[mice]
+x = 44.5
+lane = near
+
 [food]
 x = 50
 lane = middle
@@ -61,36 +71,44 @@ x = 54
 lane = far
 look = banana
 
+[mice]
+x = 54.5
+lane = all
+
 [food]
-x = 60
+x = 66
 lane = far
 look = apple
 hangs = yes
 
 [food]
-x = 66
+x = 72
 lane = middle
 look = burger
-
-[food]
-x = 70
-lane = near
-look = banana
 
 [food]
 x = 76
 lane = near
 look = banana
+
+[mice]
+x = 76.5
+lane = all
+
+[food]
+x = 87
+lane = near
+look = banana
 hangs = yes
 
 [food]
-x = 82
+x = 93
 lane = middle
 look = apple
 hangs = yes
 
 [food]
-x = 88
+x = 99
 lane = far
 look = burger
 hangs = yes

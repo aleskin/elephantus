@@ -9,6 +9,8 @@
 #include <algorithm>
 #include <filesystem>
 #include <initializer_list>
+#include <iterator>
+#include <optional>
 #include <string>
 #include <utility>
 #include <variant>
@@ -28,8 +30,11 @@ using ce::core::circus::Food;
 using ce::core::circus::Game;
 using ce::core::circus::GamePhase;
 using ce::core::circus::LevelData;
+using ce::core::circus::Mice;
+using ce::core::circus::MicePack;
 using ce::core::circus::middle_lane;
 using ce::core::circus::near_lane;
+using ce::core::circus::PackState;
 using ce::core::circus::Rules;
 using ce::core::circus::Tunables;
 using ce::core::circus::World;
@@ -87,6 +92,40 @@ public:
         {
             step({GameButton::A});
         }
+    }
+    // The same, with the salto backward over the mice that run on every lane.
+    void walk_over_mice_to(double x)
+    {
+        for (int i = 0; i < 100000 && world.elephant().x < x && !world.finished(); ++i)
+        {
+            if (mice_are_close(0.0))
+            {
+                salto_backward();
+            }
+            step({GameButton::A});
+        }
+    }
+    // The best moment to take off, `late` seconds after it.
+    bool mice_are_close(double late) const
+    {
+        const Tunables& tunables = world.tunables();
+        return world.elephant().state == ElephantState::Walking &&
+               std::ranges::any_of(world.mice(),
+                                   [&](const MicePack& pack)
+                                   {
+                                       // Under the elephant with their middle at the top of the
+                                       // jump.
+                                       const double way = pack.speed * tunables.air_time() / 2.0;
+                                       const double middle = pack.front - Mice::length / 2.0;
+                                       return pack.state == PackState::Running && !pack.mice.lane &&
+                                              middle >=
+                                                  world.elephant().x - way + late * pack.mice.gain;
+                                   });
+    }
+    void salto_backward()
+    {
+        step({GameButton::A, GameButton::B});
+        step({GameButton::A, GameButton::X});
     }
     void salto()
     {
@@ -291,7 +330,122 @@ TEST(Street, FoodIsOnlyForTheStreetAndNothingElseIsThere)
     EXPECT_THROW(parse_level(parse_kv(street_level + "[food]\nx = 9\nlook = soup\n")), KvError);
 }
 
-// Every food of the level can be eaten in one walk, with time to step over and to jump.
+namespace
+{
+
+LevelData street_with_mice(std::optional<int> lane)
+{
+    LevelData level = street({}, 60.0);
+    Mice mice;
+    mice.x = 8.0;
+    mice.lane = lane;
+    level.objects.emplace_back(mice);
+    return level;
+}
+
+} // namespace
+
+TEST(Street, MiceOfALaneRunPastWhoeverStepsAway)
+{
+    for (const int lane : {near_lane, middle_lane, far_lane})
+    {
+        Walk walk{street_with_mice(lane)};
+        walk.walk_to(20.0);
+        const bool caught = lane == middle_lane;
+        EXPECT_EQ(walk.count(EventKind::MiceHit), caught ? 1 : 0) << lane;
+        EXPECT_EQ(walk.count(EventKind::MicePassed), caught ? 0 : 1) << lane;
+    }
+    // Stepping away late, a second after the squeak, is still in time.
+    Walk walk{street_with_mice(middle_lane)};
+    walk.walk_to(8.0);
+    walk.hold({GameButton::A}, 0.9);
+    walk.tap(GameButton::Up);
+    walk.hold({GameButton::A}, 2.0);
+    EXPECT_EQ(walk.count(EventKind::MiceHit), 0);
+}
+
+TEST(Street, TheSaltoBackwardLetsMiceOnEveryLaneRunUnder)
+{
+    for (const double late : {-0.06, 0.0, 0.06})
+    {
+        Walk walk{street_with_mice(std::nullopt)};
+        walk.tap(GameButton::A);
+        for (int i = 0; i < 2000 && !walk.mice_are_close(late); ++i)
+        {
+            walk.step({GameButton::A});
+        }
+        walk.salto_backward();
+        walk.hold({GameButton::A}, 2.0);
+        EXPECT_EQ(walk.count(EventKind::MiceHit), 0) << late;
+        EXPECT_EQ(walk.count(EventKind::MicePassed), 1) << late;
+    }
+    Walk stepped{street_with_mice(std::nullopt)};
+    stepped.walk_to(8.5);
+    stepped.tap(GameButton::Up);
+    stepped.hold({GameButton::A}, 2.0);
+    EXPECT_EQ(stepped.count(EventKind::MiceHit), 1);
+}
+
+TEST(Street, CaughtByMiceTheElephantOnlyStopsUntilAIsPressedAgain)
+{
+    LevelData level = street_with_mice(std::nullopt);
+    level.objects.insert(level.objects.begin(), Food{6.0, middle_lane});
+    Walk walk{level};
+    walk.hold({GameButton::A}, 6.0);
+    EXPECT_EQ(walk.count(EventKind::MiceHit), 1);
+    EXPECT_FALSE(walk.world.failed());
+    EXPECT_EQ(walk.world.elephant().state, ElephantState::Standing);
+    EXPECT_EQ(walk.points, 5);
+    EXPECT_TRUE(walk.world.frightened());
+    walk.hold({}, 0.1);
+    walk.walk_to(level.length + 1.0);
+    EXPECT_FALSE(walk.world.frightened());
+    EXPECT_TRUE(walk.world.finished());
+}
+
+TEST(Street, MiceRunBetweenTheLegsOfAnElephantOnFour)
+{
+    Walk walk{street_with_mice(std::nullopt)};
+    walk.walk_to(8.1);
+    walk.hold({}, 3.0);
+    EXPECT_EQ(walk.count(EventKind::MiceRun), 1);
+    EXPECT_EQ(walk.count(EventKind::MiceHit), 0);
+    EXPECT_FALSE(walk.world.frightened());
+}
+
+TEST(Street, MiceCatchTheElephantLandingInAJumpForward)
+{
+    Walk walk{street_with_mice(std::nullopt)};
+    walk.walk_to(8.0);
+    // Down again among them: they are as long as the jump is short.
+    walk.hold({GameButton::A}, 0.75);
+    walk.salto();
+    ASSERT_EQ(walk.world.elephant().state, ElephantState::Jumping);
+    walk.hold({GameButton::A}, 2.0);
+    EXPECT_EQ(walk.count(EventKind::MiceHit), 1);
+    EXPECT_EQ(walk.count(EventKind::Landed), 0); // caught in the air
+    EXPECT_EQ(walk.world.elephant().state, ElephantState::Standing);
+    EXPECT_DOUBLE_EQ(walk.world.elephant().y, 0.0);
+    EXPECT_FALSE(walk.world.failed());
+}
+
+TEST(Street, LanesOfMiceAreOnlyOnTheStreet)
+{
+    using ce::core::circus::parse_level;
+    const std::string mice = "length = 50\n[mice]\nx = 9\nlane = ";
+    const LevelData level = parse_level(parse_kv("[level]\nlocation = street\n" + mice + "near\n"));
+    EXPECT_EQ(std::get<Mice>(level.objects.at(0)).lane, near_lane);
+    const LevelData all = parse_level(parse_kv("[level]\nlocation = street\n" + mice + "all\n"));
+    EXPECT_FALSE(std::get<Mice>(all.objects.at(0)).lane.has_value());
+    EXPECT_THROW(parse_level(parse_kv("[level]\nlocation = arena\n" + mice + "near\n")), KvError);
+    const std::string fight = "[level]\nlocation = arena\nlength = 50\n[clown]\n"
+                              "[stage]\nthrows = 8\nmice = 9\n";
+    EXPECT_NO_THROW(parse_level(parse_kv(fight)));
+    EXPECT_THROW(parse_level(parse_kv(fight + "lane = near\n")), KvError);
+}
+
+// Every food of the level can be eaten in one walk, with time to step over and to jump, and no mice
+// catch the elephant.
 TEST(Street, AllTheFoodOfTheLevelCanBeEaten)
 {
     const LevelData level = ce::core::circus::load_level(std::filesystem::path{CE_ASSETS_DIR} /
@@ -310,13 +464,15 @@ TEST(Street, AllTheFoodOfTheLevelCanBeEaten)
         }
         if (food.hangs)
         {
-            walk.walk_to(food.x - half_jump);
+            walk.walk_over_mice_to(food.x - half_jump);
             walk.salto();
             walk.hold({GameButton::A}, walk.world.tunables().air_time());
         }
-        walk.walk_to(food.x + 0.1);
+        walk.walk_over_mice_to(food.x + 0.1);
         EXPECT_TRUE(walk.world.snacks()[i].eaten) << food.x;
     }
-    walk.walk_to(level.length + 1.0);
+    walk.walk_over_mice_to(level.length + 1.0);
+    EXPECT_EQ(walk.count(EventKind::MiceHit), 0);
+    EXPECT_EQ(walk.count(EventKind::MicePassed), std::ssize(walk.world.mice()));
     EXPECT_TRUE(walk.world.finished());
 }

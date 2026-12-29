@@ -2,6 +2,8 @@
 
 #include "core/text/kv_file.hpp"
 
+#include <optional>
+
 namespace ce::core::circus
 {
 
@@ -21,9 +23,12 @@ struct Mice
     double x = 0.0;
     double behind = default_behind;
     double gain = default_gain;
+    // The street (CEL-00170): the lane they run along; none - the whole width, there is no lane to
+    // step to. In the circus always none.
+    std::optional<int> lane = std::nullopt;
 };
 
-// [mice] section: x (required), behind, gain.
+// [mice] section: x (required), behind, gain, lane = near | middle | far | all.
 Mice parse_mice(const KvSection& section);
 
 enum class PackState

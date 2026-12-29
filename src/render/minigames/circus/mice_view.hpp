@@ -14,5 +14,8 @@ namespace ce::render::circus
 // Without pictures - grey balls. No mouse is drawn at or past `end_x`.
 void draw_mice(const std::vector<core::circus::MicePack>& packs, SpriteSet& pictures,
                double focus_x, double end_x, double time);
+// The packs that run along this lane of the street, on its line (CEL-00170).
+void draw_mice_of_lane(const std::vector<core::circus::MicePack>& packs, int lane,
+                       SpriteSet& pictures, double focus_x, double time);
 
 } // namespace ce::render::circus

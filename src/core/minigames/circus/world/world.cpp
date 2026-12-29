@@ -176,6 +176,11 @@ bool World::failed() const
     return fallen() && (!fight_ || fight_->hearts == 0);
 }
 
+bool World::frightened() const
+{
+    return frightened_;
+}
+
 bool World::fallen() const
 {
     return elephant_.state == ElephantState::Fallen;
@@ -272,6 +277,7 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         {
             elephant_.state = ElephantState::Rising;
             elephant_.rise = 0.0;
+            frightened_ = false;
         }
         break;
     case ElephantState::Rising:
@@ -296,6 +302,7 @@ std::vector<Event> World::step(const InputFrame& input, double dt)
         change_lane(input);
         step_over(dt);
         eat(events);
+        run_mice(dt, events);
         if (elephant_.x >= level_.length && elephant_.state == ElephantState::Walking)
         {
             finish(events);
@@ -569,8 +576,15 @@ void World::run_mice(double dt, std::vector<Event>& events)
         pack.front += pack.speed * dt;
         const bool under = pack.front > elephant_.x - Elephant::body_radius &&
                            pack.back() < elephant_.x + Elephant::body_radius;
-        if (under && elephant_.y < Mice::height)
+        const bool here = !pack.mice.lane || on_lane(elephant_.across, *pack.mice.lane);
+        if (under && here && elephant_.y < Mice::height)
         {
+            if (level_.street())
+            {
+                pack.state = PackState::Gone;
+                get_a_fright(events);
+                continue;
+            }
             fall(EventKind::MiceHit, events);
             return;
         }
@@ -584,6 +598,23 @@ void World::run_mice(double dt, std::vector<Event>& events)
             events.push_back(Event{EventKind::MicePassed});
         }
     }
+}
+
+void World::get_a_fright(std::vector<Event>& events)
+{
+    // Already on four legs or getting up: they run between the legs.
+    if (elephant_.state != ElephantState::Walking && elephant_.state != ElephantState::Jumping)
+    {
+        return;
+    }
+    frightened_ = true;
+    elephant_.state = ElephantState::Standing;
+    elephant_.y = 0.0;
+    elephant_.vy = 0.0;
+    elephant_.salto = 0.0;
+    elephant_.rise = 0.0;
+    elephant_.without_a = 0.0;
+    events.push_back(Event{EventKind::MiceHit});
 }
 
 void World::run_away(double dt)
@@ -621,7 +652,7 @@ void World::eat(std::vector<Event>& events)
     {
         const Food& food = snack.food;
         // Halfway to the next lane its food is within reach already.
-        const bool same_lane = std::abs(elephant_.across - food.lane) <= 0.5;
+        const bool same_lane = on_lane(elephant_.across, food.lane);
         const bool in_reach = !food.hangs || elephant_.y > 0.0;
         const double up = food.height(tunables_.jump_height) - elephant_.centre_y();
         if (!snack.eaten && same_lane && in_reach &&

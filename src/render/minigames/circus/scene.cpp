@@ -32,6 +32,8 @@ constexpr Color background = palette::tent_top;
 constexpr double visible_half_width = 16.0;
 // The elephant and everything on its path stand on this line (CEL-00126).
 constexpr StageLine stage{0.0f};
+// The mice run a little nearer than the line of their lane, in shares of the way between two lanes.
+constexpr double mice_before_line = 0.1;
 // The elephant's shadow on the line (CEL-00133): smaller the higher it jumps.
 constexpr float elephant_shadow_half_width = 0.7f;
 constexpr float elephant_shadow_half_depth = 0.4f;
@@ -40,7 +42,7 @@ constexpr float shadow_shrink_per_metre = 0.25f;
 constexpr float points_anchor_height = 2.6f;
 
 // The food of one lane, on its line.
-void draw_lane(const core::circus::World& world, int lane, double focus_x, Props& props)
+void draw_food_of_lane(const core::circus::World& world, int lane, double focus_x, Props& props)
 {
     const OnStageLine on_lane(lane_line(stage, lane));
     for (const core::circus::Snack& snack : world.snacks())
@@ -51,6 +53,12 @@ void draw_lane(const core::circus::World& world, int lane, double focus_x, Props
             draw_food(snack.food, world.tunables().jump_height, world.time(), props);
         }
     }
+}
+
+void draw_street_mice(const core::circus::World& world, int lane, double focus_x, Props& props)
+{
+    const OnStageLine on_lane(lane_line(stage, lane));
+    draw_mice_of_lane(world.mice(), lane, props.mice, focus_x, world.time());
 }
 
 float shadow_half_width(double y)
@@ -81,15 +89,21 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
         location->draw(level, place);
     }
     const float cup_taken = record_beaten ? record_cup_taken(shown) : 0.0f;
-    // The lanes from the houses to the player: the elephant hides what is on its lane and behind
-    // it.
+    // The lanes from the houses to the player: the elephant hides the food of its lane and all that
+    // is behind it; the mice of its lane run in front, as in the circus.
     const auto draw_lanes = [&](bool in_front)
     {
-        for (int lane = core::circus::far_lane; lane >= core::circus::near_lane; --lane)
+        for (int lane = core::circus::far_lane; level.street() && lane >= core::circus::near_lane;
+             --lane)
         {
-            if ((static_cast<double>(lane) < shown.across) == in_front)
+            const bool nearer = static_cast<double>(lane) < shown.across;
+            if (nearer == in_front)
             {
-                draw_lane(world, lane, focus_x, props);
+                draw_food_of_lane(world, lane, focus_x, props);
+            }
+            if ((static_cast<double>(lane) < shown.across + mice_before_line) == in_front)
+            {
+                draw_street_mice(world, lane, focus_x, props);
             }
         }
     };
@@ -133,7 +147,10 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
         const double mice_end = world.fight() && level.clown && !world.fight()->down
                                     ? shown.x + level.clown->ahead
                                     : std::numeric_limits<double>::infinity();
-        draw_mice(world.mice(), props.mice, focus_x, mice_end, world.time());
+        if (!level.street())
+        {
+            draw_mice(world.mice(), props.mice, focus_x, mice_end, world.time());
+        }
     }
     draw_lanes(true);
     EndMode3D();

@@ -76,6 +76,10 @@ LevelData parse_level(const KvDocument& document)
         if (section.name() == "stage")
         {
             stages.push_back(parse_clown_stage(section));
+            if (stages.back().mice.lane)
+            {
+                throw KvError(section.find("lane")->line, "lanes are only on the street");
+            }
             stage_lines.push_back(section.line());
             continue;
         }
@@ -84,10 +88,15 @@ LevelData parse_level(const KvDocument& document)
         {
             throw KvError(section.line(), "unknown section [" + section.name() + "]");
         }
-        if (std::holds_alternative<Food>(*object) != level.street())
+        const Mice* mice = std::get_if<Mice>(&*object);
+        if (mice == nullptr && std::holds_alternative<Food>(*object) != level.street())
         {
             throw KvError(section.line(),
-                          "[food] is only for the street, and nothing else is there");
+                          "only [food] and [mice] on the street, [food] only there");
+        }
+        if (mice != nullptr && mice->lane && !level.street())
+        {
+            throw KvError(section.find("lane")->line, "lanes are only on the street");
         }
         const double x = object_x(*object);
         if (x < 0.0 || x > level.length)

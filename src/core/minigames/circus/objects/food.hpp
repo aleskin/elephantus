@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/minigames/circus/objects/lane.hpp"
 #include "core/text/kv_file.hpp"
 
 #include <string>
@@ -7,11 +8,6 @@
 
 namespace ce::core::circus
 {
-
-// Owner (2026-12-29, CEL-00027): the street has three lanes, like rails side by side.
-inline constexpr int near_lane = -1; // nearer to the player
-inline constexpr int middle_lane = 0;
-inline constexpr int far_lane = 1; // nearer to the houses
 
 // Food on the street: what lies on the lane is eaten by walking over it, what hangs - only in a
 // jump. The points of the street are for food.
