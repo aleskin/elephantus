@@ -455,8 +455,12 @@ void draw_flying_tears(const core::circus::Elephant& elephant, double seconds)
     constexpr double flight = 0.8;
     // In a jump he is a ball, the eyes are nowhere: the tears fly from its middle.
     const bool ball = elephant.state == core::circus::ElephantState::Jumping;
-    const float eye_x = static_cast<float>(elephant.x) + (ball ? 0.0f : 0.12f);
-    const float eye_y = ball ? static_cast<float>(elephant.centre_y()) : 1.25f;
+    // From the eyes on four legs to the eyes on two, as he gets up.
+    const float up = elephant.on_two_legs() ? 1.0f : static_cast<float>(elephant.rise);
+    const float eye_x =
+        static_cast<float>(elephant.x) + (ball ? 0.0f : std::lerp(0.35f, 0.12f, up));
+    const float eye_y =
+        ball ? static_cast<float>(elephant.centre_y()) : std::lerp(0.95f, 1.25f, up);
     for (int i = 0; i < drops; ++i)
     {
         const float t = static_cast<float>(std::fmod(seconds + flight * i / drops, flight));

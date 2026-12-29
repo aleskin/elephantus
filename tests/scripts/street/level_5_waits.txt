@@ -1,0 +1,49 @@
+# The fight with the clown of the street (CEL-00176): the elephant lets the throws past, then waits
+# for the mice on four legs on their lane - they catch it, a heart is lost and it cries.
+# When the level or tunables.hpp change, the presses have to be made again.
+
+[level]
+number = 5
+
+[press]
+at = 0.5
+button = a
+
+[press]
+at = 2.0083
+button = down
+
+[release]
+at = 2.025
+button = down
+
+[press]
+at = 3.99
+button = up
+
+[release]
+at = 4.0067
+button = up
+
+[press]
+at = 5.9167
+button = up
+
+[release]
+at = 5.9334
+button = up
+
+[release]
+at = 8.6
+button = a
+
+[shot]
+at = 9.0
+name = waits
+
+[shot]
+at = 9.5
+name = crying
+
+[end]
+at = 10.0

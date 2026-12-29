@@ -615,7 +615,7 @@ void World::run_mice(double dt, std::vector<Event>& events)
         const bool here = !pack.mice.lane || on_lane(elephant_.across, *pack.mice.lane);
         if (under && here && elephant_.y < Mice::height)
         {
-            if (level_.street() && fight_ && elephant_.on_two_legs())
+            if (level_.street() && fight_)
             {
                 // They have done their work and miss the clown: the stage from the start.
                 pack.state = PackState::Fled;
@@ -651,11 +651,6 @@ void World::run_mice(double dt, std::vector<Event>& events)
 
 void World::get_a_fright(std::vector<Event>& events)
 {
-    // Already on four legs or getting up: they run between the legs.
-    if (!elephant_.on_two_legs())
-    {
-        return;
-    }
     frightened_ = true;
     elephant_.state = ElephantState::Standing;
     elephant_.y = 0.0;

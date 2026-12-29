@@ -421,14 +421,35 @@ TEST(Street, CaughtByMiceTheElephantOnlyStopsUntilAIsPressedAgain)
     EXPECT_TRUE(walk.world.finished());
 }
 
-TEST(Street, MiceRunBetweenTheLegsOfAnElephantOnFour)
+// Owner (2026-12-29): only who is not on their rails has nothing to fear, four legs do not help.
+TEST(Street, MiceCatchAnElephantOnFourLegsOnTheirLaneOnly)
+{
+    for (const std::optional<int> lane : {std::optional<int>{}, std::optional{middle_lane},
+                                          std::optional{near_lane}, std::optional{far_lane}})
+    {
+        const bool caught = !lane || *lane == middle_lane;
+        Walk walk{street_with_mice(lane)};
+        walk.walk_to(8.1);
+        walk.hold({}, 3.0);
+        ASSERT_EQ(walk.world.elephant().state, ElephantState::Standing);
+        EXPECT_EQ(walk.count(EventKind::MiceRun), 1);
+        EXPECT_EQ(walk.count(EventKind::MiceHit), caught ? 1 : 0);
+        EXPECT_EQ(walk.world.frightened(), caught);
+    }
+}
+
+TEST(Street, MiceCatchAnElephantGettingUp)
 {
     Walk walk{street_with_mice(std::nullopt)};
     walk.walk_to(8.1);
-    walk.hold({}, 3.0);
-    EXPECT_EQ(walk.count(EventKind::MiceRun), 1);
-    EXPECT_EQ(walk.count(EventKind::MiceHit), 0);
-    EXPECT_FALSE(walk.world.frightened());
+    walk.hold({}, 0.5);
+    // Up and down again and again until they are here.
+    for (int i = 0; i < 40 && walk.count(EventKind::MiceHit) == 0; ++i)
+    {
+        walk.hold({GameButton::A}, 0.1);
+        walk.hold({}, 0.05);
+    }
+    EXPECT_EQ(walk.count(EventKind::MiceHit), 1);
 }
 
 TEST(Street, MiceCatchTheElephantLandingInAJumpForward)
@@ -671,8 +692,9 @@ TEST(Street, AStageOnceMoreIsNoFasterThanTheFirstTime)
     EXPECT_DOUBLE_EQ(walk.world.speed(), slow);
 }
 
-// The mice do not touch an elephant on four legs, and run on to the clown. TODO(CEL-00173): ask.
-TEST(Street, MiceRunBetweenTheLegsToTheClown)
+// Owner (2026-12-29): the elephant cannot just wait on four legs for the mice to win the fight. Off
+// their lane it is safe, and the clown, wider than a lane, is not.
+TEST(Street, OnFourLegsInTheFightOnlyAnotherLaneSavesFromTheMice)
 {
     LevelData level = the_fight();
     level.clown->stages.front().throws.clear();
@@ -681,9 +703,34 @@ TEST(Street, MiceRunBetweenTheLegsToTheClown)
     walk.hold({GameButton::A}, 1.0);
     walk.walk_to(level.start_x + 5.1);
     ASSERT_EQ(walk.count(EventKind::MiceRun), 1);
+    Walk aside = walk;
     walk.hold({}, 5.0);
-    EXPECT_EQ(walk.world.fight()->hearts, 3);
-    EXPECT_EQ(walk.world.fight()->legs, 1);
+    EXPECT_EQ(walk.world.fight()->hearts, 2);
+    EXPECT_EQ(walk.world.fight()->legs, 0);
+    EXPECT_EQ(walk.world.fight()->stage, 0U);
+
+    aside.tap(GameButton::Down);
+    aside.hold({}, 5.0);
+    EXPECT_EQ(aside.world.elephant().state, ElephantState::Standing);
+    EXPECT_EQ(aside.world.fight()->hearts, 3);
+    EXPECT_EQ(aside.world.fight()->legs, 1);
+}
+
+TEST(Street, WaitingForMiceOnEveryLaneInTheFightCostsTheLastHeartToo)
+{
+    LevelData level = the_fight();
+    level.clown->hearts = 1;
+    level.clown->stages.erase(level.clown->stages.begin(), level.clown->stages.begin() + 2);
+    level.clown->stages.front().throws.clear();
+    level.clown->stages.front().mice.x = 5.0;
+    ASSERT_FALSE(level.clown->stages.front().mice_on_his_lane);
+    Walk walk{level};
+    walk.walk_to(level.start_x + 5.1);
+    walk.tap(GameButton::Down);
+    walk.hold({}, 5.0);
+    EXPECT_EQ(walk.count(EventKind::MiceHit), 1);
+    EXPECT_TRUE(walk.world.failed());
+    EXPECT_EQ(walk.world.fight()->legs, 0);
 }
 
 TEST(Street, TheClownKeepsToTheLaneOfTheElephant)

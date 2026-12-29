@@ -161,7 +161,7 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
             draw_cup();
         }
         draw_elephant(shown, poses, elephant, world.time(), cup_shown);
-        if (world.crying() && shown.on_two_legs())
+        if (world.crying())
         {
             draw_flying_tears(shown, world.time());
         }
