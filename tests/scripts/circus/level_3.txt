@@ -477,5 +477,19 @@ name = podium_jump
 at = 58.41
 name = finished
 
+# The record of the scripts (100 points) is beaten: after the bow the elephant takes the golden
+# cup (CEL-00169).
+[shot]
+at = 59.3
+name = cup_starts
+
+[shot]
+at = 59.6
+name = cup_flies
+
+[shot]
+at = 60.6
+name = cup
+
 [end]
-at = 58.51
+at = 60.7

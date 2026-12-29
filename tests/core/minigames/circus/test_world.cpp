@@ -1296,6 +1296,21 @@ TEST(Game, AttemptsAndPointsFromTheNumbers)
     EXPECT_EQ(falls.phase(), GamePhase::GameOver);
 }
 
+TEST(Game, TheRecordIsBeatenOnlyByMorePointsOnThePodium)
+{
+    for (const int record : {0, 12, 13, 14})
+    {
+        SCOPED_TRACE(record);
+        Game game{Campaign{{"a"}}, loader({{"a", level_with_hoop(14.0)}}), Tunables{}, record};
+        GamePlayer player{game};
+        player.pass_hoop();
+        EXPECT_FALSE(game.record_beaten());
+        player.run(10.0, "a");
+        ASSERT_EQ(game.score(), 13);
+        EXPECT_EQ(game.record_beaten(), record < 13);
+    }
+}
+
 TEST(Game, RecordIsTheFileOrThisRun)
 {
     Game game{Campaign{{"a"}}, loader({{"a", level_with_hoop(14.0)}}), Tunables{}, 3};

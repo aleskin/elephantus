@@ -18,6 +18,7 @@ struct Props
         : audience(assets, guests)
         , feather(assets / "sprites" / "feather")
         , cup(assets / "sprites" / "podium")
+        , record_cups(assets / "sprites" / "cup")
         , mice(assets / "sprites" / "mouse_poses")
         , clown(assets / "sprites" / "clown")
         , drum(assets / "sprites" / "drum")
@@ -31,6 +32,7 @@ struct Props
     Audience audience;
     SpriteSet feather;
     SpriteSet cup;
+    SpriteSet record_cups; // gold, silver, bronze (CEL-00169)
     SpriteSet mice;
     SpriteSet clown;
     SpriteSet drum;

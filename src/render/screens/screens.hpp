@@ -28,6 +28,7 @@ struct ScreenArt
         , elephant(assets / "sprites" / "elephant")
         , snake(assets / "sprites" / "snake")
         , parrot(assets / "sprites" / "parrot")
+        , cups(assets / "sprites" / "cup")
     {
     }
 
@@ -35,7 +36,13 @@ struct ScreenArt
     SpriteSet elephant;
     SpriteSet snake;
     SpriteSet parrot;
+    SpriteSet cups; // gold, silver, bronze
 };
+
+// Owner (2026-12-29, CEL-00169): the first place in the records has a golden cup, the second a
+// silver and the third a bronze one. `place` 0 is the first; no cup for the others. `middle_x` -
+// of the cup, `top` - its upper edge.
+void draw_place_cup(ScreenArt& art, std::size_t place, float middle_x, float top, float height);
 
 // The circus tent under the night sky, the name and the felt elephant. `time` is seconds since
 // the title appeared, for the blinking "press A".
@@ -55,10 +62,11 @@ void draw_controls(const core::ControlsMenu& menu, core::PadLayout layout,
                    const std::string& gamepad_name);
 // "New record!" for `place` 0, otherwise the place in the table (0 is the first), the points
 // and the name being written; `time` blinks the cursor.
-void draw_name_entry(const core::NameEntry& entry, int points, std::size_t place, double time);
+void draw_name_entry(const core::NameEntry& entry, int points, std::size_t place, ScreenArt& art,
+                     double time);
 // "Records": the table of flow.records_minigame(); the `fresh` place is highlighted.
 void draw_high_scores(const core::PartyFlow& flow, std::span<const core::RecordEntry> table,
-                      std::optional<std::size_t> fresh);
+                      std::optional<std::size_t> fresh, ScreenArt& art);
 // The run is over (CEL-00037).
 struct RunResult
 {
@@ -67,10 +75,8 @@ struct RunResult
     int points = 0;
     // Everything the players have earned, this run counted in.
     int total = 0;
-    // The best in the records table.
-    bool new_record = false;
-    // The points got into the records table: A goes to the name.
-    bool write_name = false;
+    // The place the points take in the records table, 0 is the first: A goes to the name.
+    std::optional<std::size_t> place{};
 };
 // Made it or not, the points of the run and of all runs, the heroes; `time` is seconds since
 // the screen appeared.

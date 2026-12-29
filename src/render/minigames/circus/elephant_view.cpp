@@ -148,6 +148,7 @@ void draw_salto(const core::circus::Elephant& elephant)
 // leg until A. TODO(CEL-00070): Polina chooses - bow, wave or both; the timing is a guess.
 constexpr float turn_time = 0.4f;
 constexpr float bow_time = 0.9f;
+constexpr float cup_time = 0.7f;
 constexpr float bow_angle = 40.0f;
 constexpr float wave_speed = 2.0f; // waves a second
 constexpr float wave_angle = 35.0f;
@@ -411,7 +412,7 @@ void draw_ball(const core::circus::Elephant& elephant, const Texture2D& picture)
 }
 
 void draw_with_pictures(const core::circus::Elephant& elephant, const std::vector<Texture2D>& poses,
-                        double seconds)
+                        double seconds, bool with_cup)
 {
     const NoDepthWrites flat;
     Vector3 feet{static_cast<float>(elephant.x), static_cast<float>(elephant.y), 0.0f};
@@ -435,7 +436,7 @@ void draw_with_pictures(const core::circus::Elephant& elephant, const std::vecto
         feet.y = 0.0f;
         break;
     case core::circus::ElephantState::Greeting:
-        picture = greeting_picture(elephant.greeting);
+        picture = with_cup ? Front : greeting_picture(elephant.greeting);
         break;
     }
     draw_picture(poses[picture], feet, metres_high(poses[picture]), WHITE);
@@ -447,6 +448,16 @@ void draw_with_pictures(const core::circus::Elephant& elephant, const std::vecto
 }
 
 } // namespace
+
+float record_cup_taken(const core::circus::Elephant& elephant)
+{
+    if (elephant.state != core::circus::ElephantState::Greeting)
+    {
+        return 0.0f;
+    }
+    const float since_bow = static_cast<float>(elephant.greeting) - turn_time - bow_time;
+    return std::clamp(since_bow / cup_time, 0.0f, 1.0f);
+}
 
 float elephant_feet_x(const core::circus::Elephant& elephant, const std::vector<Texture2D>& poses,
                       const GameModel* model)
@@ -468,11 +479,11 @@ float elephant_feet_x(const core::circus::Elephant& elephant, const std::vector<
 }
 
 void draw_elephant(const core::circus::Elephant& elephant, const std::vector<Texture2D>& poses,
-                   const GameModel* model, double seconds)
+                   const GameModel* model, double seconds, bool with_cup)
 {
     if (poses.size() >= PictureCount)
     {
-        draw_with_pictures(elephant, poses, seconds);
+        draw_with_pictures(elephant, poses, seconds, with_cup);
         return;
     }
     if (model != nullptr)

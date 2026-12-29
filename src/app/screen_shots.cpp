@@ -139,7 +139,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             target,
             [&]
             {
-                render::draw_name_entry(entry, 420, 0, 0.0);
+                render::draw_name_entry(entry, 420, 0, art, 0.0);
             },
             dir / "name_entry.png");
         entry.type(U'Y');
@@ -153,7 +153,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             target,
             [&]
             {
-                render::draw_name_entry(entry, 420, 2, 0.0);
+                render::draw_name_entry(entry, 420, 2, art, 0.0);
             },
             dir / "name_entry_ok.png");
 
@@ -167,7 +167,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             target,
             [&]
             {
-                render::draw_high_scores(flow, records.table("circus"), fresh);
+                render::draw_high_scores(flow, records.table("circus"), fresh, art);
             },
             dir / "high_scores.png");
         save(
@@ -185,7 +185,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             },
             dir / "credits_end.png");
 
-        render::RunResult won{"circus", true, 120, 540, true, true};
+        render::RunResult won{"circus", true, 120, 540, 0};
         save(
             target,
             [&]
@@ -193,7 +193,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
                 render::draw_result(won, art, 0.2);
             },
             dir / "result_won.png");
-        render::RunResult lost{"snake", false, 30, 570, false, false};
+        render::RunResult lost{"snake", false, 30, 570};
         save(
             target,
             [&]

@@ -98,7 +98,8 @@ public:
 protected:
     Vector2 draw_world(double alpha) const override
     {
-        return draw_scene(game_.game().world(), models_.find("elephant"), props_, alpha);
+        return draw_scene(game_.game().world(), models_.find("elephant"), props_, alpha,
+                          game_.game().record_beaten());
     }
 
     void draw_run_hud(const core::ButtonLabels& labels, std::string_view holder) const override

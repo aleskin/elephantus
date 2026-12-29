@@ -27,3 +27,9 @@
 > white stripes, gold top and a big yellow star on the front; next to it a shiny golden trophy cup
 > with two round handles and a red ribbon. Show side view and front view of the podium and the cup
 > on its own. Plain light background, no text.
+
+## Кубки за рекорды
+
+`assets/sprites/cup/` — золотой, серебряный и бронзовый (CEL-00169): это кубок `out/podium.jpg`,
+перекрашенный программой, без ИИ; красный бант остался прежним. Левая ручка — зеркальная правая: на картинке
+она касается подставки.

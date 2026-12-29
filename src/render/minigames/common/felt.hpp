@@ -33,7 +33,14 @@ void draw_banded_box(Vector3 bottom, Vector3 size, int bands, Color first, Color
 void draw_star(Vector3 centre, float radius, Color colour);
 // The finish podium on the stage line (CEL-00115): a box in red and white felt bands, a gold top,
 // a yellow star in front and the cup with the red bow just behind the hero. Its front is at
-// path_front (stage.hpp); `size` - width, height, depth.
-void draw_circus_podium(Props& props, float x, Vector3 size, int bands);
+// path_front (stage.hpp); `size` - width, height, depth. Without `with_cup` the cup is gone: the
+// hero has it.
+void draw_circus_podium(Props& props, float x, Vector3 size, int bands, bool with_cup = true);
+// The golden cup of a beaten record in the hands of the hero standing at `feet` (owner,
+// 2026-12-29, CEL-00169). `taken` - from 0, the cup still where it stood on the podium at
+// `podium_x`, to 1, the cup in the hands.
+void draw_record_cup(Props& props, float podium_x, Vector3 feet, float taken);
+// The first half of the flight: the cup is still behind the hero.
+bool record_cup_behind(float taken);
 
 } // namespace ce::render

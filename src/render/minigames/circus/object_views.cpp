@@ -26,13 +26,13 @@ void draw_hoop(const core::circus::Hoop& hoop, Props& props)
     look->draw(hoop, props);
 }
 
-void draw_podium(const core::circus::Podium& podium, Props& props)
+void draw_podium(const core::circus::Podium& podium, Props& props, bool with_cup)
 {
     // The finish of the level: the striped circus box with the cup on top.
-    draw_circus_podium(props, static_cast<float>(podium.x),
-                       Vector3{static_cast<float>(podium.width),
-                               static_cast<float>(podium.height), podium_depth},
-                       podium_bands);
+    draw_circus_podium(
+        props, static_cast<float>(podium.x),
+        Vector3{static_cast<float>(podium.width), static_cast<float>(podium.height), podium_depth},
+        podium_bands, with_cup);
 }
 
 } // namespace ce::render::circus

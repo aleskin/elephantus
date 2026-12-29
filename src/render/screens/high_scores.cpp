@@ -25,11 +25,14 @@ constexpr Color hint_colour = palette::hint;
 constexpr int table_width = 560;
 constexpr int row_size = 30;
 constexpr int row_step = 42;
+constexpr float cup_height = 40.0F;
+// From the left edge of the table, outside the box of the fresh record.
+constexpr float cup_left = 50.0F;
 
 } // namespace
 
 void draw_high_scores(const core::PartyFlow& flow, std::span<const core::RecordEntry> table,
-                      std::optional<std::size_t> fresh)
+                      std::optional<std::size_t> fresh, ScreenArt& art)
 {
     const int width = GetScreenWidth();
     const int height = GetScreenHeight();
@@ -55,6 +58,8 @@ void draw_high_scores(const core::PartyFlow& flow, std::span<const core::RecordE
         }
         if (i < table.size())
         {
+            draw_place_cup(art, i, static_cast<float>(left) - cup_left, static_cast<float>(y - 5),
+                           cup_height);
             draw_text(place, left + 50 - measure_text(place, row_size), y, row_size, colour);
             draw_text(table[i].name, left + 90, y, row_size, colour);
             const std::string points = std::to_string(table[i].points);

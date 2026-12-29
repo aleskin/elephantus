@@ -31,6 +31,9 @@ constexpr int box_gap = 20;
 constexpr int ok_width = 150;
 constexpr int ok_gap = 40;
 constexpr int letter_size = 72;
+constexpr float cup_height = 130.0F;
+constexpr float cup_top = 40.0F;
+constexpr float cup_beside = 100.0F;
 
 void draw_centred_in(const std::string& text, Rectangle box, int size, Color colour)
 {
@@ -52,7 +55,8 @@ void draw_arrows(Rectangle box, Color colour)
 
 } // namespace
 
-void draw_name_entry(const core::NameEntry& entry, int points, std::size_t place, double time)
+void draw_name_entry(const core::NameEntry& entry, int points, std::size_t place, ScreenArt& art,
+                     double time)
 {
     const int width = GetScreenWidth();
     const int height = GetScreenHeight();
@@ -62,6 +66,9 @@ void draw_name_entry(const core::NameEntry& entry, int points, std::size_t place
                                     ? core::tr("name.new_record")
                                     : core::tr("name.place", {{"n", std::to_string(place + 1)}});
     draw_text_centred(heading, 60, 64, heading_colour);
+    const float beside = static_cast<float>(measure_text(heading, 64)) / 2.0F + cup_beside;
+    draw_place_cup(art, place, static_cast<float>(width) / 2.0F - beside, cup_top, cup_height);
+    draw_place_cup(art, place, static_cast<float>(width) / 2.0F + beside, cup_top, cup_height);
     draw_text_centred(core::tr("name.points", {{"n", std::to_string(points)}}), 150, 44,
                       text_colour);
     draw_text_centred(core::tr("name.write", {{"min", std::to_string(core::min_name_letters)},

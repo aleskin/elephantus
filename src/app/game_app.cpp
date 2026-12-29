@@ -326,8 +326,7 @@ void GameApp::play_minigame(const core::ButtonsDown& down, double seconds)
     result_.won = running_->game().outcome() == core::MinigameOutcome::Won;
     result_.points = running_->game().points(0);
     result_.total = progress_.points;
-    result_.write_name = pending_record_.has_value();
-    result_.new_record = pending_record_ && pending_record_->place == 0;
+    result_.place = pending_record_ ? std::optional{pending_record_->place} : std::nullopt;
     running_.reset();
     result_time_ = 0.0;
     flow_.minigame_finished(pending_record_.has_value());
@@ -467,7 +466,7 @@ void GameApp::draw_screen(const core::Controls& controls)
         if (pending_record_)
         {
             render::draw_name_entry(pending_record_->entry, pending_record_->points,
-                                    pending_record_->place, GetTime());
+                                    pending_record_->place, screen_art_, GetTime());
         }
         break;
     case Screen::HighScores:
@@ -478,7 +477,7 @@ void GameApp::draw_screen(const core::Controls& controls)
         {
             fresh = fresh_record_->second;
         }
-        render::draw_high_scores(flow_, records_.table(id), fresh);
+        render::draw_high_scores(flow_, records_.table(id), fresh, screen_art_);
         break;
     }
     case Screen::Controls:

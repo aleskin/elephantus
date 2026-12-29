@@ -128,6 +128,12 @@ public:
         return std::max(record_, score_);
     }
 
+    // The finished levels of this run brought more than anybody ever had.
+    bool record_beaten() const
+    {
+        return score_ > record_;
+    }
+
     std::vector<Event> step(const InputFrame& input, double dt)
     {
         const bool a = input.pressed(GameButton::A);

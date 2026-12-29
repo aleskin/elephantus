@@ -120,6 +120,7 @@ set(CE_GAME_SOURCES
     src/render/screens/name_entry.cpp
     src/render/screens/high_scores.cpp
     src/render/screens/credits.cpp
+    src/render/screens/place_cup.cpp
     src/render/screens/result.cpp
     src/render/screens/settings.cpp
     # Mini-game "circus".

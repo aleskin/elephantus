@@ -6,6 +6,7 @@
 #include "render/minigames/circus/locations/location.hpp"
 #include "render/minigames/circus/mice_view.hpp"
 #include "render/minigames/circus/object_views.hpp"
+#include "render/minigames/common/felt.hpp"
 #include "render/minigames/common/stage.hpp"
 #include "render/palette.hpp"
 #include "render/soft_shapes.hpp"
@@ -46,7 +47,7 @@ float shadow_half_width(double y)
 } // namespace
 
 Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, Props& props,
-                double alpha)
+                   double alpha, bool record_beaten)
 {
     const core::circus::LevelData& level = world.level();
     const core::circus::Elephant shown =
@@ -64,6 +65,7 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
                                            static_cast<float>(cheer.age)}};
         location->draw(level, place);
     }
+    const float cup_taken = record_beaten ? record_cup_taken(shown) : 0.0f;
     {
         const OnStageLine on_stage(stage);
         const FeltCloth felt(props.felt);
@@ -74,12 +76,28 @@ Vector2 draw_scene(const core::circus::World& world, const GameModel* elephant, 
         if (world.podium() && !clown_down &&
             std::abs(world.podium()->x - focus_x) <= visible_half_width)
         {
-            draw_podium(*world.podium(), props);
+            draw_podium(*world.podium(), props, cup_taken <= 0.0f);
         }
         const std::vector<Texture2D>& poses = props.elephant.textures();
         draw_floor_shadow(elephant_feet_x(shown, poses, elephant), shadow_half_width(shown.y),
                           elephant_shadow_half_depth);
-        draw_elephant(shown, poses, elephant, world.time());
+        const auto draw_cup = [&]
+        {
+            draw_record_cup(props, static_cast<float>(world.podium()->x),
+                            Vector3{static_cast<float>(shown.x), static_cast<float>(shown.y), 0.0f},
+                            cup_taken);
+        };
+        const bool cup_shown = cup_taken > 0.0f && world.podium();
+        // The pictures of the elephant write no depth: the cup behind him is drawn before him.
+        if (cup_shown && record_cup_behind(cup_taken))
+        {
+            draw_cup();
+        }
+        draw_elephant(shown, poses, elephant, world.time(), cup_shown);
+        if (cup_shown && !record_cup_behind(cup_taken))
+        {
+            draw_cup();
+        }
         // In the fight the mice run into the clown's leg and are gone.
         const double mice_end = world.fight() && level.clown && !world.fight()->down
                                     ? shown.x + level.clown->ahead

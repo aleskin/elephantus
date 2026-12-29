@@ -381,5 +381,9 @@ button = a
 at = 36.2250
 name = finished
 
+[shot]
+at = 38.6
+name = cup
+
 [end]
-at = 36.6333
+at = 38.7

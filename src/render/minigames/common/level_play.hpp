@@ -28,8 +28,7 @@ public:
     void draw(const core::ButtonLabels& labels, double alpha) const override
     {
         const Vector2 over_hero = draw_world(alpha);
-        const bool beaten = game_.game().score() > record_;
-        draw_run_hud(labels, beaten ? std::string_view{} : record_holder_);
+        draw_run_hud(labels, game_.game().record_beaten() ? std::string_view{} : record_holder_);
         hud::draw_gains(game_.game().gains(), over_hero);
     }
 
@@ -50,7 +49,6 @@ protected:
               const core::MinigameSetup& setup)
         : game_(std::move(campaign), std::move(loader), config, setup)
         , props_(assets, setup.guests)
-        , record_(setup.record)
         , record_holder_(setup.record_holder)
     {
     }
@@ -66,7 +64,6 @@ protected:
     mutable Props props_;
 
 private:
-    int record_;
     std::string record_holder_;
 };
 

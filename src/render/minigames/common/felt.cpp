@@ -51,6 +51,9 @@ constexpr float curtain_hem = 0.07f;
 constexpr float pompon_radius = 0.035f;
 // Just behind the hero standing on the podium.
 constexpr float cup_z = -(path_front + 0.2f);
+constexpr float cup_in_hands = 0.4f;
+constexpr float cup_before_hero = 0.1f;
+constexpr float cup_arc = 2.2f;
 
 Color colour_of_thread(Color cloth)
 {
@@ -252,7 +255,7 @@ void draw_striped_curtain(float x, float bottom, float top, float width, float d
     }
 }
 
-void draw_circus_podium(Props& props, float x, Vector3 size, int bands)
+void draw_circus_podium(Props& props, float x, Vector3 size, int bands, bool with_cup)
 {
     const float h = size.y;
     const float z = behind_path_front(size.z);
@@ -269,10 +272,31 @@ void draw_circus_podium(Props& props, float x, Vector3 size, int bands)
     draw_star(Vector3{x, (h - podium_top) / 2.0f, path_front + band_bulge + 0.01f},
               std::min(size.x, h) * 0.34f, podium_star_colour);
     const auto& pictures = props.cup.textures();
-    if (!pictures.empty())
+    if (with_cup && !pictures.empty())
     {
         draw_picture(pictures.front(), Vector3{x, h, cup_z}, cup_height, cup_tint);
     }
+}
+
+bool record_cup_behind(float taken)
+{
+    return taken < 0.5f;
+}
+
+void draw_record_cup(Props& props, float podium_x, Vector3 feet, float taken)
+{
+    const auto& gold = props.record_cups.textures();
+    const auto& pictures = gold.empty() ? props.cup.textures() : gold;
+    if (pictures.empty())
+    {
+        return;
+    }
+    // Out from behind the hero in an arc over his head, then down into the hands.
+    const float over = std::sin(taken * PI) * cup_arc;
+    const Vector3 from{podium_x, feet.y, cup_z};
+    const Vector3 cup{from.x + (feet.x - from.x) * taken, feet.y + cup_in_hands * taken + over,
+                      record_cup_behind(taken) ? from.z : feet.z + cup_before_hero};
+    draw_picture(pictures.front(), cup, cup_height, cup_tint);
 }
 
 } // namespace ce::render
