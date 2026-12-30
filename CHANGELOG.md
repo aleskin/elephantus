@@ -5,6 +5,32 @@ Format: `## [version] — YYYY-MM-DD` followed by grouped changes. Written by `m
 
 ---
 
+## [0.1.3] — 2026-12-30
+
+### Fixed
+- **[CEL-00176]** level: let street mice catch an elephant on four legs
+- **[CEL-00161]** level: call the jump onto the clown at his shoes
+
+### Added
+- **[CEL-00180]** sound: play the boss tune softly on the levels with mice
+- **[CEL-00179]** sound: give the snake levels eastern tunes to choose from
+- **[CEL-00178]** level: shout from the street for exact jumps and mice
+- **[CEL-00177]** level: give the street lives and points for jumping over
+- **[CEL-00175]** sound: give every level its own music
+- **[CEL-00171]** level: add the fight with the clown to the street
+- **[CEL-00174]** party: make the street a mini-game of its own with levels 1 to 4
+- **[CEL-00170]** level: let mice run along the lanes of the street
+- **[CEL-00027]** level: add the street with three lanes, food and houses with our faces
+- **[CEL-00059]** party: add the maze chase of the snake and the parrot for two
+- **[CEL-00169]** ui: give gold, silver and bronze cups for the top records
+- **[CEL-00168]** art: make 1 to 3 spectators jump up for an exact jump
+- **[CEL-00055]** player: give 1 to 3 points for how exact a jump is
+- **[CEL-00167]** sound: write Polina's tunes in eight moods for the videos
+- **[CEL-00166]** party: name the roles in the credits
+- **[CEL-00165]** sound: play the main theme as a march and a calm title
+
+---
+
 ## [0.1.2] — 2026-12-26
 
 ### Fixed
