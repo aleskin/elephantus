@@ -21,7 +21,7 @@ void draw_minigame_list(const core::PartyFlow& flow, ScreenArt& art)
     draw_menu(core::tr("menu.minigames"), items, flow.cursor(), core::tr("menu.hint_list"));
     if (flow.cursor() < flow.minigames().size())
     {
-        draw_minigame_heroes(flow.minigames()[flow.cursor()].id, art);
+        draw_heroes_beside_list(flow.minigames()[flow.cursor()].id, art);
     }
 }
 

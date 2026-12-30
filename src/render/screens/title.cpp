@@ -27,9 +27,6 @@ constexpr Color elephant_grey{160, 160, 170, 255};
 constexpr Color elephant_dark{120, 120, 132, 255};
 constexpr Color text_colour = palette::text;
 constexpr Color band_colour{10, 8, 20, 170};
-// The side view of the felt elephant; the picture looks left, the title shows it looking right.
-constexpr std::size_t elephant_side = 0;
-constexpr float elephant_height = 0.46F;
 
 // Circus tent stripes along the top edge.
 void draw_tent(int width)
@@ -58,22 +55,10 @@ void draw_backdrop(const Texture2D& picture, int width, int height)
     DrawTexturePro(picture, source, whole, {0.0F, 0.0F}, 0.0F, WHITE);
 }
 
-void draw_felt_elephant(const Texture2D& picture, float x, float floor, float size)
-{
-    const float w = static_cast<float>(picture.width);
-    const float h = static_cast<float>(picture.height);
-    const float width = size * w / h;
-    DrawEllipse(static_cast<int>(x), static_cast<int>(floor), width * 0.45F, size * 0.05F,
-                Fade(BLACK, 0.4F));
-    DrawTexturePro(picture, Rectangle{0.0F, 0.0F, -w, h},
-                   Rectangle{x - width / 2.0F, floor - size, width, size}, {0.0F, 0.0F}, 0.0F,
-                   WHITE);
-}
-
 // A grey elephant from circles, looking right, standing at (x, floor).
-void draw_elephant(float x, float floor, float bob)
+void draw_elephant(float x, float floor)
 {
-    const float y = floor - 110.0F + bob;
+    const float y = floor - 110.0F;
     for (const float leg : {-60.0F, -25.0F, 25.0F, 60.0F})
     {
         DrawRectangleRounded({x + leg - 16.0F, y + 20.0F, 32.0F, floor - y - 20.0F}, 0.4F, 6,
@@ -96,7 +81,6 @@ void draw_title(ScreenArt& art, double time)
     const int width = GetScreenWidth();
     const int height = GetScreenHeight();
     const std::vector<Texture2D>& tent = art.tent.textures();
-    const std::vector<Texture2D>& elephant = art.elephant.textures();
     if (tent.empty())
     {
         DrawRectangleGradientV(0, 0, width, height, background_top, background_bottom);
@@ -114,16 +98,10 @@ void draw_title(ScreenArt& art, double time)
     draw_text(name, x, 100, size, title_colour);
 
     const float floor = static_cast<float>(height) - 150.0F;
-    const float bob = 6.0F * static_cast<float>(std::sin(time * 3.0));
-    if (elephant.size() > elephant_side)
-    {
-        draw_felt_elephant(elephant[elephant_side], static_cast<float>(width) * 0.2F,
-                           floor + bob, static_cast<float>(height) * elephant_height);
-    }
-    else
+    if (!draw_friends(art, floor))
     {
         DrawEllipse(width / 2, static_cast<int>(floor), 190.0F, 18.0F, Fade(BLACK, 0.4F));
-        draw_elephant(static_cast<float>(width) / 2.0F - 40.0F, floor, bob);
+        draw_elephant(static_cast<float>(width) / 2.0F - 40.0F, floor);
     }
 
     DrawRectangle(0, height - 150, width, 150, band_colour);

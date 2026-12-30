@@ -35,7 +35,7 @@ std::string label(core::MainMenuItem item)
 
 } // namespace
 
-void draw_main_menu(const core::PartyFlow& flow, int points)
+void draw_main_menu(const core::PartyFlow& flow, int points, ScreenArt& art)
 {
     std::vector<std::string> items;
     for (const core::MainMenuItem item : core::main_menu_items)
@@ -45,6 +45,7 @@ void draw_main_menu(const core::PartyFlow& flow, int points)
     draw_menu("Elephantus", items, flow.cursor(), core::tr("menu.hint_main"));
     draw_text_centred(core::tr("menu.points", {{"n", std::to_string(points)}}), 160, 30,
                       palette::hint);
+    draw_friends(art, static_cast<float>(GetScreenHeight()) - 110.0F);
 }
 
 } // namespace ce::render

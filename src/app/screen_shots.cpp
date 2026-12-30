@@ -58,7 +58,7 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
             target,
             [&]
             {
-                render::draw_main_menu(flow, 120);
+                render::draw_main_menu(flow, 120, art);
             },
             dir / "main_menu.png");
         flow.input(confirm);
@@ -69,9 +69,21 @@ void save_screens(std::vector<core::MinigameInfo> minigames, const std::filesyst
                 render::draw_minigame_list(flow, art);
             },
             dir / "minigame_list.png");
+        core::PartyFlow pair = flow;
+        core::MenuInput next;
+        next.down = true;
+        pair.input(next);
+        pair.input(next);
+        save(
+            target,
+            [&]
+            {
+                render::draw_minigame_list(pair, art);
+            },
+            dir / "minigame_list_pair.png");
 
-        core::PartyFlow settings{std::vector<core::MinigameInfo>{flow.minigames().begin(),
-                                                                 flow.minigames().end()}};
+        core::PartyFlow settings{
+            std::vector<core::MinigameInfo>{flow.minigames().begin(), flow.minigames().end()}};
         core::MenuInput down;
         down.down = true;
         settings.input(confirm);

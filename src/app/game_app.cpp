@@ -503,7 +503,7 @@ void GameApp::draw_screen(const core::Controls& controls)
         render::draw_title(screen_art_, title_time_);
         break;
     case Screen::MainMenu:
-        render::draw_main_menu(flow_, progress_.points);
+        render::draw_main_menu(flow_, progress_.points, screen_art_);
         break;
     case Screen::Settings:
         render::draw_settings(flow_, core::tr("language.name"));

@@ -26,6 +26,7 @@ struct ScreenArt
     explicit ScreenArt(const std::filesystem::path& assets)
         : tent(assets / "sprites" / "tent")
         , elephant(assets / "sprites" / "elephant")
+        , waving_elephant(assets / "sprites" / "elephant_poses", "10_wave")
         , snake(assets / "sprites" / "snake")
         , parrot(assets / "sprites" / "parrot")
         , cups(assets / "sprites" / "cup")
@@ -34,6 +35,7 @@ struct ScreenArt
 
     SpriteSet tent;
     SpriteSet elephant;
+    SpriteSet waving_elephant;
     SpriteSet snake;
     SpriteSet parrot;
     SpriteSet cups; // gold, silver, bronze
@@ -44,15 +46,19 @@ struct ScreenArt
 // of the cup, `top` - its upper edge.
 void draw_place_cup(ScreenArt& art, std::size_t place, float middle_x, float top, float height);
 
-// The circus tent under the night sky, the name and the felt elephant. `time` is seconds since
-// the title appeared, for the blinking "press A".
+// Owner (2026-12-30, CEL-00182): the elephant waves on the left, the snake and the parrot stand
+// on the right, all facing the player, their feet at `floor`. False without the elephant's picture.
+bool draw_friends(ScreenArt& art, float floor);
+// The circus tent under the night sky, the name and the friends. `time` is seconds since the title
+// appeared, for the blinking "press A".
 void draw_title(ScreenArt& art, double time);
 // `points`: everything the players have earned (CEL-00042).
-void draw_main_menu(const core::PartyFlow& flow, int points);
+void draw_main_menu(const core::PartyFlow& flow, int points, ScreenArt& art);
 // The front views of the heroes of a mini-game, standing at the bottom right; `height_share` is
 // their height as a part of the screen height.
 void draw_minigame_heroes(std::string_view id, ScreenArt& art, float height_share = 0.36F);
-// The list with the heroes of the chosen mini-game beside it.
+// The list with the heroes of the chosen mini-game beside it: two stand on both sides of it, one
+// on the right.
 void draw_minigame_list(const core::PartyFlow& flow, ScreenArt& art);
 // "Settings": the controls and the language, `language_name` is how the one in use calls itself.
 void draw_settings(const core::PartyFlow& flow, const std::string& language_name);

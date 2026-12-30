@@ -24,6 +24,10 @@ constexpr Color chosen_colour = palette::dark_text;
 constexpr Color chosen_box = palette::gold;
 constexpr Color hint_colour = palette::hint;
 constexpr Color note_box{40, 46, 80, 235};
+constexpr int menu_box_width = 560;
+// The heroes beside a menu: their feet above the bottom of the screen, the room to its edge.
+constexpr float heroes_floor = 110.0F;
+constexpr float heroes_margin = 40.0F;
 
 struct Hero
 {
@@ -45,26 +49,39 @@ std::vector<Hero> heroes_of(std::string_view id, ScreenArt& art)
     return {};
 }
 
-void draw_heroes(const std::vector<Hero>& heroes, float height_share)
+const Texture2D* picture_of(const Hero& hero)
 {
-    const float size = static_cast<float>(GetScreenHeight()) * height_share;
-    const float floor = static_cast<float>(GetScreenHeight()) - 110.0F;
-    float x = static_cast<float>(GetScreenWidth()) - 40.0F;
+    const std::vector<Texture2D>& views = hero.pictures->textures();
+    return hero.view < views.size() ? &views[hero.view] : nullptr;
+}
+
+float width_at(const Texture2D& picture, float height)
+{
+    return height * static_cast<float>(picture.width) / static_cast<float>(picture.height);
+}
+
+// The picture on the floor, its left edge at `left`.
+void draw_standing(const Texture2D& picture, float left, float floor, float height)
+{
+    const Rectangle whole{0.0F, 0.0F, static_cast<float>(picture.width),
+                          static_cast<float>(picture.height)};
+    DrawTexturePro(picture, whole,
+                   Rectangle{left, floor - height, width_at(picture, height), height}, {0.0F, 0.0F},
+                   0.0F, WHITE);
+}
+
+// In a row that ends at the right edge of the screen.
+void draw_on_the_right(const std::vector<Hero>& heroes, float floor, float height, float margin)
+{
+    float x = static_cast<float>(GetScreenWidth()) - margin;
     for (auto hero = heroes.rbegin(); hero != heroes.rend(); ++hero)
     {
-        const std::vector<Texture2D>& views = hero->pictures->textures();
-        if (views.size() <= hero->view)
+        if (const Texture2D* picture = picture_of(*hero))
         {
-            continue;
+            x -= width_at(*picture, height);
+            draw_standing(*picture, x, floor, height);
+            x -= 10.0F;
         }
-        const Texture2D& picture = views[hero->view];
-        const float w = static_cast<float>(picture.width);
-        const float h = static_cast<float>(picture.height);
-        const float width = size * w / h;
-        DrawTexturePro(picture, Rectangle{0.0F, 0.0F, w, h},
-                       Rectangle{x - width, floor - size, width, size}, {0.0F, 0.0F}, 0.0F,
-                       WHITE);
-        x -= width + 10.0F;
     }
 }
 
@@ -72,7 +89,46 @@ void draw_heroes(const std::vector<Hero>& heroes, float height_share)
 
 void draw_minigame_heroes(std::string_view id, ScreenArt& art, float height_share)
 {
-    draw_heroes(heroes_of(id, art), height_share);
+    const float screen = static_cast<float>(GetScreenHeight());
+    draw_on_the_right(heroes_of(id, art), screen - heroes_floor, screen * height_share,
+                      heroes_margin);
+}
+
+void draw_heroes_beside_list(std::string_view id, ScreenArt& art)
+{
+    const std::vector<Hero> heroes = heroes_of(id, art);
+    if (heroes.size() != 2)
+    {
+        draw_minigame_heroes(id, art);
+        return;
+    }
+    const float screen = static_cast<float>(GetScreenHeight());
+    const float width = static_cast<float>(GetScreenWidth());
+    const float height = screen * 0.36F;
+    // The middle of the room between the edge of the screen and the box of the chosen line.
+    const float side = (width - static_cast<float>(menu_box_width)) / 4.0F;
+    for (std::size_t i = 0; i < heroes.size(); ++i)
+    {
+        if (const Texture2D* picture = picture_of(heroes[i]))
+        {
+            const float middle = i == 0 ? side : width - side;
+            draw_standing(*picture, middle - width_at(*picture, height) / 2.0F,
+                          screen - heroes_floor, height);
+        }
+    }
+}
+
+bool draw_friends(ScreenArt& art, float floor)
+{
+    const float screen = static_cast<float>(GetScreenHeight());
+    draw_on_the_right(heroes_of("snake", art), floor, screen * 0.31F, 20.0F);
+    const Texture2D* elephant = picture_of({&art.waving_elephant, 0});
+    if (elephant == nullptr)
+    {
+        return false;
+    }
+    draw_standing(*elephant, heroes_margin, floor, screen * 0.46F);
+    return true;
 }
 
 void draw_gamepad_note(const std::string& note)
@@ -103,14 +159,13 @@ void draw_menu(const std::string& heading, const std::vector<std::string>& items
 
     const int item_size = 44;
     const int item_step = 80;
-    const int box_width = 560;
     int y = 230;
     for (std::size_t i = 0; i < items.size(); ++i)
     {
         if (i == cursor)
         {
-            const Rectangle box{static_cast<float>((width - box_width) / 2),
-                                static_cast<float>(y - 14), static_cast<float>(box_width),
+            const Rectangle box{static_cast<float>((width - menu_box_width) / 2),
+                                static_cast<float>(y - 14), static_cast<float>(menu_box_width),
                                 static_cast<float>(item_size + 28)};
             DrawRectangleRounded(box, 0.4F, 8, chosen_box);
             draw_text_centred(items[i], y, item_size, chosen_colour);

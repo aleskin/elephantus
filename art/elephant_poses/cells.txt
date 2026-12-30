@@ -1,7 +1,8 @@
 # Позы для игры (CEL-00149): `make art-cut OBJ=elephant_poses` режет их из листов в out/.
 # Секция — имя картинки в assets/sprites/elephant_poses/, порядок важен: по нему позы находит код.
 #   sheet, crop — лист и клетка на нём (доли x0,y0,x1,y1); metres — рост в игре, метры;
-#   foot — где ноги, доля ширины слева; floor, shadow — убрать тень ниже доли высоты клетки.
+#   foot — где ноги, доля ширины слева; floor, shadow — убрать тень ниже доли высоты клетки;
+#   warm — резать по оттенку: войлок теплее фона (вместо tolerance, step, backdrop, gaps).
 
 [sheet]
 pixels_per_metre = 200
@@ -135,13 +136,8 @@ backdrop = 205
 # машет
 [10_wave]
 sheet = show.jpg
+crop = 0.765,0.52,0.995,0.98
 metres = 2.3
 foot = 0.58
-climb = 0
-shadow = 45
-step = 3
-tolerance = 60
-gaps = 0.5
-backdrop = 185
-crop = 0.765,0.52,0.995,0.98
-floor = 0.69
+floor = 0.685
+warm = 4

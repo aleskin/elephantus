@@ -573,6 +573,23 @@ def clear_gaps(mask, light, width, min_area):
                 mask[i] = 1
 
 
+def warm_mask(picture, floor, warm):
+    """Background of a warm grey figure on a cool backdrop, told apart by the tint: brightness
+    alone eats the lit side of the cloth. Red over green by `warm` or less is the backdrop; below
+    `floor` (a part of the height) everything grey is the shadow."""
+    from PIL import ImageFilter
+
+    width, height = picture.size
+    top = round(floor * height) * width
+    back = bytearray(
+        max(c) - min(c) <= 45 if i >= top else
+        c[0] - c[1] <= warm and max(c) - min(c) <= 22 and min(c) >= 185
+        for i, c in enumerate(picture.filter(ImageFilter.GaussianBlur(1.5)).getdata()))
+    mask = bytearray(width * height)
+    clear_gaps(mask, back, width, width * height // 4000)
+    return mask
+
+
 def fill_holes(picture, mask, tolerance):
     """Closed gaps the colour of the background (a cup handle) become background too."""
     width, height = picture.size
@@ -696,13 +713,16 @@ def cut_cell(obj, cell, pixels):
                               climb=int(cell.get("climb", cell.get("step", 8))), cool=12, dark=int(cell.get("dark", 0)), holes=0)
     picture = Image.open(os.path.join(ART, obj, "out", cell["sheet"])).convert("RGB")
     picture = crop_part(picture, cell["crop"])
-    mask = cut_mask(picture, args)
-    backdrop = int(cell.get("backdrop", 215))
-    light = bytearray(min(c) >= backdrop and max(c) - min(c) <= args.shadow for c in picture.getdata())
-    clear_fringe(mask, light, picture.width, 6)
-    top = round(float(cell.get("gaps", 0)) * picture.height) * picture.width
-    light[:top] = bytes(top)
-    clear_gaps(mask, light, picture.width, picture.width * picture.height // 700)
+    if "warm" in cell:
+        mask = warm_mask(picture, args.floor, int(cell["warm"]))
+    else:
+        mask = cut_mask(picture, args)
+        backdrop = int(cell.get("backdrop", 215))
+        light = bytearray(min(c) >= backdrop and max(c) - min(c) <= args.shadow for c in picture.getdata())
+        clear_fringe(mask, light, picture.width, 6)
+        top = round(float(cell.get("gaps", 0)) * picture.height) * picture.width
+        light[:top] = bytes(top)
+        clear_gaps(mask, light, picture.width, picture.width * picture.height // 700)
     boxes, label = figures(mask, *picture.size, picture.width * picture.height // 50)
     if not boxes:
         sys.exit(f"art: no figure in [{cell['id']}] of art/{obj}/cells.txt")
