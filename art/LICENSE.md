@@ -16,7 +16,8 @@ The cries of the parrot and the snake in `assets/sounds/animals/` are generated 
 sound effects through fal.ai; they are shared under the MIT license with the code.
 
 The music in `assets/sounds/music/` is made from tunes by Polina Leskina (`title`, `march`, `snake`,
-`clown`, `street`, `main_happy`, `snake_calm`, `snake_jazz`; written down in `art/music/`) and by
+`clown`, `street`, `main_happy`, `main_east`, `clown_east`; the tunes are
+written down in `art/music/`) and by
 Aleksandr Leskin (the rest); it is shared under the MIT license with the code. All but the first five
 were played by an AI audio model through fal.ai from the notes.
 

@@ -26,7 +26,7 @@ inline constexpr std::string_view street_location = "street";
 struct LevelData
 {
     std::string title;
-    std::string music; // assets/sounds/music/<music>.ogg, empty - silence
+    std::string music; // one tune or several, see tune_of()
     std::string location;
     double length = 0.0;
     double start_x = 0.0;

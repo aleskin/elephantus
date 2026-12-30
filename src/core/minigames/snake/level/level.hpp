@@ -89,7 +89,7 @@ struct Podium
 struct LevelData
 {
     std::string title;
-    std::string music; // assets/sounds/music/<music>.ogg, empty - silence
+    std::string music; // one tune or several, see tune_of()
     double length = 0.0;
     double start_x = 0.0;
     // How much faster the pair crawls after every obstacle passed, metres per second.

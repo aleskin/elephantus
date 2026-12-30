@@ -2,6 +2,7 @@
 
 #include "core/text/kv_file.hpp"
 
+#include <cstdint>
 #include <string>
 
 namespace ce::core
@@ -12,7 +13,7 @@ struct LevelHeader
 {
     const KvSection* section = nullptr; // in the document it was read from
     std::string title;
-    std::string music; // assets/sounds/music/<music>.ogg, empty - silence
+    std::string music; // see tune_of()
     double length = 0.0;
     double start_x = 0.0;
     double speed_up = 0.0;
@@ -20,6 +21,10 @@ struct LevelHeader
 
 // Throws KvError when there is not exactly one [level] or a number makes no sense.
 LevelHeader parse_level_header(const KvDocument& document);
+
+// `music` of a level is one tune or several with spaces between, <tune> being
+// assets/sounds/music/<tune>.ogg: the one this run plays. No tunes - an empty name, silence.
+std::string tune_of(const std::string& music, std::uint64_t seed);
 
 // [podium] section: x (required), width, height; each mini-game has its own default size.
 template <typename Podium> Podium parse_podium(const KvSection& section)

@@ -68,7 +68,8 @@ recognition, `make voice-list` lists the voices. The voice itself - a funny clow
 speed and pitch - is described once in the `[voice]` section of `lines.txt`; a new
 `praise_*` section is a new cheer, a new `sigh_*` section a new sad sound. Without the files the game is just silent there.
 
-Every level names its music, a file of `assets/sounds/music/`, in the `music` line of its level file.
+Every level names its music, one or several files of `assets/sounds/music/` (each run plays one of them
+by chance), in the `music` line of its level file.
 The tunes `title`, `march`, `snake`, `clown` and `street` are written as text notes in `art/music/`:
 `make music` plays them with FluidSynth and the FluidR3 sound font (Ubuntu packages `fluidsynth`,
 `fluid-soundfont-gm`) and needs `ffmpeg`. The build and the game do not need any of them. The other tunes are finished

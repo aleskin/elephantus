@@ -2,6 +2,8 @@
 
 #include "core/minigames/common/campaign.hpp"
 
+#include <iterator>
+#include <sstream>
 #include <vector>
 
 namespace ce::core
@@ -42,6 +44,13 @@ LevelHeader parse_level_header(const KvDocument& document)
         throw KvError(header.find("speed_up")->line, "speed_up must not be below zero");
     }
     return level;
+}
+
+std::string tune_of(const std::string& music, std::uint64_t seed)
+{
+    std::istringstream words(music);
+    const std::vector<std::string> tunes{std::istream_iterator<std::string>(words), {}};
+    return tunes.empty() ? std::string{} : tunes[seed % tunes.size()];
 }
 
 } // namespace ce::core

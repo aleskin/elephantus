@@ -5,7 +5,8 @@
 
 [level]
 title = Training
-music = snake_calm
+# Eastern tunes only, by chance one of them each run (owner, 2026-12-30).
+music = ghost_east main_east
 length = 42
 start = 2
 

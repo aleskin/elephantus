@@ -468,7 +468,7 @@ src/render/                raylib: рисование
   minigames/chase/         ce::render::chase: вид сверху, 2D — scene (лабиринт, змея, попугай), hud
 src/input/                 клавиатура и джойстики (raylib) → ButtonsDown по привязкам core::Controls;
                            menu — кнопки меню (стрелки, A/B, Esc/Start — выйти из мини-игры)
-src/sound/                 звуки, сделанные кодом при старте, и голоса диктора и клоуна из assets/sounds/voice/, крики попугая и змеи из assets/sounds/animals/: Cue — какой звук, Sounds — играть; музыка — по имени файла assets/sounds/music/<имя>.ogg, у уровня — строка music
+src/sound/                 звуки, сделанные кодом при старте, и голоса диктора и клоуна из assets/sounds/voice/, крики попугая и змеи из assets/sounds/animals/: Cue — какой звук, Sounds — играть; музыка — по имени файла assets/sounds/music/<имя>.ogg, у уровня — строка music (одно имя или несколько)
 src/app/                   main — окно и режим запуска; options — параметры запуска; game_app — GameApp, главный цикл по экранам;
                            player_files — файлы игрока (кнопки, язык, рекорды, сохранение); сценарии и скриншоты (screen_shots — экраны меню)
   dev_tools                только в отладочной сборке: прыжок по уровням, полоска DEV
@@ -508,7 +508,7 @@ z = 0 — линия, +z — к экрану. **Никаких своих абс
 передним краем на `path_front`, растёт назад, рисуется до героя.
 
 **Уровень и место (слоник).** Файл уровня — `assets/minigames/circus/levels/level_NN.txt`: какое место (`location =
-arena`), мелодия (`music`), длина, список предметов с координатами. Место (`location`) — это декорации и пол: в ядре
+arena`), мелодия (`music`, можно несколько — забег играет случайную), длина, список предметов с координатами. Место (`location`) — это декорации и пол: в ядре
 — только имя и размеры, в `render/minigames/circus/locations/` — как оно выглядит. Новое место =
 новый файл там + строка в реестре. Порядок уровней — `assets/minigames/circus/levels/campaign.txt`.
 

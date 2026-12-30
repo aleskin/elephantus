@@ -3,7 +3,7 @@
 
 [level]
 title = Ten Obstacles
-music = snake
+music = snake friend_east
 length = 90
 start = 2
 

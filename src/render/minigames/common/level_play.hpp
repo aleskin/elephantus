@@ -1,11 +1,13 @@
 #pragma once
 
+#include "core/minigames/common/level_header.hpp"
 #include "render/minigame_play.hpp"
 #include "render/minigames/common/hud_parts.hpp"
 #include "render/minigames/common/props.hpp"
 
 #include <raylib.h>
 
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -45,7 +47,7 @@ public:
 
     std::string music() const override
     {
-        return game_.game().world().level().music;
+        return core::tune_of(game_.game().world().level().music, seed_);
     }
 
 protected:
@@ -55,6 +57,7 @@ protected:
         : game_(std::move(campaign), std::move(loader), config, setup)
         , props_(assets, setup.guests)
         , record_holder_(setup.record_holder)
+        , seed_(setup.seed)
     {
     }
 
@@ -70,6 +73,7 @@ protected:
 
 private:
     std::string record_holder_;
+    std::uint64_t seed_; // chooses among the tunes of a level
 };
 
 } // namespace ce::render
