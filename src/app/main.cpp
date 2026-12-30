@@ -1,3 +1,4 @@
+#include "app/desktop.hpp"
 #include "app/dev_tools.hpp"
 #include "app/game_app.hpp"
 #include "app/minigames.hpp"
@@ -63,9 +64,12 @@ bool report_perf(const fs::path& script, const core::FrameStats& stats, double b
 
 int main(int argc, char** argv)
 {
+    // A script has nobody to press "OK".
+    bool scripted = false;
     try
     {
         const Options options = parse_options(argc, argv);
+        scripted = options.script || options.perf || options.screens;
         const fs::path assets = find_assets(options);
         const MinigameModule* module = find_minigame(options.minigame);
         bool perf_ok = true;
@@ -73,7 +77,6 @@ int main(int argc, char** argv)
         {
             throw std::invalid_argument("unknown mini-game " + options.minigame);
         }
-        const bool scripted = options.script || options.perf || options.screens;
         std::string language = options.lang.value_or(scripted ? "ru" : saved_language());
         if (language.empty())
         {
@@ -114,11 +117,15 @@ int main(int argc, char** argv)
         }
         SetConfigFlags(flags);
         SetTraceLogLevel(scripted ? LOG_WARNING : LOG_INFO);
-        InitWindow(window_width, window_height, title.c_str());
+        // The first title names the window class on X11: the desktop matches it with StartupWMClass
+        // of the .desktop file, so it must not change with the version.
+        InitWindow(window_width, window_height, std::string{core::game_title()}.c_str());
         if (!IsWindowReady())
         {
             throw std::runtime_error("cannot open a window");
         }
+        SetWindowTitle(title.c_str());
+        set_window_icon(assets);
         // --perf measures the frames themselves, without waiting for the next one. The game
         // waits for the screen (VSync); the limit is only a guard in case the driver does
         // not, set above the refresh rate so it never makes a frame miss the screen.
@@ -164,6 +171,10 @@ int main(int argc, char** argv)
     catch (const std::exception& error)
     {
         std::cerr << "circus_elephant: " << error.what() << '\n';
+        if (!scripted)
+        {
+            show_fatal_error(error.what());
+        }
         return 1;
     }
     return 0;

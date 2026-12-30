@@ -22,12 +22,14 @@ if [[ -z "${section//[[:space:]]/}" ]]; then
 fi
 
 cat <<EOF
-Download the archive for your system, unpack it and start the game:
-
-- **Windows**: \`elephantus-$version-windows-x86_64.zip\`, double click \`circus_elephant.exe\`.
-- **Linux**: \`elephantus-$version-linux-x86_64.tar.gz\`, run \`./circus_elephant\`
+- **Windows**: \`elephantus-$version-windows-x86_64.msi\` - the installer: double click it, and the
+  elephant is on the desktop and in the Start menu. No administrator needed. The game is not signed yet, so
+  Windows may say "Windows protected your PC": press **More info**, then **Run anyway**.
+- **Windows without installing**: \`elephantus-$version-windows-x86_64.zip\`, unpack, double click
+  \`circus_elephant.exe\`.
+- **Linux**: \`elephantus-$version-linux-x86_64.tar.gz\`, unpack, run \`./circus_elephant\`
   (needs X11 and OpenGL, present on any desktop).
 
-Keep \`assets/\` next to the game.
+In the unpacked archives keep \`assets/\` next to the game.
 $section
 EOF

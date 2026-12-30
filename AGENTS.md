@@ -406,8 +406,9 @@ Elephantus — **сборник мини-игр** (`SPEC.md` → «Рамка и
 CMakeLists.txt, Makefile, Makefile.version, .clang-format
 scripts/                   bump.py — бамп версии и тег; install-deps.sh — пакеты Linux (make deps);
                            windows/ — сборка на Windows (MSYS2); package.sh, release-notes.sh — архив и
-                           текст релиза
-.github/workflows/         release.yml — тег vX.Y.Z → сборка Linux и Windows → GitHub Releases
+                           текст релиза; package-msi.sh — установщик Windows (wixl, собирается на Linux, CEL-00183)
+packaging/windows/         elephantus.wxs — что ставит установщик, app.rc.in — иконка и описание .exe
+.github/workflows/         release.yml — тег vX.Y.Z → сборка Linux и Windows, установщик → GitHub Releases
 cmake/                     зависимости (raylib, GoogleTest)
 src/core/                  elephant_core — чистый C++20, без raylib, без вывода на экран
   text/                    один текстовый формат для настроек и уровней (kv_file); lang — тексты игры из
@@ -471,6 +472,7 @@ src/input/                 клавиатура и джойстики (raylib) �
 src/sound/                 звуки, сделанные кодом при старте, и голоса диктора и клоуна из assets/sounds/voice/, крики попугая и змеи из assets/sounds/animals/: Cue — какой звук, Sounds — играть; музыка — по имени файла assets/sounds/music/<имя>.ogg, у уровня — строка music (одно имя или несколько)
 src/app/                   main — окно и режим запуска; options — параметры запуска; game_app — GameApp, главный цикл по экранам;
                            player_files — файлы игрока (кнопки, язык, рекорды, сохранение); сценарии и скриншоты (screen_shots — экраны меню)
+  desktop                  иконка окна (assets/icon/), окно с ошибкой на Windows — консоли там нет
   dev_tools                только в отладочной сборке: прыжок по уровням, полоска DEV
   minigames                реестр мини-игр: id → info + start
 assets/                    config.txt (конфиг игры), cast.txt (все персонажи, CEL-00109), fonts/ (Nunito, OFL), models/ (.glb + .txt, когда появятся), позже textures/, sounds/

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Windows installer (CEL-00183), built by scripts/package-msi.sh with wixl. It installs for the
+     current user, so Windows asks for no administrator. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <!-- UpgradeCode never changes: by it a new version replaces the old one. -->
+  <Product Id="*" Name="Elephantus" Language="1033" Codepage="1252" Version="$(var.Version)"
+           Manufacturer="Polina and Aleskin" UpgradeCode="6B0E2C0B-7E0B-4B55-9F0B-0F4B6C1D51A7">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
+             Description="Elephantus $(var.Version)" Comments="https://github.com/aleskin/elephantus"/>
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Elephantus is already installed."/>
+    <MediaTemplate EmbedCab="yes"/>
+
+    <!-- Write every file. By default Windows keeps an installed file whose version (the .exe and the font have
+         one) looks newer than in the package, and then removes it together with the old game. -->
+    <Property Id="REINSTALLMODE" Value="amus"/>
+
+    <Icon Id="elephantus.ico" SourceFile="$(var.PackagingDir)/elephantus.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="elephantus.ico"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/aleskin/elephantus"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsFolder" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="Elephantus"/>
+        </Directory>
+      </Directory>
+      <Directory Id="DesktopFolder"/>
+      <Directory Id="ProgramMenuFolder"/>
+    </Directory>
+
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="Shortcuts" Guid="3D0A3C53-0B7C-4C0A-9A53-7E8F2B6D4C11" Win64="yes">
+        <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="Elephantus"
+                  Target="[INSTALLDIR]circus_elephant.exe" WorkingDirectory="INSTALLDIR" Icon="elephantus.ico"/>
+        <Shortcut Id="MenuShortcut" Directory="ProgramMenuFolder" Name="Elephantus"
+                  Target="[INSTALLDIR]circus_elephant.exe" WorkingDirectory="INSTALLDIR" Icon="elephantus.ico"/>
+        <RegistryValue Root="HKCU" Key="Software\Elephantus" Name="installed" Type="integer" Value="1"
+                       KeyPath="yes"/>
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Game" Level="1">
+      <ComponentRef Id="Shortcuts"/>
+      <ComponentGroupRef Id="Files"/>
+    </Feature>
+  </Product>
+</Wix>

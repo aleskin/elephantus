@@ -78,8 +78,8 @@ files made outside this repository.
 Text is drawn with `assets/fonts/Nunito-ExtraBold.ttf` (SIL OFL 1.1 license, text in
 `assets/fonts/OFL.txt`); the game does not start without it.
 
-The game looks for the `assets/` folder in the current folder, then next to itself (release
-archive), then next to its own folder (`build/../assets`); or pass `--assets DIR`.
+The game looks for the `assets/` folder next to itself (release archive, installed game), then next to
+its own folder (`build/../assets`), then in the current folder; or pass `--assets DIR`.
 
 ## Build (Windows 11)
 
@@ -104,8 +104,10 @@ scripts\windows\build.cmd -Clean     :: delete build\ first
 ```
 
 Both `.cmd` files can also be started with a double click in Explorer; the window stays open at the
-end. After the build `build\circus_elephant.exe` starts with a double click too (a console window
-opens next to the game, that is fine). The `.exe` is linked statically and needs no extra DLLs.
+end. After the build `build\circus_elephant.exe` starts with a double click too. It has no console
+window: what it cannot start without is shown in a message box, and its other messages (for example the
+gamepads) are printed by the dev build, `circus_elephant_dev.exe`. The `.exe` is linked statically and
+needs no extra DLLs.
 
 On Windows the build does not stop on compiler warnings (`-DCE_WERROR=OFF`): MSYS2 brings a newer
 g++ than the Linux one, and it may warn about new things. Settings and records are kept in
@@ -113,16 +115,29 @@ g++ than the Linux one, and it may warn about new things. Settings and records a
 
 ## Releases
 
-Ready-to-play archives for Windows and Linux are on the GitHub **Releases** page: unpack and
-start `circus_elephant.exe` (Windows) or `./circus_elephant` (Linux), keeping `assets/` next to it.
-No compiler is needed.
+Ready-to-play files are on the GitHub **Releases** page, no compiler is needed:
+
+- **Windows installer**, `elephantus-<version>-windows-x86_64.msi` — installs for the current user without
+  administrator rights into `%LOCALAPPDATA%\Programs\Elephantus` and puts the elephant on the desktop and in
+  the Start menu. A newer version replaces the old one: records and settings stay, but
+  numbers changed in the installed `assets/config.txt` go back to the usual ones. Remove it in Settings → Apps.
+- **Archives** for Windows and Linux — unpack and start `circus_elephant.exe` (Windows) or
+  `./circus_elephant` (Linux), keeping `assets/` next to it.
+
+The game is not signed, so Windows may show "Windows protected your PC" for a downloaded file: **More
+info** → **Run anyway**.
+
+The installer is described in `packaging/windows/elephantus.wxs` and packed by `scripts/package-msi.sh` with
+`wixl` (Ubuntu package `wixl`), so it can be made on Linux too. The workflow installs,
+upgrades and removes it on a real Windows (`scripts/windows/check-msi.ps1`) before the release is published. The icon is the waving elephant
+`elephant_poses/10_wave`: `assets/icon/*.png` for the window, `packaging/windows/elephantus.ico` for Windows.
 
 They are made by GitHub Actions (`.github/workflows/release.yml`):
 
 1. `make bump-version` raises the version, writes `CHANGELOG.md`, commits and tags `vX.Y.Z`.
 2. `git push --follow-tags` sends the commit and the tag.
 3. The tag starts the workflow: Linux (Ubuntu 22.04) and Windows (MSYS2) builds, the tests, then a
-   release named after the tag with both archives and the `CHANGELOG.md` section as its text.
+   release named after the tag with the archives, the installer and the `CHANGELOG.md` section as its text.
    The tag must match `Makefile.version`.
 
 Without a tag nothing is published. "Run workflow" on the Actions page builds the same archives
@@ -188,7 +203,7 @@ The test `Language.EveryFileHasTheKeysOfEnglish` checks that no key is missing.
 
 The game finds a gamepad by itself, also when it is plugged in while the game runs: a note at the
 bottom of the screen gives its name, and the hints switch to its buttons. The console shows
-`circus_elephant: gamepads: ...`.
+`circus_elephant: gamepads: ...` (on Windows — only of the dev build).
 
 - **Nothing in the list:** the system does not show the gamepad as a gamepad. Check
   `cat /proc/bus/input/devices` — the gamepad should have a `js0` handler. Many gamepads have

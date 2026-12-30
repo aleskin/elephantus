@@ -105,6 +105,7 @@ include(cmake/raylib.cmake)
 set(CE_GAME_SOURCES
     src/app/main.cpp
     src/app/options.cpp
+    src/app/desktop.cpp
     src/app/player_files.cpp
     src/app/game_app.cpp
     src/app/dev_tools.cpp
@@ -177,6 +178,16 @@ add_executable(circus_elephant_dev ${CE_GAME_SOURCES})
 target_compile_definitions(circus_elephant_dev PRIVATE CE_DEV_TOOLS)
 target_link_libraries(circus_elephant_dev PRIVATE elephant_core raylib)
 ce_strict(circus_elephant_dev)
+
+# Windows: the icon and the description of the .exe; the game itself opens no console window, the
+# dev build keeps it for its messages (CEL-00183).
+if(WIN32)
+    enable_language(RC)
+    configure_file(packaging/windows/app.rc.in app.rc @ONLY)
+    target_sources(circus_elephant PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/app.rc")
+    target_sources(circus_elephant_dev PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/app.rc")
+    set_target_properties(circus_elephant PROPERTIES WIN32_EXECUTABLE ON)
+endif()
 
 option(CE_BUILD_TESTS "Build core unit tests" ON)
 if(CE_BUILD_TESTS)

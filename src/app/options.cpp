@@ -75,16 +75,17 @@ fs::path find_assets(const Options& options)
     {
         return *options.assets;
     }
-    if (fs::is_directory("assets"))
-    {
-        return "assets";
-    }
+    // Next to the game first: an installed game starts in any folder, and that may have assets/
+    // too.
     const fs::path exe_dir{GetApplicationDirectory()};
-    if (fs::is_directory(exe_dir / "assets"))
+    for (const fs::path& dir : {exe_dir / "assets", exe_dir / ".." / "assets"})
     {
-        return exe_dir / "assets";
+        if (fs::is_directory(dir))
+        {
+            return dir;
+        }
     }
-    return exe_dir / ".." / "assets";
+    return "assets";
 }
 
 } // namespace ce::app
