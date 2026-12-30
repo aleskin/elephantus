@@ -8,7 +8,8 @@
 
 [level]
 title = Mice!
-music = primakov_jazz
+# The boss tune, but soft (owner, 2026-12-30).
+music = clown_mystery
 location = arena
 length = 94
 start = 2

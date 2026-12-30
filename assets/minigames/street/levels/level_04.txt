@@ -6,7 +6,8 @@
 
 [level]
 title = Mice!
-music = worker_mystery
+# The boss tune, but soft (owner, 2026-12-30).
+music = jester_mystery
 location = street
 length = 107
 start = 2

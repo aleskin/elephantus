@@ -94,3 +94,17 @@ TEST(LevelMusic, EveryBossHasATuneOfItsOwn)
         EXPECT_FALSE(plain.contains(music)) << music;
     }
 }
+
+// Owner (2026-12-30): the mice before the boss have the tune of the boss, but not the angry one.
+TEST(LevelMusic, TheLevelBeforeABossHasItsTuneSoft)
+{
+    for (const fs::path& campaign :
+         {ce::core::circus::campaign_path(assets), ce::core::street::campaign_path(assets)})
+    {
+        const auto levels = ce::core::load_campaign(campaign).levels;
+        ASSERT_GE(levels.size(), 2U);
+        const std::string boss = ce::core::circus::load_level(levels.back()).music;
+        const std::string mice = ce::core::circus::load_level(levels[levels.size() - 2]).music;
+        EXPECT_EQ(mice, boss.substr(0, boss.find('_')) + "_mystery") << campaign;
+    }
+}
