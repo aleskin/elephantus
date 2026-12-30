@@ -137,7 +137,22 @@ it on a real Windows (`scripts/windows/check-msi.ps1`) before the release is pub
 elephant `elephant_poses/10_wave`: `assets/icon/*.png` for the window and the Linux menu,
 `packaging/windows/elephantus.ico` for Windows.
 
-They are made by GitHub Actions (`.github/workflows/release.yml`):
+### Microsoft Store
+
+The Store signs the game itself, so Windows does not warn about it, and updates it. The workflow makes the
+package `elephantus-<version>-store.msix` (`packaging/windows/store/`, `scripts/windows/package-msix.ps1`); it is
+in the artifacts of the run (`windows-store`, 90 days), not in the release: unsigned, it installs nowhere.
+
+1. Once: register as an individual developer at <https://storedeveloper.microsoft.com> (free, Microsoft checks an
+   identity document), create an app of the type MSIX in Partner Center and reserve the name.
+2. Once: copy **Product identity** from Partner Center into `packaging/windows/store/identity.json` —
+   `Package/Identity/Name`, `Package/Identity/Publisher` and `PublisherDisplayName`, letter by letter.
+3. Every release: upload the `.msix` in a new submission. To the question about `runFullTrust` answer that it is an
+   ordinary desktop game (Win32, raylib).
+
+### How a release is made
+
+By GitHub Actions (`.github/workflows/release.yml`):
 
 1. `make bump-version` raises the version, writes `CHANGELOG.md`, commits and tags `vX.Y.Z`.
 2. `git push --follow-tags` sends the commit and the tag.

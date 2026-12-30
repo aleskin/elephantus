@@ -407,7 +407,8 @@ CMakeLists.txt, Makefile, Makefile.version, .clang-format
 scripts/                   bump.py — бамп версии и тег; install-deps.sh — пакеты Linux (make deps);
                            windows/ — сборка на Windows (MSYS2); package.sh, release-notes.sh — архив и
                            текст релиза; package-msi.sh — установщик Windows (wixl, собирается на Linux, CEL-00183)
-packaging/windows/         elephantus.wxs — что ставит установщик, app.rc.in — иконка и описание .exe
+packaging/windows/         elephantus.wxs — что ставит установщик, app.rc.in — иконка и описание .exe;
+                           store/ — пакет для Microsoft Store (MSIX, CEL-00185), собирает scripts/windows/package-msix.ps1
 .github/workflows/         release.yml — тег vX.Y.Z → сборка Linux и Windows, установщик → GitHub Releases
 cmake/                     зависимости (raylib, GoogleTest); packages.cmake — пакеты .deb и .rpm (CPack)
 packaging/linux/           elephantus.desktop — строка в меню приложений
