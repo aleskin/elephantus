@@ -10,9 +10,9 @@
 | Кто | Что делает | Что кладёт |
 |---|---|---|
 | Полина | рисует на бумаге, что хочет; выбирает из вариантов | — |
-| Папа | фотографирует рисунки, раскладывает по папкам, кладёт ключ Together | `original/`, `private/`, `../.env` |
+| Папа | фотографирует рисунки, раскладывает по папкам, кладёт ключи fal.ai и Together | `original/`, `private/`, `../.env` |
 | Агент | описывает рисунки в каталоге, пишет стиль и задания, запускает `make art`, ставит модель в игру | `catalog.txt`, `style.md`, `brief.md`, `prompts/`, `out/` |
-| ИИ-художник | Together AI — картинки в её стиле по рисунку и заданию | `candidates/` |
+| ИИ-художник | fal.ai — картинки в её стиле по рисунку и заданию | `candidates/` |
 
 ## Папки: что куда класть и что попадает в git
 
@@ -36,7 +36,7 @@ art/
   music/video/*.txt    те же мелодии для роликов, 8 настроений                     → в git
   music/candidates/    варианты музыки, готовые треки для роликов                  → НЕ в git
   private/music/       как Полина напела — записи голоса                           → НЕ в git
-../.env                ключ Together (образец — ../.env.example)                   → НЕ в git
+../.env                ключи fal.ai и Together (образец — ../.env.example)         → НЕ в git
 ```
 
 **`original/` — в git, публично.** Свои рисунки ребёнка: герои, зрители, предметы — и просто
@@ -68,7 +68,7 @@ flowchart LR
   O --> S[style.md<br/>стиль и палитра]
   C --> B[объект/brief.md<br/>задание]
   S --> B
-  B --> A[make art OBJ=…<br/>Together AI]
+  B --> A[make art OBJ=…<br/>fal.ai]
   A --> K[candidates/<br/>варианты]
   K --> P{Полина выбирает}
   P --> U[out/<br/>лист персонажа]
@@ -76,12 +76,13 @@ flowchart LR
 ```
 
 1. Агент по рисункам пишет `style.md` (линии, цвета, глаза, пропорции) и `brief.md` объекта.
-2. `make art OBJ=elephant` (CEL-00067-03) отправляет рисунок и задание в Together и кладёт
+2. `make art OBJ=elephant` (CEL-00067-03) отправляет рисунок и задание в fal.ai и кладёт
    варианты в `candidates/`. Точный промпт сохраняется в `prompts/`.
-   - `make art-models` — какие модели картинок есть по ключу и сколько стоят.
+   - `make art-models` — модели картинок в Together (с 2026-12-24 их там нет); модели fal.ai и
+     цены — в `models.txt` и на https://fal.ai/models.
    - `make art-compare OBJ=elephant` — тот же рисунок через все модели с `compare = yes` в
      `models.txt`; итог — `candidates/index.html` и `candidates/sheet.png`, удобно показать Полине.
-   - `make art OBJ=elephant MODEL=openai/gpt-image-2 N=3` — одна модель, несколько вариантов.
+   - `make art OBJ=elephant MODEL=bytedance/seedream/v5/lite N=3` — одна модель, несколько вариантов.
      Без `MODEL=` берётся модель с `default = yes` в `models.txt`.
    - `make art-all` — все объекты, у которых есть `brief.md`, моделью по умолчанию (Seedream);
      `make art-all ONLY=snake,parrot N=2` — только эти, по 2 варианта.
@@ -150,7 +151,8 @@ flowchart LR
 1. Сделать форк, удалить рисунки из `original/`, положить рисунки своего ребёнка (и в `private/` —
    то, что не для публикации).
 2. Переписать `original/catalog.txt`: кто на каком рисунке и кем он будет в игре.
-3. Скопировать `.env.example` в `.env`, вписать свой ключ Together.
+3. Скопировать `.env.example` в `.env`, вписать свои ключи: `FAL_KEY` — картинки,
+   `TOGETHER_API_KEY` — голос.
 4. Попросить агента: «перегенерируй всё по новым рисункам» — или одного: «перерисуй слона».
 
 Лицензия: рисунки Полины — CC BY 4.0 (`LICENSE.md`), можно брать с указанием автора. Код — MIT.

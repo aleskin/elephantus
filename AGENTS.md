@@ -335,7 +335,7 @@ perf`. Рисовать дёшево: никаких сотен `DrawSphere`/`Dr
 flowchart LR
     O[art/original + art/private] --> C[catalog.txt + style.md]
     C --> B[art/объект/brief.md]
-    B --> T[make art: Together AI → candidates/]
+    B --> T[make art: fal.ai → candidates/]
     T --> P{Полина выбирает}
     P --> U[art/объект/out/]
     U --> M[assets/models/имя.parts.txt]
@@ -368,8 +368,9 @@ assets/models/<имя>.glb         готовая 3D-модель, если бу
   грузится — рисует примитивы. Новая модель = новый файл, код не трогается (CEL-00067-02).
   Модель смотрит вдоль +x, ноги на y = 0; подгонка — `<имя>.txt` (`scale`, `turn`, `x`, `y`, `z`).
   Проверка без коммита модели — копия `assets/` во временной папке и `--assets DIR --script …`.
-- **Ключ Together** — `TOGETHER_API_KEY` в файле `.env` в корне (в `.gitignore`, образец —
-  `.env.example`) или в переменной окружения. В git — рисунки из `original/`, задания, промпты и
+- **Ключи** — картинки, крики зверей и музыка: fal.ai, `FAL_KEY`; голос: Together AI,
+  `TOGETHER_API_KEY`. Лежат в файле `.env` в корне (в `.gitignore`, образец — `.env.example`) или в
+  переменных окружения. В git — рисунки из `original/`, задания, промпты и
   выбранный результат; не ключи, не `private/` и не черновики из `candidates/`.
 - **Анимация** — кодом: поворот при сальтухе, движение частей модели. Платные сервисы и новые
   зависимости — только с согласия владельца.

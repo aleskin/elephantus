@@ -77,7 +77,7 @@ bump-dry:
 bump-version:
 	python3 scripts/bump.py $(or $(TYPE),patch)
 
-# Art (CEL-00067-03): drawing + brief -> Together AI -> art/$(OBJ)/candidates/. Key in .env.
+# Art (CEL-00067-03): drawing + brief -> fal.ai -> art/$(OBJ)/candidates/. Key in .env.
 #   make art-models                         image models and prices
 #   make art OBJ=elephant [MODEL=...] [N=3]   one model (default one in art/models.txt)
 #   make art-compare OBJ=elephant [MODELS=a,b]  same drawing through several models + sheet
