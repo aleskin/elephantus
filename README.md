@@ -47,7 +47,7 @@ make run-dev  # debug build: in a mini-game keys 1..9 jump to that level, R rest
 make test     # core tests
 make shots    # play the scripts and save shots to build/shots/<minigame>/ and menu screens to build/shots/screens/
 make perf     # smoothness check: frame time of the optimized build; fails if 95 % of frames take over 10 ms
-make package  # optimized build packed into dist/elephantus-<version>-linux-x86_64.tar.gz
+make package  # optimized build packed into dist/: .tar.gz, .deb (where dpkg is) and .rpm (where rpmbuild is)
 ```
 
 Smoothness (`make perf`): scripts play the busiest levels of both mini-games in a hidden
@@ -121,6 +121,10 @@ Ready-to-play files are on the GitHub **Releases** page, no compiler is needed:
   administrator rights into `%LOCALAPPDATA%\Programs\Elephantus` and puts the elephant on the desktop and in
   the Start menu. A newer version replaces the old one: records and settings stay, but
   numbers changed in the installed `assets/config.txt` go back to the usual ones. Remove it in Settings → Apps.
+- **Linux packages**, `.deb` (Ubuntu 22.04, Debian 12 and newer) and `.rpm` (Fedora, openSUSE) — for example
+  `sudo apt install ./elephantus-<version>-linux-x86_64.deb`. The elephant appears in the application menu, the
+  command is `elephantus`. The game is in `/usr/lib/elephantus`; an update writes its `assets/config.txt` anew
+  as well. The packages are not signed, zypper asks about it. Made by CPack from `cmake/packages.cmake`.
 - **Archives** for Windows and Linux — unpack and start `circus_elephant.exe` (Windows) or
   `./circus_elephant` (Linux), keeping `assets/` next to it.
 
@@ -128,16 +132,17 @@ The game is not signed, so Windows may show "Windows protected your PC" for a do
 info** → **Run anyway**.
 
 The installer is described in `packaging/windows/elephantus.wxs` and packed by `scripts/package-msi.sh` with
-`wixl` (Ubuntu package `wixl`), so it can be made on Linux too. The workflow installs,
-upgrades and removes it on a real Windows (`scripts/windows/check-msi.ps1`) before the release is published. The icon is the waving elephant
-`elephant_poses/10_wave`: `assets/icon/*.png` for the window, `packaging/windows/elephantus.ico` for Windows.
+`wixl` (Ubuntu package `wixl`), so it can be made on Linux too. The workflow installs, upgrades and removes
+it on a real Windows (`scripts/windows/check-msi.ps1`) before the release is published. The icon is the waving
+elephant `elephant_poses/10_wave`: `assets/icon/*.png` for the window and the Linux menu,
+`packaging/windows/elephantus.ico` for Windows.
 
 They are made by GitHub Actions (`.github/workflows/release.yml`):
 
 1. `make bump-version` raises the version, writes `CHANGELOG.md`, commits and tags `vX.Y.Z`.
 2. `git push --follow-tags` sends the commit and the tag.
 3. The tag starts the workflow: Linux (Ubuntu 22.04) and Windows (MSYS2) builds, the tests, then a
-   release named after the tag with the archives, the installer and the `CHANGELOG.md` section as its text.
+   release named after the tag with the archives, the packages, the installer and the `CHANGELOG.md` section as its text.
    The tag must match `Makefile.version`.
 
 Without a tag nothing is published. "Run workflow" on the Actions page builds the same archives

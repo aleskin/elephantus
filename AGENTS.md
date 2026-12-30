@@ -267,7 +267,7 @@ make perf         # время кадра (Release) на уровнях 3–5 с
 make format       # clang-format (Allman, 4 пробела)
 make bump-dry     # что сделает бамп, ничего не меняя
 make bump-version # версия +1 (TYPE=patch|minor|major) + CHANGELOG.md + чистка TODO.md + коммит + тег vX.Y.Z
-make package      # релизная сборка → dist/elephantus-<версия>-linux-x86_64.tar.gz (CEL-00100)
+make package      # релизная сборка → dist/: .tar.gz (CEL-00100), .deb и .rpm (CEL-00184)
 make voice        # голос «Алле-оп!»/«Браво» заново через Together → assets/sounds/voice/ (CEL-00128)
 make music        # ноты art/music/*.txt → assets/sounds/music/*.ogg (CEL-00044; нужны fluidsynth, FluidR3)
 make music-video  # те же мелодии для роликов, 8 настроений → art/music/candidates/video/, вне git (CEL-00167)
@@ -409,7 +409,8 @@ scripts/                   bump.py — бамп версии и тег; install-
                            текст релиза; package-msi.sh — установщик Windows (wixl, собирается на Linux, CEL-00183)
 packaging/windows/         elephantus.wxs — что ставит установщик, app.rc.in — иконка и описание .exe
 .github/workflows/         release.yml — тег vX.Y.Z → сборка Linux и Windows, установщик → GitHub Releases
-cmake/                     зависимости (raylib, GoogleTest)
+cmake/                     зависимости (raylib, GoogleTest); packages.cmake — пакеты .deb и .rpm (CPack)
+packaging/linux/           elephantus.desktop — строка в меню приложений
 src/core/                  elephant_core — чистый C++20, без raylib, без вывода на экран
   text/                    один текстовый формат для настроек и уровней (kv_file); lang — тексты игры из
                            assets/lang/<код>.txt, tr("секция.ключ"), английский — запасной

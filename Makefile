@@ -1,6 +1,7 @@
 # Thin wrapper over CMake. Override the cmake binary with `make CMAKE=/path/to/cmake`.
 CMAKE     ?= cmake
 CTEST     ?= $(patsubst %cmake,%ctest,$(CMAKE))
+CPACK     ?= $(patsubst %cmake,%cpack,$(CMAKE))
 BUILD_DIR ?= build
 JOBS      ?= $(shell nproc 2>/dev/null || echo 4)
 
@@ -61,11 +62,14 @@ perf:
 	done
 
 # Release archive like the one on GitHub Releases (CEL-00100): optimized build in
-# $(RELEASE_DIR)/ -> dist/elephantus-<version>-linux-x86_64.tar.gz.
+# $(RELEASE_DIR)/ -> dist/elephantus-<version>-linux-x86_64.tar.gz; the .deb where dpkg is there and the
+# .rpm where rpmbuild is (CEL-00184).
 package:
 	$(CMAKE) -S . -B $(RELEASE_DIR) -DCMAKE_BUILD_TYPE=Release
 	$(CMAKE) --build $(RELEASE_DIR) -j $(JOBS)
 	./scripts/package.sh $(RELEASE_DIR) linux-x86_64
+	if command -v dpkg-deb >/dev/null; then $(CPACK) --config $(RELEASE_DIR)/CPackConfig.cmake -G DEB; fi
+	if command -v rpmbuild >/dev/null; then $(CPACK) --config $(RELEASE_DIR)/CPackConfig.cmake -G RPM; fi
 
 clean:
 	rm -rf $(BUILD_DIR) $(RELEASE_DIR) dist

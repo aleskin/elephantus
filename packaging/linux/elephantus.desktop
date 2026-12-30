@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Elephantus
+GenericName=Party game
+GenericName[ru]=Сборник мини-игр
+Comment=Short funny mini-games with a circus elephant, a snake and a parrot
+Comment[ru]=Весёлые мини-игры про циркового слоника, змейку и попугая
+Exec=elephantus
+Icon=elephantus
+Terminal=false
+Categories=Game;ArcadeGame;KidsGame;
+Keywords=elephant;circus;слоник;цирк;
+StartupWMClass=Elephantus

@@ -413,7 +413,8 @@ TEST(Street, CaughtByMiceTheLevelStartsOverMinusAnAttempt)
     StreetGame game{campaign, [](const std::filesystem::path&)
                     {
                         LevelData level = street_with_mice(std::nullopt);
-                        level.objects.insert(level.objects.begin(), Food{6.0, middle_lane});
+                        level.objects.emplace(level.objects.begin(), std::in_place_type<Food>,
+                                              Food{6.0, middle_lane});
                         return level;
                     }};
     InputTracker tracker;

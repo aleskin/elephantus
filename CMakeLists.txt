@@ -231,3 +231,8 @@ if(CE_BUILD_TESTS)
     include(GoogleTest)
     gtest_discover_tests(elephant_tests)
 endif()
+
+# Linux packages (CEL-00184): `cpack -G DEB` / `cpack -G RPM` in the build folder, or `make package`.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    include(cmake/packages.cmake)
+endif()

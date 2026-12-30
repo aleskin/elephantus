@@ -27,7 +27,12 @@ cat <<EOF
   Windows may say "Windows protected your PC": press **More info**, then **Run anyway**.
 - **Windows without installing**: \`elephantus-$version-windows-x86_64.zip\`, unpack, double click
   \`circus_elephant.exe\`.
-- **Linux**: \`elephantus-$version-linux-x86_64.tar.gz\`, unpack, run \`./circus_elephant\`
+- **Ubuntu, Debian, Mint**: \`elephantus-$version-linux-x86_64.deb\`, download and run
+  \`sudo apt install ./elephantus-$version-linux-x86_64.deb\` in that folder; the elephant is in the
+  application menu. Ubuntu 22.04, Debian 12 or newer.
+- **Fedora, openSUSE**: \`elephantus-$version-linux-x86_64.rpm\`, the same with \`sudo dnf install\` or
+  \`sudo zypper install\`; the package is not signed, zypper asks about it - choose to ignore.
+- **Any other Linux**: \`elephantus-$version-linux-x86_64.tar.gz\`, unpack, run \`./circus_elephant\`
   (needs X11 and OpenGL, present on any desktop).
 
 In the unpacked archives keep \`assets/\` next to the game.
