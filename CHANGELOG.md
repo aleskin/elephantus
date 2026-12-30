@@ -5,6 +5,16 @@ Format: `## [version] — YYYY-MM-DD` followed by grouped changes. Written by `m
 
 ---
 
+## [1.0.0] — 2026-12-30
+
+### Added
+- **[CEL-00185]** build: make a package for Microsoft Store
+- **[CEL-00184]** build: make .deb and .rpm packages with the elephant in the menu
+- **[CEL-00183]** build: make a Windows installer with the elephant on the desktop
+- **[CEL-00182]** ui: turn the heroes to the player on the title and in the menus
+
+---
+
 ## [0.1.3] — 2026-12-30
 
 ### Fixed
